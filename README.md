@@ -2,6 +2,7 @@
 
 Interactive HTML workbooks from the Fanout courses, published on GitHub Pages.
 Every push to `main` rebuilds and redeploys the site.
+Full hosting guide: [DEPLOY-GITHUB-PAGES.md](DEPLOY-GITHUB-PAGES.md).
 
 ## The convention: topic › chapter › index.html
 
