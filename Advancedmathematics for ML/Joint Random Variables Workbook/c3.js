@@ -1,0 +1,292 @@
+{
+COURSE.push({
+  id: 'c3', num: '3', title: 'Joint moments', blurb: 'Averages of functions of two variables: linearity, products, variances of sums, conditional means and variances, the tower law, and when swapping the order of averaging is safe.',
+  lessons: [
+    { id: 'l1', lv: 1, title: 'Linearity of expectation', goal: 'Compute the mean of a weighted sum of variables without knowing how they depend on each other.', b: [
+      ['p', R`The <b>expectation</b> (mean) $E[X]$ is the probability-weighted average of $X$. Its most useful property: the mean of a sum is the sum of the means, and constants come out. This holds <b>whether or not</b> the variables are independent.`],
+      ['an', R`A shopping bill. The average total of a basket is the sum of the average prices of its items, however the items are chosen together. Discounts that always apply (constants) just shift the total.`],
+      ['rule', 'Linearity of expectation', R`$$E\Big[c+\sum_{i=1}^{n}a_iX_i\Big]=c+\sum_{i=1}^{n}a_iE[X_i],$$ for fixed numbers $c,a_i$, a finite sum, and $E|X_i|\lt\infty$. Independence is <b>not</b> needed.`],
+      ['ex', 'A weighted combination', R`$E[X]=2$ and $E[Y]=4$, with $X$ and $Y$ strongly dependent. Find $E[3X-2Y+5]$.`, [
+        R`Linearity ignores the dependence.`,
+        R`$3\cdot2-2\cdot4+5=6-8+5=3$.`]],
+      ['trap', R`Thinking you must know the joint law (or independence) to find the mean of a sum. You need it for the <i>variance</i> of a sum, not for the mean.`],
+      ['ck', { k: 'num', q: R`In the chapter 1 running table, $E[X]=1.2$ and $E[Y]=1.1$. Find $E[2X-Y+1]$.`, a: 2.3,
+        hint: R`Linearity: $2E[X]-E[Y]+1$.`,
+        sol: R`$2.4-1.1+1=2.3$.`,
+        miss: [[4.5, R`$-Y$ contributes $-1.1$, not $+1.1$.`]] }],
+      ['ck', { k: 'num', q: R`Ten letters are put into ten addressed envelopes completely at random. What is the expected number of letters in the right envelope?`, a: 1,
+        hint: R`Each letter is in its right envelope with probability $1/10$. Add the means.`,
+        sol: R`Let $I_k=1$ if letter $k$ is right. $E[I_k]=\tfrac1{10}$, so $E\big[\sum I_k\big]=10\cdot\tfrac1{10}=1$, even though the $I_k$ are dependent.` }]
+    ]},
+    { id: 'l2', lv: 2, title: 'Indicators: counting with linearity', goal: 'Find the expected size of a random count by writing it as a sum of indicator variables.', b: [
+      ['p', R`An <b>indicator</b> $I_A$ is $1$ if event $A$ happens and $0$ otherwise, so $E[I_A]=P(A)$. Any count is a sum of indicators ("did this item qualify?"), so its mean is a sum of probabilities. The indicators may be heavily dependent; linearity does not care.`],
+      ['an', R`Counting guests who came to a party by ticking a box next to each name on the invitation list. The expected number of ticks is the sum of each guest's chance of coming.`],
+      ['rule', 'Indicator method', R`If $N=\sum_k I_{A_k}$ then $$E[N]=\sum_k P(A_k).$$`],
+      ['ex', 'Distinct faces in six rolls', R`Roll a fair die six times. Find the expected number of distinct faces seen.`, [
+        R`$N=\sum_{f=1}^{6}I_f$, where $I_f=1$ if face $f$ appears at least once.`,
+        R`$P(\text{face } f \text{ never appears})=(5/6)^6\approx0.335$, so $E[I_f]=1-(5/6)^6$.`,
+        R`$E[N]=6\big(1-(5/6)^6\big)\approx3.99$. Far fewer than $6$: repeats are common.`]],
+      ['trap', R`Trying to find the full distribution of $N$ first. That is usually hard; the mean only needs the marginal probability of each indicator.`],
+      ['ck', { k: 'num', q: R`Flip a fair coin $5$ times. What is the expected number of positions where heads is immediately followed by heads?`, a: 1,
+        hint: R`There are $4$ adjacent pairs; each is HH with probability $\tfrac14$.`,
+        sol: R`$4\cdot\tfrac14=1$.`,
+        miss: [[1.25, R`$5$ flips give only $4$ adjacent pairs.`]] }],
+      ['ck', { k: 'num', q: R`Four balls are thrown independently and uniformly into four boxes. Find the expected number of empty boxes, to 3 decimal places.`, a: 4 * Math.pow(0.75, 4),
+        hint: R`A given box stays empty with probability $(3/4)^4$.`,
+        sol: R`$4\cdot(3/4)^4=4\cdot\tfrac{81}{256}\approx1.266$.`,
+        miss: [[3, R`$4\cdot\tfrac34$ uses one ball. All four must miss the box: $(3/4)^4$.`]] }]
+    ]},
+    { id: 'l3', lv: 2, title: 'Averaging any function of the pair', goal: 'Compute E[g(X,Y)] directly from the joint law, and E[X] either from the joint law or from the marginal.', b: [
+      ['p', R`To average a function $g(X,Y)$ you do not need the distribution of $g(X,Y)$. Weight each value $g(x,y)$ by the probability (or density) of the pair and add (or integrate). This is the <b>law of the unconscious statistician</b> (LOTUS), here for two variables. With $g(x,y)=x$ it says $E[X]$ can come from the joint law or from the marginal $p_X$.`],
+      ['an', R`A teacher grading a two-part exam: each student's score is a function of both parts. The class average is the average over students, weighted by how many got each pair of part-scores; you never need to tabulate the total scores first.`],
+      ['rule', 'Joint LOTUS', R`$$E[g(X,Y)]=\sum_{x,y}g(x,y)\,p(x,y),\qquad E[g(X,Y)]=\iint_S g(x,y)\,f(x,y)\,dx\,dy,$$ over the actual support $S$. In particular $E[X]=\sum_x x\,p_X(x)=\int x f_X(x)\,dx$.`],
+      ['ex', 'Two averages over the triangle', R`Triangle model $f=2$ on $0\lt x\lt y\lt1$: find $E[XY]$ and $E[X]$.`, [
+        R`$E[XY]=\int_0^1\int_0^y 2xy\,dx\,dy=\int_0^1 y\cdot y^2\,dy=\tfrac14$.`,
+        R`$E[X]$ via the marginal $f_X=2(1-x)$: $\int_0^1 2x(1-x)\,dx=1-\tfrac23=\tfrac13$.`,
+        R`$E[X]$ via the joint: $\int_0^1\int_0^y 2x\,dx\,dy=\int_0^1y^2\,dy=\tfrac13$ ✓. Same answer either way.`]],
+      ['trap', R`Computing $E[XY]$ as $E[X]E[Y]$. Here that would give $\tfrac13\cdot\tfrac23=\tfrac29\ne\tfrac14$. The product rule needs independence (next lesson).`],
+      ['ck', { k: 'num', q: R`Chapter 1 running table (rows $x=0$: $0.10,0.05,0.05$; $x=1$: $0.10,0.20,0.10$; $x=2$: $0.05,0.15,0.20$). Find $E\big[|X-Y|\big]$.`, a: 0.6,
+        hint: R`$|x-y|$ is $0$ on the diagonal, $1$ next to it, $2$ in the corners $(0,2),(2,0)$.`,
+        sol: R`Distance $1$: $0.05+0.10+0.10+0.15=0.40$. Distance $2$: $2(0.05+0.05)=0.20$. Total $0.60$.`,
+        miss: [[0.5, R`The corner cells have $|x-y|=2$; count them twice.`]] }],
+      ['ck', { k: 'num', q: R`Triangle model: find $E[X^2]$.`, a: 1 / 6,
+        hint: R`Use $f_X=2(1-x)$.`,
+        sol: R`$\int_0^1 2x^2(1-x)\,dx=2\big(\tfrac13-\tfrac14\big)=\tfrac16$.`,
+        miss: [[1 / 9, R`$\tfrac19=(E[X])^2$. $E[X^2]$ is a different number.`]] }]
+    ]},
+    { id: 'l4', lv: 2, title: 'Products under independence', goal: 'Use E[XY] = E[X]E[Y] for independent variables, and know that the converse fails.', b: [
+      ['p', R`For independent variables the mean of a product splits into the product of the means. The reason is the factorization of the table: $\sum\sum xy\,p_X(x)p_Y(y)=\big(\sum x p_X\big)\big(\sum yp_Y\big)$, exactly the separate-factors rule of chapter 1.`],
+      ['an', R`Two unrelated machines: one sets the length of a plank, the other its width. The average area equals average length times average width, because no length is ever paired preferentially with a width.`],
+      ['rule', 'Products under independence', R`If $X_1,\dots,X_n$ are mutually independent with $E|X_i|\lt\infty$: $$E\Big[\prod_{i=1}^n X_i\Big]=\prod_{i=1}^nE[X_i].$$ One matching product moment does <b>not</b> prove independence.`],
+      ['ex', 'A dependent pair that passes the product test', R`$X$ is uniform on $\{-1,0,1\}$ and $Y=X^2$.`, [
+        R`$E[X]=0$ and $E[Y]=\tfrac23$, so $E[X]E[Y]=0$.`,
+        R`$E[XY]=E[X^3]=\tfrac13(-1+0+1)=0$. The product rule holds.`,
+        R`But $Y$ is a function of $X$: $P(Y=0\mid X=0)=1\ne P(Y=0)=\tfrac13$. Dependent.`]],
+      ['trap', R`Concluding independence from $E[XY]=E[X]E[Y]$. That only says the covariance is zero (chapter 4), which is much weaker.`],
+      ['ck', { k: 'num', q: R`$X$ is a fair die roll and $Y\sim\mathrm{Bernoulli}(0.3)$, independent. Find $E[XY]$.`, a: 1.05,
+        hint: R`$E[X]=3.5$, $E[Y]=0.3$.`,
+        sol: R`$3.5\cdot0.3=1.05$.` }],
+      ['ck', { k: 'choice', q: R`You compute $E[XY]=E[X]E[Y]$ for some pair. What follows?`, o: [
+        [R`Nothing about independence: only that $X$ and $Y$ are uncorrelated`, true, R`The example $Y=X^2$ shows a dependent pair passing the test.`],
+        [R`$X$ and $Y$ are independent`, false, R`Independence needs every event to factor, not one moment.`],
+        [R`$X$ and $Y$ are dependent`, false, R`Independent pairs also satisfy it.`]],
+        hint: R`Think of $Y=X^2$ with symmetric $X$.`,
+        sol: R`It shows zero covariance only.` }]
+    ]},
+    { id: 'l5', lv: 2, title: 'Variance of an independent combination', goal: 'Compute the variance of a weighted sum of independent variables.', b: [
+      ['p', R`<b>Variance</b> $\mathrm{Var}(X)=E[(X-\mu)^2]$ measures spread. For independent variables, the spread of a weighted sum is the weighted sum of spreads, with each weight <b>squared</b>. Shifts by constants do not change spread at all.`],
+      ['an', R`Errors from independent sources do not cancel or reinforce on average; their squared sizes add, like the sides of a right triangle (Pythagoras). Doubling one source quadruples its contribution.`],
+      ['rule', 'Independent weighted variances', R`For independent $X_i$ with finite second moments: $$\mathrm{Var}\Big[c+\sum_{i=1}^na_iX_i\Big]=\sum_{i=1}^na_i^2\,\mathrm{Var}(X_i).$$ Negative coefficients are squared; the shift $c$ disappears. Pairwise zero covariance is already enough.`],
+      ['ex', 'Signs get squared', R`$X,Y$ independent with $\mathrm{Var}(X)=4$, $\mathrm{Var}(Y)=1$. Find $\mathrm{Var}(2X-3Y+7)$.`, [
+        R`Drop the $+7$.`,
+        R`$2^2\cdot4+(-3)^2\cdot1=16+9=25$.`,
+        R`So the standard deviation is $5$.`]],
+      ['trap', R`$\mathrm{Var}(X-Y)=\mathrm{Var}(X)-\mathrm{Var}(Y)$. Wrong: subtracting an independent noise adds spread. $\mathrm{Var}(X-Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)$.`],
+      ['ck', { k: 'num', q: R`$X,Y$ independent with $\mathrm{Var}(X)=4$, $\mathrm{Var}(Y)=1$. Find $\mathrm{Var}(2X-3Y+7)$.`, a: 25,
+        hint: R`Square the coefficients, drop the constant.`,
+        sol: R`$4\cdot4+9\cdot1=25$.`,
+        miss: [[7, R`$-3$ squared is $+9$; variances never subtract.`], [5, R`Coefficients must be squared: $2^2$ and $(-3)^2$.`]] }],
+      ['ck', { k: 'num', q: R`$X,Y$ independent, each with variance $5$. Find $\mathrm{Var}(X-Y)$.`, a: 10,
+        hint: R`The coefficient of $Y$ is $-1$.`,
+        sol: R`$5+(-1)^2\cdot5=10$.`,
+        miss: [[0, R`Independent noises do not cancel. $(-1)^2=1$.`]] }]
+    ]},
+    { id: 'l6', lv: 2, title: 'Averages shrink the spread', goal: 'Find the variance and standard deviation of a mean of independent readings.', b: [
+      ['p', R`Average $n$ independent readings with common variance $\sigma^2$. The sum has variance $n\sigma^2$; dividing by $n$ multiplies variance by $1/n^2$. So the mean has variance $\sigma^2/n$, and standard deviation $\sigma/\sqrt n$: the <b>standard error</b>.`],
+      ['an', R`Asking many people to guess the weight of an ox. Each guess is noisy, but independent errors partly cancel in the average. Four times as many guessers halves the typical error.`],
+      ['rule', 'Independent averages', R`$$\bar X=\frac1n\sum_{i=1}^nX_i,\qquad \mathrm{Var}(\bar X)=\frac{\sigma^2}{n},\qquad \mathrm{SD}(\bar X)=\frac{\sigma}{\sqrt n}.$$ Needs independence (or zero covariances). Identical distributions alone are not enough.`],
+      ['viz', 'normcurve', 'Dashed: a single reading. Solid: the average of n readings. Slide n and watch the spread shrink like 1/√n.', { mode: 'mean', n: 4, sg: 10, mu: 50 }],
+      ['ex', 'How precise is the average?', R`Readings have $\sigma=12$. Find $\mathrm{SD}(\bar X)$ for $n=36$.`, [
+        R`$\mathrm{Var}(\bar X)=144/36=4$.`,
+        R`$\mathrm{SD}(\bar X)=2=12/\sqrt{36}$.`]],
+      ['trap', R`"$n$ copies of one reading" is not $n$ readings. $\frac1n(X+X+\dots+X)=X$ has variance $\sigma^2$, not $\sigma^2/n$. Distinct, independent observations are what cancel errors.`],
+      ['ck', { k: 'num', q: R`Readings have $\sigma=12$ and you average $n=36$ independent ones. Find $\mathrm{SD}(\bar X)$.`, a: 2,
+        hint: R`$\sigma/\sqrt n$.`,
+        sol: R`$12/6=2$.`,
+        miss: [[1 / 3, R`$12/36$ divides by $n$. The SD divides by $\sqrt n$.`], [4, R`$4$ is the variance. The SD is its square root.`]] }],
+      ['ck', { k: 'num', q: R`Readings have $\sigma=5$. How many independent readings make $\mathrm{SD}(\bar X)=1$?`, a: 25,
+        hint: R`Solve $5/\sqrt n=1$.`,
+        sol: R`$\sqrt n=5$, so $n=25$.`,
+        miss: [[5, R`$\sqrt n=5$ means $n=25$.`]] }]
+    ]},
+    { id: 'l7', lv: 2, title: 'The conditional mean', goal: 'Compute E[X | Y = y] from a joint table and see it as a function of y.', b: [
+      ['p', R`Once you know $Y=y$, the average of $X$ is taken with the conditional PMF: rescale the column for $y$ and average. Write $m(y)=E[X\mid Y=y]$. It is an ordinary number for each $y$. Plugging in the random $Y$ gives $m(Y)=E[X\mid Y]$, which is itself a random variable.`],
+      ['an', R`Average height of students, by school year. Each year group has its own average; the list of averages is a function of the year. Pick a random student and report their year's average: that report is random, because the year is random.`],
+      ['rule', 'Discrete conditional mean', R`For $p_Y(y)\gt0$: $$m(y)=E[X\mid Y=y]=\sum_x x\,\frac{p(x,y)}{p_Y(y)}.$$ A supplied conditional PMF can be used directly. $m(y)$ is a number; $m(Y)$ is a random variable.`],
+      ['viz', 'pmfgrid', 'The blue rows show m(y) and v(y) for each column of the running table. The right panel averages them.', { t: 't1', mode: 'mom' }],
+      ['ex', 'Column means of the running table', R`Find $m(1)=E[X\mid Y=1]$.`, [
+        R`Column $y=1$: $0.05,0.20,0.15$, total $0.40$.`,
+        R`Weighted sum: $0\cdot0.05+1\cdot0.20+2\cdot0.15=0.50$.`,
+        R`$m(1)=0.50/0.40=1.25$.`]],
+      ['trap', R`Forgetting to divide by $p_Y(y)$. $\sum_x x\,p(x,y)$ is a partial sum toward $E[X]$, not a conditional mean.`],
+      ['ck', { k: 'num', q: R`Running table: find $m(2)=E[X\mid Y=2]$.`, a: 10 / 7,
+        hint: R`Column $y=2$: $0.05,0.10,0.20$.`,
+        sol: R`$(0\cdot0.05+1\cdot0.10+2\cdot0.20)/0.35=0.50/0.35=10/7\approx1.429$.`,
+        miss: [[0.5, R`$0.50$ is the weighted sum; divide by $p_Y(2)=0.35$.`]] }],
+      ['ck', { k: 'num', q: R`Running table: find $m(0)=E[X\mid Y=0]$.`, a: 0.8,
+        hint: R`Column $y=0$: $0.10,0.10,0.05$, total $0.25$.`,
+        sol: R`$(0+0.10+0.10)/0.25=0.8$.` }]
+    ]},
+    { id: 'l8', lv: 2, title: 'The tower law: average the conditional means', goal: 'Find E[X] by averaging conditional means with the marginal weights of the condition.', b: [
+      ['p', R`If you know the average of $X$ within each group $Y=y$, the overall average is the weighted average of the group averages, weighted by how big each group is. In symbols, $E[X]=E[m(Y)]$: average the random variable $E[X\mid Y]$.`],
+      ['an', R`A company's average salary from department averages: weight each department's average by its share of employees. Averaging the department averages equally is wrong when departments differ in size.`],
+      ['rule', 'Total expectation', R`For integrable $X$: $$E[X]=E\big[E[X\mid Y]\big]=\sum_y m(y)\,p_Y(y).$$ In the continuous case, $E[X]=\int m(y)f_Y(y)\,dy$.`],
+      ['ex', 'Back to the running table', R`Use $m(0)=0.8$, $m(1)=1.25$, $m(2)=\tfrac{10}{7}$ and $p_Y=(0.25,0.40,0.35)$.`, [
+        R`$0.8\cdot0.25=0.2$, $1.25\cdot0.40=0.5$, $\tfrac{10}7\cdot0.35=0.5$.`,
+        R`$E[X]=0.2+0.5+0.5=1.2$.`,
+        R`Direct: $E[X]=0\cdot0.2+1\cdot0.4+2\cdot0.4=1.2$ ✓.`]],
+      ['trap', R`Averaging the group means without weights. Groups of different sizes need their own weights $p_Y(y)$.`],
+      ['ck', { k: 'num', q: R`A factory has machine A ($30\%$ of items, mean output $50$) and machine B ($70\%$, mean $20$). Find the overall mean output.`, a: 29,
+        hint: R`$\sum m(y)p_Y(y)$.`,
+        sol: R`$0.3\cdot50+0.7\cdot20=15+14=29$.`,
+        miss: [[35, R`$35$ averages the two machines equally. Weight by $0.3$ and $0.7$.`]] }],
+      ['ck', { k: 'num', q: R`$Y$ is $1$ or $2$ with probability $\tfrac12$ each, and given $Y=y$, $X$ is a fair die roll times $y$. Find $E[X]$.`, a: 5.25,
+        hint: R`$m(y)=3.5y$.`,
+        sol: R`$E[X]=\tfrac12(3.5)+\tfrac12(7)=5.25$.` }]
+    ]},
+    { id: 'l9', lv: 3, title: 'Conditional variance', goal: 'Compute Var(X | Y = y) inside one slice of the joint law.', b: [
+      ['p', R`Inside the slice $Y=y$, $X$ has its own spread around its own centre $m(y)$. That is the <b>conditional variance</b> $v(y)$. Compute it like any variance, but with the conditional law and centred at $m(y)$, not at $E[X]$.`],
+      ['an', R`The spread of heights <i>within</i> one school year, measured from that year's own average height.`],
+      ['rule', 'Conditional variance', R`$$v(y)=E\big[(X-m(y))^2\mid Y=y\big]=E[X^2\mid Y=y]-m(y)^2.$$ Both terms use the same conditional law. $v(Y)=\mathrm{Var}(X\mid Y)$ is a random variable.`],
+      ['ex', 'Column y = 1 of the running table', R`Find $v(1)$.`, [
+        R`Conditional law: $0.125,\ 0.5,\ 0.375$ on $x=0,1,2$; $m(1)=1.25$.`,
+        R`$E[X^2\mid Y=1]=0+0.5+4\cdot0.375=2.0$.`,
+        R`$v(1)=2.0-1.25^2=2-1.5625=0.4375$.`]],
+      ['trap', R`Centring at the overall mean $E[X]=1.2$ instead of $m(1)=1.25$. The conditional variance measures spread around the slice's own centre.`],
+      ['ck', { k: 'num', q: R`Running table: find $v(0)=\mathrm{Var}(X\mid Y=0)$.`, a: 0.56,
+        hint: R`Conditional law on $x=0,1,2$ is $0.4,0.4,0.2$; $m(0)=0.8$.`,
+        sol: R`$E[X^2\mid Y=0]=0.4+4\cdot0.2=1.2$; $v(0)=1.2-0.64=0.56$.`,
+        miss: [[1.2, R`$1.2$ is the conditional second moment. Subtract $m(0)^2=0.64$.`]] }],
+      ['ck', { k: 'num', q: R`Given $Y=y$, $X$ equals $0$ or $10$ with probability $\tfrac12$ each. Find $v(y)$.`, a: 25,
+        hint: R`Mean $5$; squared distances are $25$.`,
+        sol: R`$E[X^2\mid Y=y]=50$, $m=5$, $v=50-25=25$.` }]
+    ]},
+    { id: 'l10', lv: 3, title: 'The law of total variance', goal: 'Split Var(X) into average within-group spread plus spread of the group means.', b: [
+      ['p', R`Total spread has two sources: spread <b>within</b> each group (the average of $v(Y)$) and spread <b>between</b> the groups' centres (the variance of $m(Y)$). Their sum is the full variance. Independence is not required.`],
+      ['an', R`Test scores across several classes. Some variation is between students in the same class; some is because whole classes score differently. Add the two and you have all the variation in the school.`],
+      ['rule', 'Total variance', R`For $E[X^2]\lt\infty$: $$\mathrm{Var}(X)=E\big[\mathrm{Var}(X\mid Y)\big]+\mathrm{Var}\big(E[X\mid Y]\big).$$`],
+      ['viz', 'pmfgrid', 'The right panel splits Var(X) for the running table into the within part E[v(Y)] and the between part Var(m(Y)).', { t: 't1', mode: 'mom' }],
+      ['ex', 'Two machines', R`Machine A: $30\%$, mean $50$, variance $4$. Machine B: $70\%$, mean $20$, variance $9$. Find $\mathrm{Var}(X)$.`, [
+        R`Within: $E[v(Y)]=0.3\cdot4+0.7\cdot9=1.2+6.3=7.5$.`,
+        R`Between: $m(Y)$ is $50$ or $20$ with weights $0.3,0.7$; its mean is $29$, and $\mathrm{Var}(m(Y))=0.3(21)^2+0.7(9)^2=132.3+56.7=189$.`,
+        R`$\mathrm{Var}(X)=7.5+189=196.5$. The machines' different centres dominate.`]],
+      ['trap', R`Keeping only the within part. Averaging the group variances ignores how far apart the groups sit.`],
+      ['ck', { k: 'num', q: R`Two machines as in the example. Find $\mathrm{Var}(X)$.`, a: 196.5,
+        hint: R`Within $+$ between.`,
+        sol: R`$7.5+189=196.5$.`,
+        miss: [[7.5, R`That is only the within-group part.`], [189, R`That is only the between-group part.`]] }],
+      ['ck', { k: 'num', q: R`$Y$ is $0$ or $1$ with probability $\tfrac12$. Given $Y=y$, $X$ has mean $10y$ and variance $1$. Find $\mathrm{Var}(X)$.`, a: 26,
+        hint: R`$m(Y)$ is $0$ or $10$ equally likely.`,
+        sol: R`Within: $1$. Between: $\mathrm{Var}(m(Y))=25$. Total $26$.`,
+        miss: [[1, R`Add the spread of the centres, $\mathrm{Var}(10Y)=25$.`]] }]
+    ]},
+    { id: 'l11', lv: 3, title: 'Conditional moments of a continuous pair', goal: 'Compute E[X | Y = y] and Var(X | Y = y) from a joint density and use them in the tower and total variance laws.', b: [
+      ['p', R`Everything carries over with integrals: use the conditional density $f_{X\mid Y}(x\mid y)=f(x,y)/f_Y(y)$ on its conditional support. For the triangle, $X$ given $Y=y$ is uniform on $(0,y)$, so $m(y)=y/2$ and $v(y)=y^2/12$.`],
+      ['an', R`Same school-year picture, but with a continuum of "years": each horizontal slice of the density has its own centre and spread.`],
+      ['rule', 'Continuous conditional moments', R`$$m(y)=\int x\,f_{X\mid Y}(x\mid y)\,dx,\qquad v(y)=\int x^2f_{X\mid Y}(x\mid y)\,dx-m(y)^2,$$ $$E[X]=\int m(y)f_Y(y)\,dy.$$ Valid where $0\lt f_Y(y)\lt\infty$; versions may differ on sets of $y$ with probability zero.`],
+      ['viz', 'dens2d', 'Move the horizontal slice. The conditional mean E[X | Y = v] is shown on the right: it is v/2.', { d: 'tri', mode: 'slice', on: 'y', v: 0.6 }],
+      ['ex', 'Tower law in the triangle', R`Use $m(y)=y/2$, $v(y)=y^2/12$, $f_Y(y)=2y$.`, [
+        R`$E[X]=\int_0^1\tfrac y2\cdot2y\,dy=\tfrac13$ ✓ (matches lesson 3).`,
+        R`Within: $E[v(Y)]=\int_0^1\tfrac{y^2}{12}2y\,dy=\tfrac1{24}$.`,
+        R`Between: $\mathrm{Var}(Y/2)=\tfrac14\mathrm{Var}(Y)=\tfrac14\big(\tfrac12-\tfrac49\big)=\tfrac1{72}$.`,
+        R`$\mathrm{Var}(X)=\tfrac1{24}+\tfrac1{72}=\tfrac1{18}$. Direct: $E[X^2]-E[X]^2=\tfrac16-\tfrac19=\tfrac1{18}$ ✓.`]],
+      ['trap', R`Dividing by $P(Y=y)$. For a continuous $Y$ that is $0$; the ratio uses the marginal <i>density</i> $f_Y(y)$.`],
+      ['ck', { k: 'num', q: R`Triangle model: find $E[Y\mid X=0.4]$.`, a: 0.7,
+        hint: R`Given $X=x$, $Y$ is uniform on $(x,1)$.`,
+        sol: R`Midpoint of $(0.4,1)$: $0.7$.`,
+        miss: [[0.2, R`$0.2$ is $E[X\mid Y=0.4]$. Here $Y$ is the unknown, uniform on $(0.4,1)$.`]] }],
+      ['ck', { k: 'num', q: R`Triangle model: find $E[v(Y)]=E[\mathrm{Var}(X\mid Y)]$.`, a: 1 / 24,
+        hint: R`$\int_0^1\tfrac{y^2}{12}\cdot2y\,dy$.`,
+        sol: R`$\tfrac16\int_0^1y^3\,dy=\tfrac1{24}\approx0.0417$.` }]
+    ]},
+    { id: 'l12', lv: 3, title: 'Uniform slices', goal: 'Read off the conditional mean and variance when each slice is uniform.', b: [
+      ['p', R`Many models say "given $Y=y$, $X$ is uniform between $a(y)$ and $b(y)$". Then the conditional mean is the midpoint and the conditional variance depends only on the width.`],
+      ['an', R`A ruler of length $L$ slid along a table: wherever it sits, its centre is the midpoint, and its spread around the centre is the same, $L^2/12$.`],
+      ['rule', 'Uniform slice', R`If $X\mid Y=y\sim\mathrm{Unif}(a(y),b(y))$ with $a(y)\lt b(y)$: $$m(y)=\frac{a(y)+b(y)}{2},\qquad v(y)=\frac{(b(y)-a(y))^2}{12}.$$ Shifting the interval moves the mean; only the width affects the variance.`],
+      ['ex', 'A widening slice', R`$Y\sim\mathrm{Unif}(0,1)$ and $X\mid Y=y\sim\mathrm{Unif}(y,3y)$. Find $E[X]$ and $\mathrm{Var}(X)$.`, [
+        R`$m(y)=2y$ and $v(y)=(2y)^2/12=y^2/3$.`,
+        R`$E[X]=E[2Y]=1$.`,
+        R`$\mathrm{Var}(X)=E[Y^2/3]+\mathrm{Var}(2Y)=\tfrac19+\tfrac4{12}=\tfrac49\approx0.444$.`]],
+      ['trap', R`Writing $v=(b-a)/12$. The width must be squared: variance has squared units.`],
+      ['ck', { k: 'num', q: R`Given $Y=0.6$, $X\sim\mathrm{Unif}(0.6,\,1.8)$. Find $v(0.6)$.`, a: 0.12,
+        hint: R`Width $1.2$.`,
+        sol: R`$1.2^2/12=1.44/12=0.12$.`,
+        miss: [[0.1, R`Square the width: $1.2^2=1.44$.`]] }],
+      ['ck', { k: 'num', q: R`Same model: find $m(0.6)$.`, a: 1.2,
+        hint: R`Midpoint.`,
+        sol: R`$(0.6+1.8)/2=1.2$.` }]
+    ]},
+    { id: 'l13', lv: 4, title: 'When swapping the order of averaging is safe', goal: 'State the conditions under which a double sum or integral may be computed in either order, and recognize a failure.', b: [
+      ['p', R`Every tower-law and LOTUS calculation quietly swaps the order of summation or integration. For finite sums that is always fine. For infinite ones it can fail: the two orders can give different answers. Two conditions rescue you: nonnegative terms (Tonelli's theorem), or a finite sum of absolute values (Fubini's theorem).`],
+      ['an', R`An infinite staircase of deposits and withdrawals. Counted row by row the account balances to zero, counted column by column it shows a profit. Only when the total money moved (ignoring signs) is finite can you trust any order.`],
+      ['rule', 'Safe signed averaging', R`If $E\big[|g(X,Y)|\big]\lt\infty$ (equivalently $\sum\sum|a_{ij}|\lt\infty$), then $E[g(X,Y)]$ is finite and every order of summation or integration gives the same value. If $g\ge0$, either order is fine even when the answer is $+\infty$. A rectangular index set alone does not justify reordering signed terms.`],
+      ['ex', 'Two orders, two answers', R`Let $a_{ij}=1$ if $j=i$, $a_{ij}=-1$ if $j=i+1$, and $0$ otherwise, for $i,j\ge1$.`, [
+        R`Row $i$ contains one $+1$ and one $-1$: each row sums to $0$, so rows-first gives $0$.`,
+        R`Column $1$ contains only $a_{11}=1$. Column $j\ge2$ contains $a_{jj}=1$ and $a_{j-1,j}=-1$: sum $0$. Columns-first gives $1$.`,
+        R`The orders disagree because $\sum\sum|a_{ij}|=\infty$.`]],
+      ['trap', R`Assuming an infinite double sum is "just a number". Without absolute convergence, it is not even well defined.`],
+      ['ck', { k: 'num', q: R`In the example, what does summing each column first and then adding the column totals give?`, a: 1,
+        hint: R`Only column $1$ is unbalanced.`,
+        sol: R`Column $1$ sums to $1$ and every other column to $0$, so the total is $1$.`,
+        miss: [[0, R`$0$ is the rows-first answer.`]] }],
+      ['ck', { k: 'choice', q: R`Which condition guarantees that $E[g(X,Y)]$ can be computed in either order?`, o: [
+        [R`$E[|g(X,Y)|]\lt\infty$`, true, R`Absolute integrability (Fubini).`],
+        [R`The support is a rectangle`, false, R`Shape does not control cancellation; the example lives on a rectangle of indices.`],
+        [R`$X$ and $Y$ are discrete`, false, R`The counterexample is discrete.`]],
+        hint: R`Fubini's theorem.`,
+        sol: R`Finite $E|g|$ makes every order agree.` }]
+    ]},
+    { id: 'l14', lv: 4, title: 'The conditional mean is the best predictor', goal: 'Show that E[X | Y] minimizes mean squared prediction error and connect this to regression and variance reduction.', b: [
+      ['p', R`Suppose you must predict $X$ using only $Y$, through some function $h(Y)$, and you pay the squared error. The best possible $h$ is the conditional mean $m$. Its error equals the within-group part of the total variance, $E[\mathrm{Var}(X\mid Y)]$.`],
+      ['an', R`A weather forecaster who knows the season. Under squared-error scoring, the best forecast for tomorrow's temperature is the average temperature for days like this, not the most common one.`],
+      ['rule', 'Best predictor in mean square', R`For any function $h$: $$E[(X-h(Y))^2]=E[(X-m(Y))^2]+E[(m(Y)-h(Y))^2]\ \ge\ E[\mathrm{Var}(X\mid Y)].$$ The cross term vanishes by the tower law. With $h$ constant you get $\mathrm{Var}(X)$, so knowing $Y$ saves exactly $\mathrm{Var}(m(Y))$.`],
+      ['ex', 'Two machines again', R`Predict output $X$ from the machine label $Y$.`, [
+        R`Best predictor: $50$ for A, $20$ for B. Its mean squared error is $E[v(Y)]=7.5$.`,
+        R`Best constant predictor: $E[X]=29$, with error $\mathrm{Var}(X)=196.5$.`,
+        R`Knowing the machine removes $189$, the between-group variance.`]],
+      ['p', R`In machine learning, training any model with squared loss pushes it toward $E[\text{target}\mid\text{inputs}]$: regression learns the conditional mean. In statistics, the Rao–Blackwell theorem replaces an estimator by its conditional mean given a sufficient statistic; total variance shows this can only lower the variance. Monte Carlo methods use the same trick ("conditioning") for variance reduction.`],
+      ['trap', R`Thinking the best predictor makes zero error. It leaves $E[\mathrm{Var}(X\mid Y)]$, the noise that $Y$ cannot explain.`],
+      ['ck', { k: 'num', q: R`Two machines: what is $E[(X-h(Y))^2]$ when $h$ predicts $50$ for A but $25$ for B?`, a: 25,
+        hint: R`Add $E[(m(Y)-h(Y))^2]$ to the best error $7.5$.`,
+        sol: R`$m-h$ is $0$ for A and $-5$ for B: extra error $0.7\cdot25=17.5$. Total $7.5+17.5=25$.`,
+        miss: [[17.5, R`Add the unavoidable $7.5$.`], [32.5, R`Weight the extra squared miss by $P(B)=0.7$.`]] }],
+      ['ck', { k: 'choice', q: R`Which predictor of $X$ from $Y$ minimizes mean squared error?`, o: [
+        [R`$E[X\mid Y]$`, true, R`The decomposition shows any other $h$ adds $E[(m-h)^2]$.`],
+        [R`The most likely $X$ given $Y$`, false, R`That is optimal for 0–1 loss, not squared loss.`],
+        [R`$E[X]$`, false, R`That ignores $Y$ and pays the full $\mathrm{Var}(X)$.`]],
+        hint: R`Look at the decomposition in the rule.`,
+        sol: R`The conditional mean.` }]
+    ]},
+    { id: 'l15', lv: 4, title: 'Random sums: the tower law at work', goal: 'Compute the mean and variance of a sum with a random number of terms.', b: [
+      ['p', R`Insurance claims in a year, bytes in a burst of packets, customers times spend: $S=X_1+\dots+X_N$ where the count $N$ is random. Condition on $N$ and apply the tower and total variance laws.`],
+      ['an', R`A day's takings at a shop: a random number of customers, each spending a random amount. Uncertainty in the takings comes from uncertain spending and from an uncertain number of customers.`],
+      ['rule', 'Wald and compound variance', R`If $N$ is independent of i.i.d. $X_i$ with mean $\mu$ and variance $\sigma^2$: $$E[S]=E[N]\,\mu,\qquad \mathrm{Var}(S)=E[N]\,\sigma^2+\mathrm{Var}(N)\,\mu^2.$$ (Given $N=n$: mean $n\mu$, variance $n\sigma^2$.)`],
+      ['ex', 'Poisson number of claims', R`$N\sim\mathrm{Poisson}(4)$ (mean and variance $4$), claims with $\mu=3$, $\sigma^2=2$.`, [
+        R`$E[S\mid N]=3N$, so $E[S]=3\cdot4=12$.`,
+        R`$\mathrm{Var}(S\mid N)=2N$, so the within part is $2\cdot4=8$.`,
+        R`Between part: $\mathrm{Var}(3N)=9\cdot4=36$. Total $\mathrm{Var}(S)=44$.`]],
+      ['trap', R`Treating $N$ as fixed at its mean. That keeps $E[N]\sigma^2$ but drops $\mathrm{Var}(N)\mu^2$, often the larger part.`],
+      ['ck', { k: 'num', q: R`$E[N]=10$, $\mathrm{Var}(N)=4$, each claim has mean $2$ and variance $1$. Find $\mathrm{Var}(S)$.`, a: 26,
+        hint: R`$E[N]\sigma^2+\mathrm{Var}(N)\mu^2$.`,
+        sol: R`$10\cdot1+4\cdot4=26$.`,
+        miss: [[10, R`Add the part from the random count: $\mathrm{Var}(N)\mu^2=16$.`], [18, R`$\mu^2=4$, so the second term is $4\cdot4=16$.`]] }],
+      ['ck', { k: 'num', q: R`Same setting: find $E[S]$.`, a: 20,
+        hint: R`$E[N]\mu$.`,
+        sol: R`$10\cdot2=20$.` }]
+    ]}
+  ],
+  practice: [
+    [1, R`$E[X]=5$ and $E[Y]=-2$. Find $E[4X+3Y-1]$.`, R`Linearity.`, R`$20-6-1=13$.`],
+    [1, R`$X,Y$ independent, $\mathrm{Var}(X)=2$, $\mathrm{Var}(Y)=3$. Find $\mathrm{Var}(X-2Y+4)$.`, R`Square coefficients.`, R`$2+4\cdot3=14$.`],
+    [2, R`For the chapter 1 running table, find $E[\max(X,Y)]$.`, R`Write $\max(x,y)$ in each cell and weight.`, R`Value $1$: cells $(0,1),(1,0),(1,1)$ total $0.35$. Value $2$: cells $(0,2),(1,2),(2,0),(2,1),(2,2)$ total $0.55$. $E=0.35+2\cdot0.55=1.45$.`],
+    [2, R`Draw $5$ cards from a shuffled deck of $52$. Find the expected number of aces.`, R`Indicator for each of the $5$ positions.`, R`Each position is an ace with probability $4/52$: $E=5\cdot\tfrac4{52}=\tfrac5{13}\approx0.385$.`],
+    [2, R`Readings have $\sigma=20$. How many independent readings make $\mathrm{SD}(\bar X)\le2$?`, R`$20/\sqrt n\le2$.`, R`$\sqrt n\ge10$, so $n\ge100$.`],
+    [3, R`Triangle model: show $E[Y\mid X=x]=\tfrac{1+x}{2}$ and use it to get $E[Y]$.`, R`$Y\mid X=x$ is uniform on $(x,1)$.`, R`Midpoint $\tfrac{1+x}2$. $E[Y]=E\big[\tfrac{1+X}2\big]=\tfrac{1+1/3}{2}=\tfrac23$ ✓.`],
+    [3, R`A coin's bias $Y$ is uniform on $(0,1)$; given $Y$, toss it $10$ times and let $X$ be the number of heads. Find $E[X]$ and $\mathrm{Var}(X)$.`, R`$m(y)=10y$, $v(y)=10y(1-y)$.`, R`$E[X]=10E[Y]=5$. $E[v(Y)]=10(\tfrac12-\tfrac13)=\tfrac53$; $\mathrm{Var}(10Y)=\tfrac{100}{12}$. Total $\tfrac53+\tfrac{25}3=10$. (In fact $X$ is uniform on $0,\dots,10$, whose variance is $(11^2-1)/12=10$ ✓.)`],
+    [3, R`$f=6x$ on $0\lt x\lt y\lt1$. Use $E[X\mid Y=y]=\tfrac{2y}3$ and $f_Y(y)=3y^2$ to find $E[X]$, then check with $f_X$.`, R`Tower law, then integrate out $y$.`, R`$E[X]=\int_0^1\tfrac{2y}3\cdot3y^2dy=\tfrac12$. Check: $f_X(x)=\int_x^16x\,dy=6x(1-x)$ and $\int_0^16x^2(1-x)dx=6(\tfrac13-\tfrac14)=\tfrac12$ ✓.`],
+    [4, R`Prove the law of total variance from the tower law.`, R`Write $X-\mu=(X-m(Y))+(m(Y)-\mu)$, square, and take expectations.`, R`$E[(X-\mu)^2]=E[(X-m(Y))^2]+2E[(X-m(Y))(m(Y)-\mu)]+E[(m(Y)-\mu)^2]$. The middle term: condition on $Y$; $m(Y)-\mu$ is fixed and $E[X-m(Y)\mid Y]=0$, so it vanishes. The first term is $E\big[E[(X-m(Y))^2\mid Y]\big]=E[v(Y)]$ and the last is $\mathrm{Var}(m(Y))$ since $E[m(Y)]=\mu$.`],
+    [4, R`Prove $E[(X-h(Y))^2]\ge E[(X-m(Y))^2]$ for every function $h$ with finite second moment.`, R`Insert $m(Y)$ and expand.`, R`$X-h=(X-m)+(m-h)$. The cross term $2E[(X-m(Y))(m(Y)-h(Y))]=2E\big[(m(Y)-h(Y))E[X-m(Y)\mid Y]\big]=0$. So $E[(X-h)^2]=E[(X-m)^2]+E[(m-h)^2]\ge E[(X-m)^2]$, with equality iff $h(Y)=m(Y)$ with probability $1$.`],
+    [4, R`$Y$ is $1$ or $2$ with probability $\tfrac12$; given $Y=y$, $X\sim\mathrm{Unif}(-y,y)$. Show $E[X\mid Y]=0$ and $E[XY]=E[X]E[Y]$, yet $X$ and $Y$ are dependent.`, R`Look at $P(|X|\gt1\mid Y)$.`, R`$m(y)=0$ for both $y$, so $E[X]=0$ and $E[XY]=E[Y\,m(Y)]=0=E[X]E[Y]$. But $P(|X|\gt1\mid Y=1)=0$ while $P(|X|\gt1\mid Y=2)=\tfrac12$: the law of $X$ changes with $Y$. Mean-independence is weaker than independence.`]
+  ]
+});
+}

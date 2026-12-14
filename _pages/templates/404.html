@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · $site_title</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#fafaf9;--fg:#1c1917;--muted:#57534e;--card:#fff;--line:#e7e5e4;--accent:#2563eb}
+    @media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#f5f5f4;--muted:#a8a29e;--card:#1c1c1e;--line:#2e2e30;--accent:#60a5fa}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{max-width:960px;margin:0 auto;padding:48px 20px 64px}
+    .crumb{font-size:14px;margin:0 0 8px}.crumb a{color:var(--accent);text-decoration:none}
+    h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+    .lead{color:var(--muted);margin:0 0 32px;max-width:60ch}
+    .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+    .card{display:flex;flex-direction:column;gap:6px;padding:18px;background:var(--card);border:1px solid var(--line);
+      border-radius:12px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+    .card:hover,.card:focus-visible{border-color:var(--accent);transform:translateY(-1px)}
+    .card-title{font-weight:600;font-size:18px}
+    .card-text{color:var(--muted);font-size:14px}
+    .card-text:empty{display:none}
+    .notes{margin-top:auto;font-size:13px;color:var(--accent)}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Page not found</h1>
+  <p class="lead">That page doesn't exist. It may have moved when the course list changed.</p>
+  <p><a id="home" class="card" style="display:inline-flex" href="/">Go to $site_title</a></p>
+</main>
+<script>
+  // 404.html is served at whatever URL was missing, so relative links don't work here.
+  // On a project site (user.github.io/repo/...) the home page is /repo/.
+  (function () {
+    var seg = location.pathname.split("/").filter(Boolean);
+    var projectSite = /^[^.]+\.github\.io$$/.test(location.hostname) && seg.length > 0;
+    document.getElementById("home").href = projectSite ? "/" + seg[0] + "/" : "/";
+  })();
+</script>
+</body>
+</html>

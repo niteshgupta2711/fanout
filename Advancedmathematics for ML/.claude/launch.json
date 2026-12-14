@@ -1,0 +1,131 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vector-spaces-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Vector Spaces Workbook"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "eigen-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Eigenvalues and Diagonalization Workbook"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "inner-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Inner Products and Orthogonality Workbook"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "ls-regression-pca-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8771",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Least Squares, Regression and PCA Workbook"
+      ],
+      "port": 8771
+    },
+    {
+      "name": "qsvd-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Quadratic Forms and SVD Workbook"
+      ],
+      "port": 8767
+    },
+    {
+      "name": "mvc-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8772",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Multivariable Calculus Workbook"
+      ],
+      "port": 8772
+    },
+    {
+      "name": "inference-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8774",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Statistical Inference Workbook"
+      ],
+      "port": 8774
+    },
+    {
+      "name": "probability-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8773",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Probability Workbook"
+      ],
+      "port": 8773
+    },
+    {
+      "name": "joint-rv-course",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8775",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "Joint Random Variables Workbook"
+      ],
+      "port": 8775
+    }
+  ]
+}

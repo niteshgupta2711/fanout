@@ -1,0 +1,22 @@
+{
+  "site_title": "Fanout study notes",
+  "site_lead": "Interactive workbooks I have worked through, one chapter at a time.",
+  "topics": [
+    {
+      "folder": "Advancedmathematics for ML",
+      "slug": "maths-for-ml",
+      "title": "Advanced Mathematics for ML",
+      "lead": "Linear algebra, calculus and probability for machine learning.",
+      "chapters": [
+        {"folder": "Linear Algebra Workbook", "slug": "linear-algebra", "title": "Linear Algebra", "notes": "", "published": true},
+        {"folder": "Vector Spaces Workbook", "slug": "vector-spaces", "title": "Vector Spaces", "notes": "4.1–4.4", "published": true},
+        {"folder": "Eigenvalues and Diagonalization Workbook", "slug": "eigenvalues", "title": "Eigenvalues and Diagonalization", "notes": "5.1–5.2", "published": true},
+        {"folder": "Inner Products and Orthogonality Workbook", "slug": "inner-products", "title": "Inner Products and Orthogonality", "notes": "6.1–6.3", "published": true},
+        {"folder": "Quadratic Forms and SVD Workbook", "slug": "quadratic-forms-svd", "title": "Quadratic Forms and SVD", "notes": "7.1–7.2", "published": true},
+        {"folder": "Least Squares, Regression and PCA Workbook", "slug": "least-squares-pca", "title": "Least Squares, Regression and PCA", "notes": "8.1–8.3", "published": true},
+        {"folder": "Multivariable Calculus Workbook", "slug": "multivariable-calculus", "title": "Multivariable Calculus", "notes": "9.1–9.8", "published": true},
+        {"folder": "Probability Workbook", "slug": "probability", "title": "Probability", "notes": "", "published": false}
+      ]
+    }
+  ]
+}

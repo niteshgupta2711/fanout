@@ -1,0 +1,293 @@
+{
+COURSE.push({
+  id: 'c4', num: '4', title: 'Covariance and correlation', blurb: 'One number for how two variables move together, its unit-free version, the covariance matrix of a whole vector, and how linear maps reshape it.',
+  lessons: [
+    { id: 'l1', lv: 1, title: 'Covariance: do they move together?', goal: 'Compute a covariance as the average product of deviations and read its sign.', b: [
+      ['p', R`Measure each variable from its own mean. When $X$ is above its mean, is $Y$ usually above its mean too? Multiply the two deviations: the product is positive when they agree and negative when they disagree. The <b>covariance</b> is the average of that product.`],
+      ['an', R`Two dancers on a stage. Each moves around their own spot. If they tend to step forward together and back together, their covariance is positive; if one steps forward as the other steps back, it is negative.`],
+      ['rule', 'Covariance', R`With $\mu_X=E[X]$, $\mu_Y=E[Y]$ and finite second moments: $$\mathrm{Cov}(X,Y)=E\big[(X-\mu_X)(Y-\mu_Y)\big].$$ Weight every product by its joint probability or density. $\mathrm{Cov}(X,X)=\mathrm{Var}(X)$ and $\mathrm{Cov}(X,Y)=\mathrm{Cov}(Y,X)$.`],
+      ['viz', 'cov2d', 'Blue points have deviations with the same sign, red points opposite signs. Move ρ and watch the blue share and the covariance change.', { sx: 1.4, sy: 1.2, rho: 0.6, show: { pts: true, quad: true } }],
+      ['ex', 'Two equally likely outcomes', R`$(X,Y)$ is $(1,2)$ or $(3,6)$, each with probability $\tfrac12$.`, [
+        R`Means: $\mu_X=2$, $\mu_Y=4$.`,
+        R`Deviation products: $(1-2)(2-4)=2$ and $(3-2)(6-4)=2$.`,
+        R`Average: $\mathrm{Cov}(X,Y)=2$. Positive: they rise together.`]],
+      ['trap', R`Reading the size of a covariance as strength. Covariance has units (cm × kg, say). Change units and it changes size. For strength, use correlation (lesson 7).`],
+      ['ck', { k: 'num', q: R`$(X,Y)$ is equally likely to be $(0,1)$, $(2,3)$ or $(4,2)$. Find $\mathrm{Cov}(X,Y)$.`, a: 2 / 3,
+        hint: R`Both means are $2$.`,
+        sol: R`Deviations: $(-2,-1)$, $(0,1)$, $(2,0)$. Products $2,0,0$. Average $\tfrac23$.`,
+        miss: [[2, R`Average the products: divide by $3$.`]] }],
+      ['ck', { k: 'choice', q: R`Large $X$ tends to come with small $Y$. What is the sign of $\mathrm{Cov}(X,Y)$?`, o: [
+        [R`Negative`, true, R`Deviations tend to have opposite signs, so their product is negative on average.`],
+        [R`Positive`, false, R`Positive means they tend to be large together.`],
+        [R`Zero`, false, R`Zero means no straight-line tendency either way.`]],
+        hint: R`Sign of the product of deviations.`,
+        sol: R`Opposite movements give a negative covariance.` }]
+    ]},
+    { id: 'l2', lv: 1, title: 'The shortcut formula', goal: 'Compute a covariance as E[XY] minus the product of the means.', b: [
+      ['p', R`Expanding the product of deviations gives a faster recipe: the mean of the product minus the product of the means. It is usually quicker, because $E[XY]$ comes straight from the joint table or density.`],
+      ['an', R`Like the variance shortcut $E[X^2]-\mu^2$: "mean of the square minus square of the mean" becomes "mean of the product minus product of the means".`],
+      ['rule', 'Covariance shortcut', R`$$\mathrm{Cov}(X,Y)=E[XY]-\mu_X\mu_Y.$$ Derivation: $E[(X-\mu_X)(Y-\mu_Y)]=E[XY]-\mu_XE[Y]-\mu_YE[X]+\mu_X\mu_Y$.`],
+      ['ex', 'The chapter 1 running table', R`$E[XY]=1.50$, $E[X]=1.2$, $E[Y]=1.1$.`, [
+        R`$E[XY]$ came from LOTUS: $1\cdot0.20+2\cdot0.10+2\cdot0.15+4\cdot0.20=1.50$.`,
+        R`$\mathrm{Cov}=1.50-1.2\cdot1.1=1.50-1.32=0.18$.`,
+        R`Positive: larger $X$ comes with larger $Y$, mildly.`]],
+      ['trap', R`Stopping at $E[XY]$. $1.50$ is not the covariance; independent variables with these means would also have $E[XY]=1.32$, so only the excess $0.18$ measures co-movement.`],
+      ['ck', { k: 'num', q: R`$E[XY]=1.5$, $E[X]=1.2$, $E[Y]=1.1$. Find $\mathrm{Cov}(X,Y)$.`, a: 0.18,
+        hint: R`Subtract the product of the means.`,
+        sol: R`$1.5-1.32=0.18$.`,
+        miss: [[1.5, R`Subtract $\mu_X\mu_Y=1.32$.`]] }],
+      ['ck', { k: 'num', q: R`Triangle model ($f=2$ on $0\lt x\lt y\lt1$): $E[XY]=\tfrac14$, $E[X]=\tfrac13$, $E[Y]=\tfrac23$. Find $\mathrm{Cov}(X,Y)$.`, a: 1 / 36,
+        hint: R`$\tfrac14-\tfrac29$.`,
+        sol: R`$\tfrac9{36}-\tfrac8{36}=\tfrac1{36}\approx0.0278$.` }]
+    ]},
+    { id: 'l3', lv: 2, title: 'Shifts vanish, scales multiply', goal: 'Compute covariances of affine and linear combinations using bilinearity.', b: [
+      ['p', R`Adding a constant moves a variable and its mean together, so deviations do not change: shifts vanish. Multiplying by a number multiplies the deviations, so it multiplies the covariance, sign included. More generally covariance is <b>bilinear</b>: it distributes over sums in each slot.`],
+      ['an', R`Re-measuring both dancers from a different spot on the stage changes nothing about how they move together. Filming one of them in a mirror flips the sign.`],
+      ['rule', 'Affine covariance and bilinearity', R`$$\mathrm{Cov}(aX+b,\ cY+d)=ac\,\mathrm{Cov}(X,Y),$$ $$\mathrm{Cov}(X_1+X_2,\ Y)=\mathrm{Cov}(X_1,Y)+\mathrm{Cov}(X_2,Y).$$ Independence implies zero covariance; the converse is false.`],
+      ['ex', 'A sum against a difference', R`Find $\mathrm{Cov}(X+Y,\ X-Y)$.`, [
+        R`Expand like a product: $\mathrm{Cov}(X,X)-\mathrm{Cov}(X,Y)+\mathrm{Cov}(Y,X)-\mathrm{Cov}(Y,Y)$.`,
+        R`The middle terms cancel by symmetry.`,
+        R`Result: $\mathrm{Var}(X)-\mathrm{Var}(Y)$. Zero whenever the variances match, whatever the dependence.`]],
+      ['trap', R`Thinking the shift $+b$ adds to the covariance. Constants do not vary, so they do not co-vary.`],
+      ['ck', { k: 'num', q: R`$\mathrm{Cov}(X,Y)=3$. Find $\mathrm{Cov}(2X+1,\ -4Y+7)$.`, a: -24,
+        hint: R`Multiply by $2\cdot(-4)$; drop the shifts.`,
+        sol: R`$2\cdot(-4)\cdot3=-24$.`,
+        miss: [[24, R`The scale $-4$ keeps its sign.`], [-17, R`Shifts do not add to covariance.`]] }],
+      ['ck', { k: 'num', q: R`$\mathrm{Var}(X)=5$, $\mathrm{Var}(Y)=2$. Find $\mathrm{Cov}(X+Y,\ X-Y)$.`, a: 3,
+        hint: R`It equals $\mathrm{Var}(X)-\mathrm{Var}(Y)$.`,
+        sol: R`$5-2=3$, whatever $\mathrm{Cov}(X,Y)$ is.` }]
+    ]},
+    { id: 'l4', lv: 2, title: 'Uncorrelated is not independent', goal: 'Recognize dependent pairs with zero covariance.', b: [
+      ['p', R`Independence forces zero covariance. The reverse fails: covariance only detects a <b>straight-line</b> tendency. A relationship that goes up on one side and down on the other can cancel exactly.`],
+      ['an', R`A smile-shaped trail of footprints: walking left you climb, walking right you also climb. There is no overall tilt, yet the height is completely determined by the left-right position.`],
+      ['rule', 'Zero covariance is weaker', R`$$X,Y\text{ independent}\ \Rightarrow\ \mathrm{Cov}(X,Y)=0,\qquad \mathrm{Cov}(X,Y)=0\ \not\Rightarrow\ \text{independent}.$$ To prove dependence, find one event whose probability changes when you condition on the other variable.`],
+      ['viz', 'cov2d', 'Try the Parabola, Ring and Fan clouds: each has sample ρ near 0, yet Y clearly depends on X.', { show: { pts: true }, sets: ['gauss', 'parab', 'ring', 'fan', 'line'], data: 'parab' }],
+      ['ex', 'A parabola', R`$X\sim\mathrm{Unif}(-1,1)$ and $Y=X^2$.`, [
+        R`$E[X]=0$, so $\mathrm{Cov}(X,Y)=E[XY]=E[X^3]=0$ (odd function, symmetric law).`,
+        R`But $P(Y\gt\tfrac14)=P(|X|\gt\tfrac12)=\tfrac12$, while $P(Y\gt\tfrac14\mid X=0.9)=1$.`,
+        R`Uncorrelated and dependent.`]],
+      ['trap', R`Reporting "no relationship" because a correlation is near $0$. Always look at a scatter plot: zero correlation only rules out a linear trend.`],
+      ['ck', { k: 'choice', q: R`$X$ is uniform on $\{-2,-1,1,2\}$ and $Y=X^2$. Which statement is true?`, o: [
+        [R`$\mathrm{Cov}(X,Y)=0$ but $X$ and $Y$ are dependent`, true, R`$E[X^3]=0=E[X]$, yet $P(Y=4\mid X=2)=1\ne P(Y=4)=\tfrac12$.`],
+        [R`$\mathrm{Cov}(X,Y)\gt0$ because $Y$ grows with $|X|$`, false, R`Growth with $|X|$ is symmetric, so the positive and negative sides cancel.`],
+        [R`They are independent because the covariance is $0$`, false, R`Zero covariance never proves independence.`]],
+        hint: R`Compute $E[X^3]$ and then test one conditional probability.`,
+        sol: R`Covariance $0$, dependence shown by $P(Y=4\mid X=2)=1$.` }],
+      ['ck', { k: 'num', q: R`Same pair: find $P(Y=4\mid X=2)-P(Y=4)$.`, a: 0.5,
+        hint: R`$P(Y=4)=P(|X|=2)$.`,
+        sol: R`$1-\tfrac12=\tfrac12\ne0$, so the variables are dependent.` }]
+    ]},
+    { id: 'l5', lv: 2, title: 'Variance of a sum, with the covariance term', goal: 'Compute Var(aX + bY) for dependent variables.', b: [
+      ['p', R`When variables are dependent, their spreads can reinforce or cancel. The variance of a combination gets an extra <b>cross term</b>, twice the product of the coefficients times the covariance.`],
+      ['an', R`Two rowers: if they pull in step (positive covariance) the boat surges more than either alone; if they pull against each other (negative covariance) their efforts partly cancel.`],
+      ['rule', 'Two-variable variance', R`$$\mathrm{Var}(aX+bY)=a^2\mathrm{Var}(X)+b^2\mathrm{Var}(Y)+2ab\,\mathrm{Cov}(X,Y).$$ For a difference, $b$ is negative, which flips the sign of the cross term. It vanishes if $ab=0$ or the covariance is $0$.`],
+      ['ex', 'Variance of a difference', R`$\mathrm{Var}(X)=4$, $\mathrm{Var}(Y)=9$, $\mathrm{Cov}(X,Y)=-2$. Find $\mathrm{Var}(X-Y)$.`, [
+        R`$a=1$, $b=-1$.`,
+        R`$4+9+2(1)(-1)(-2)=13+4=17$.`,
+        R`Negatively related variables spread apart more when subtracted.`]],
+      ['trap', R`Forgetting that $b=-1$ flips the cross term: $13-4=9$ would be the variance of $X+Y$, not $X-Y$.`],
+      ['ck', { k: 'num', q: R`$\mathrm{Var}(X)=4$, $\mathrm{Var}(Y)=9$, $\mathrm{Cov}(X,Y)=-2$. Find $\mathrm{Var}(X-Y)$.`, a: 17,
+        hint: R`$2ab\,\mathrm{Cov}$ with $a=1$, $b=-1$.`,
+        sol: R`$4+9+4=17$.`,
+        miss: [[9, R`That is $\mathrm{Var}(X+Y)$. For $X-Y$ the cross term is $+4$.`], [13, R`Include the cross term $2ab\,\mathrm{Cov}$.`]] }],
+      ['ck', { k: 'num', q: R`Same numbers: find $\mathrm{Var}(X+2Y)$.`, a: 32,
+        hint: R`$a=1$, $b=2$.`,
+        sol: R`$4+4\cdot9+2\cdot1\cdot2\cdot(-2)=4+36-8=32$.`,
+        miss: [[22, R`$b^2=4$, so the middle term is $36$.`], [40, R`Include the cross term $-8$.`]] }]
+    ]},
+    { id: 'l6', lv: 3, title: 'Every distinct pair', goal: 'Compute the variance of a sum of many correlated variables and see why correlation puts a floor under averaging.', b: [
+      ['p', R`With $n$ variables, the variance of a weighted sum has one term per variable and one cross term per <b>pair</b>. Writing the cross terms with $i\lt j$ lists each unordered pair once, which is why the factor $2$ appears.`],
+      ['an', R`A group photo where every pair of friends may lean toward or away from each other. With $n$ people there are $n(n-1)/2$ pairs, so pair effects quickly outnumber individual ones.`],
+      ['rule', 'Variance of a sum', R`$$\mathrm{Var}\Big(\sum_ia_iX_i\Big)=\sum_ia_i^2\mathrm{Var}(X_i)+2\sum_{i\lt j}a_ia_j\,\mathrm{Cov}(X_i,X_j).$$ If every $X_i$ has variance $\sigma^2$ and every pair has correlation $\rho$: $\mathrm{Var}(\bar X)=\sigma^2\Big(\dfrac1n+\dfrac{n-1}{n}\rho\Big)\to\rho\sigma^2$.`],
+      ['ex', 'Correlated readings', R`$n=100$ readings, $\sigma^2=4$, pairwise correlation $\rho=0.1$. Find $\mathrm{Var}(\bar X)$.`, [
+        R`Independent part: $\sigma^2/n=0.04$.`,
+        R`Shared part: $\tfrac{99}{100}\cdot0.1\cdot4=0.396$.`,
+        R`Total $0.436$. Even infinitely many readings cannot go below $\rho\sigma^2=0.4$.`]],
+      ['trap', R`Assuming more data always drives the error to zero. Shared errors (the same instrument bias, overlapping samples, correlated stocks) leave a floor of $\rho\sigma^2$.`],
+      ['ck', { k: 'num', q: R`$X_1,X_2,X_3$ each have variance $1$ and every pair has covariance $0.5$. Find $\mathrm{Var}(X_1+X_2+X_3)$.`, a: 6,
+        hint: R`Three variances plus $2\times$ three pair covariances.`,
+        sol: R`$3+2\cdot3\cdot0.5=6$.`,
+        miss: [[4.5, R`Each pair appears twice in the full expansion: multiply by $2$.`], [3, R`Include the $3$ pairs of covariances.`]] }],
+      ['ck', { k: 'num', q: R`Readings with $\sigma^2=4$ and pairwise correlation $0.1$. What does $\mathrm{Var}(\bar X)$ approach as $n\to\infty$?`, a: 0.4,
+        hint: R`$\rho\sigma^2$.`,
+        sol: R`$0.1\cdot4=0.4$.`,
+        miss: [[0, R`Correlated errors do not average away.`]] }]
+    ]},
+    { id: 'l7', lv: 2, title: 'Pearson correlation', goal: 'Compute the correlation coefficient and read its size and sign.', b: [
+      ['p', R`Divide the covariance by both standard deviations and the units cancel. The result, the <b>correlation</b> $\rho$, is a pure number between $-1$ and $1$: the sign gives the direction of the linear trend, the size its strength.`],
+      ['an', R`Covariance is a price in a local currency; correlation converts it to a universal scale so two different pairs can be compared.`],
+      ['rule', 'Pearson correlation', R`$$\rho=\mathrm{Corr}(X,Y)=\frac{\mathrm{Cov}(X,Y)}{\sigma_X\sigma_Y},\qquad -1\le\rho\le1.$$ Both standard deviations must be finite and positive. $\rho=0$ does not rule out nonlinear dependence.`],
+      ['viz', 'cov2d', 'Slide ρ from −1 to 1. The red line is the best straight-line fit; at ρ = ±1 every point lands on it.', { sx: 1.5, sy: 1.2, rho: 0.5, show: { pts: true, reg: true } }],
+      ['ex', 'The running table', R`$\mathrm{Cov}=0.18$, $\mathrm{Var}(X)=0.56$, $\mathrm{Var}(Y)=0.59$.`, [
+        R`$\sigma_X\sigma_Y=\sqrt{0.56\cdot0.59}=\sqrt{0.3304}\approx0.575$.`,
+        R`$\rho\approx0.18/0.575\approx0.31$: a weak positive linear trend.`]],
+      ['trap', R`Dividing by the variances instead of the standard deviations: $6/(9\cdot16)$ is not a correlation.`],
+      ['ck', { k: 'num', q: R`$\mathrm{Cov}(X,Y)=6$, $\mathrm{Var}(X)=9$, $\mathrm{Var}(Y)=16$. Find $\rho$.`, a: 0.5,
+        hint: R`$\sigma_X=3$, $\sigma_Y=4$.`,
+        sol: R`$6/(3\cdot4)=0.5$.`,
+        miss: [[6 / 144, R`Divide by standard deviations ($3$ and $4$), not variances.`]] }],
+      ['ck', { k: 'num', q: R`Triangle model: $\mathrm{Cov}=\tfrac1{36}$ and $\mathrm{Var}(X)=\mathrm{Var}(Y)=\tfrac1{18}$. Find $\rho$.`, a: 0.5,
+        hint: R`$\sigma_X\sigma_Y=\tfrac1{18}$.`,
+        sol: R`$\tfrac{1/36}{1/18}=\tfrac12$.` }]
+    ]},
+    { id: 'l8', lv: 3, title: 'Why correlation lies between minus one and one', goal: 'Prove the bounds on correlation using variances of standardized sums.', b: [
+      ['p', R`Standardize: $Z_X=(X-\mu_X)/\sigma_X$ and $Z_Y=(Y-\mu_Y)/\sigma_Y$ have mean $0$, variance $1$, and $\mathrm{Cov}(Z_X,Z_Y)=\rho$. A variance can never be negative, so look at the variance of their sum and difference.`],
+      ['an', R`Two arrows of length $1$: the length of their sum and of their difference cannot be imaginary. That simple fact pins the "angle" between them, and $\rho$ plays the role of its cosine.`],
+      ['rule', 'Bounds from standardized sums', R`$$0\le\mathrm{Var}(Z_X+Z_Y)=2+2\rho,\qquad 0\le\mathrm{Var}(Z_X-Z_Y)=2-2\rho,$$ so $-1\le\rho\le1$. Equality $\rho=1$ forces $Z_X-Z_Y$ to be constant, i.e. $Y$ is an increasing affine function of $X$ with probability one; $\rho=-1$ similarly gives a decreasing one.`],
+      ['ex', 'Read rho from a spread', R`Standardized scores satisfy $\mathrm{Var}(Z_X-Z_Y)=0.6$.`, [
+        R`$2-2\rho=0.6$.`,
+        R`$\rho=0.7$.`]],
+      ['trap', R`Believing any covariance is possible for given variances. With $\mathrm{Var}(X)=\mathrm{Var}(Y)=4$, a covariance of $5$ would give $\rho=1.25$: impossible.`],
+      ['ck', { k: 'num', q: R`$\mathrm{Var}(Z_X+Z_Y)=3.2$ for standardized scores. Find $\rho$.`, a: 0.6,
+        hint: R`$2+2\rho=3.2$.`,
+        sol: R`$\rho=0.6$.`,
+        miss: [[1.6, R`Solve $2+2\rho=3.2$: $\rho=0.6$. Correlations cannot exceed $1$.`]] }],
+      ['ck', { k: 'num', q: R`$\mathrm{Var}(X)=4$ and $\mathrm{Var}(Y)=9$. What is the largest possible $\mathrm{Cov}(X,Y)$?`, a: 6,
+        hint: R`$|\mathrm{Cov}|\le\sigma_X\sigma_Y$.`,
+        sol: R`$\sigma_X\sigma_Y=2\cdot3=6$, reached when $Y$ is an increasing affine function of $X$.`,
+        miss: [[36, R`Use standard deviations: $2\cdot3$.`]] }]
+    ]},
+    { id: 'l9', lv: 3, title: 'Units, direction, and perfect correlation', goal: 'Predict how correlation changes under changes of units and sign, and what magnitude one means.', b: [
+      ['p', R`Correlation ignores units and origins: converting Celsius to Fahrenheit, or metres to centimetres, leaves it unchanged. Flipping the direction of one variable flips its sign. And $|\rho|=1$ happens exactly when one variable is an affine function of the other.`],
+      ['an', R`A photo of the scatter plot. Zooming or sliding the photo does not change how tightly the points hug a line; flipping it left to right reverses the tilt.`],
+      ['rule', 'Changes of units and direction', R`For nonzero $a$ and $c$: $$\mathrm{Corr}(aX+b,\ cY+d)=\mathrm{sgn}(ac)\,\rho,$$ where $\mathrm{sgn}(ac)=+1$ if $ac\gt0$ and $-1$ if $ac\lt0$. A zero multiplier makes the correlation undefined (zero standard deviation). $|\rho|=1$ iff $Y=\alpha+\beta X$ with probability one.`],
+      ['ex', 'Reverse one axis', R`$\rho(X,Y)=0.6$. Find $\mathrm{Corr}(-2X+3,\ 5Y-1)$.`, [
+        R`$ac=(-2)(5)=-10\lt0$.`,
+        R`$\mathrm{Corr}=-0.6$. The size $0.6$ is unchanged.`]],
+      ['trap', R`Scaling the correlation by $ac$ as you would a covariance. Correlation only picks up the sign of $ac$.`],
+      ['ck', { k: 'num', q: R`$\rho(X,Y)=0.6$. Find $\mathrm{Corr}(-2X+3,\ 5Y-1)$.`, a: -0.6,
+        hint: R`Only the sign of $ac$ matters.`,
+        sol: R`$\mathrm{sgn}(-10)\cdot0.6=-0.6$.`,
+        miss: [[-6, R`Correlation does not scale with $ac$; it stays in $[-1,1]$.`], [0.6, R`$ac\lt0$ flips the sign.`]] }],
+      ['ck', { k: 'num', q: R`$Y=7-3X$ with $\mathrm{Var}(X)\gt0$. Find $\rho(X,Y)$.`, a: -1,
+        hint: R`An exact decreasing affine relation.`,
+        sol: R`$\mathrm{Cov}=-3\mathrm{Var}(X)$, $\sigma_Y=3\sigma_X$, so $\rho=-1$.`,
+        miss: [[-3, R`Correlation is unit-free; the slope's size cancels.`], [1, R`The slope is negative.`]] }]
+    ]},
+    { id: 'l10', lv: 3, title: 'The covariance matrix', goal: 'Assemble the variances and covariances of a random vector into one symmetric matrix.', b: [
+      ['p', R`For a random vector $V=(X_1,\dots,X_n)^\top$, collect every covariance in an $n\times n$ table: entry $(i,j)$ is $\mathrm{Cov}(X_i,X_j)$. Variances sit on the diagonal, and the matrix is symmetric.`],
+      ['an', R`A league table where every team played every other: row $i$, column $j$ records how teams $i$ and $j$ moved together. The diagonal is each team against itself: its own variance.`],
+      ['rule', 'Covariance matrix', R`$$\Sigma=E\big[(V-\mu)(V-\mu)^\top\big],\qquad \Sigma_{ij}=\mathrm{Cov}(X_i,X_j).$$ $\Sigma_{ii}=\mathrm{Var}(X_i)$ and $\Sigma_{ij}=\Sigma_{ji}$. For two variables, $\Sigma=\begin{bmatrix} \sigma_X^2 & \rho\sigma_X\sigma_Y \\ \rho\sigma_X\sigma_Y & \sigma_Y^2 \end{bmatrix}$.`],
+      ['ex', 'Build it from summaries', R`$\mathrm{Var}(X)=4$, $\mathrm{Var}(Y)=9$, $\rho=0.5$.`, [
+        R`$\mathrm{Cov}=\rho\sigma_X\sigma_Y=0.5\cdot2\cdot3=3$.`,
+        R`$\Sigma=\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}$.`]],
+      ['trap', R`Putting $\rho$ off the diagonal. The covariance matrix holds covariances; the matrix with $\rho$ off the diagonal and $1$s on it is the <i>correlation</i> matrix.`],
+      ['ck', { k: 'vec', q: R`$\mathrm{Var}(X)=1$, $\mathrm{Var}(Y)=16$, $\rho=-0.25$. Give $\Sigma_{11}$, $\Sigma_{12}$, $\Sigma_{22}$.`, a: [1, -1, 16], l: ['Σ11', 'Σ12', 'Σ22'],
+        hint: R`$\Sigma_{12}=\rho\sigma_X\sigma_Y$ with $\sigma_X=1$, $\sigma_Y=4$.`,
+        sol: R`$\Sigma_{12}=-0.25\cdot1\cdot4=-1$. So $\Sigma=\begin{bmatrix} 1 & -1 \\ -1 & 16 \end{bmatrix}$.`,
+        miss: [[[1, -0.25, 16], R`$-0.25$ is the correlation. Multiply by $\sigma_X\sigma_Y=4$.`]] }],
+      ['ck', { k: 'num', q: R`A random vector has $\Sigma=\begin{bmatrix} 2 & 1 & 0 \\ 1 & 3 & -1 \\ 0 & -1 & 5 \end{bmatrix}$. Find $\mathrm{Var}(X_2+X_3)$.`, a: 6,
+        hint: R`$\Sigma_{22}+\Sigma_{33}+2\Sigma_{23}$.`,
+        sol: R`$3+5+2(-1)=6$.`,
+        miss: [[8, R`Include $2\,\mathrm{Cov}(X_2,X_3)=-2$.`]] }]
+    ]},
+    { id: 'l11', lv: 3, title: 'Variance in a direction', goal: 'Compute the variance of a linear combination as a quadratic form and use it to test whether a matrix can be a covariance matrix.', b: [
+      ['p', R`Any linear combination $a^\top V=a_1X_1+\dots+a_nX_n$ is a single random variable, so its variance is $\ge0$. Expanding gives the quadratic form $a^\top\Sigma a$. Because this holds for every $a$, every covariance matrix is <b>positive semidefinite</b> (PSD).`],
+      ['an', R`Shine a torch through a cloud of points from some direction and look at the shadow on the wall. The shadow's spread is $a^\top\Sigma a$. However you turn the torch, a shadow cannot have negative width.`],
+      ['rule', 'Variance in a direction', R`$$\mathrm{Var}(a^\top V)=a^\top\Sigma a\ \ge0\quad\text{for every fixed }a.$$ That is exactly positive semidefiniteness. Symmetry and a nonnegative diagonal are <b>not</b> enough. A singular $\Sigma$ (some $a^\top\Sigma a=0$) is still valid: that combination is constant.`],
+      ['viz', 'cov2d', 'Turn θ (or drag in the picture). The green bar is ±2 SD of the shadow a·V. Find the widest and narrowest directions.', { sx: 1, sy: 1.5, rho: 0.5, th: 30, show: { pts: true, dir: true } }],
+      ['ex', 'A matrix that cannot be a covariance', R`Is $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ a covariance matrix?`, [
+        R`It is symmetric with positive diagonal. Try $a=(1,-1)$.`,
+        R`$a^\top\Sigma a=1-2\cdot2+1=-2\lt0$.`,
+        R`A negative variance: impossible. (Its implied correlation would be $2$.)`]],
+      ['trap', R`Checking only the diagonal. Every direction must give a nonnegative variance; for $2\times2$, the test is $\Sigma_{11},\Sigma_{22}\ge0$ and $\det\Sigma\ge0$.`],
+      ['ck', { k: 'num', q: R`$\Sigma=\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}$ and $a=(1,-1)$. Find $\mathrm{Var}(a^\top V)$.`, a: 7,
+        hint: R`$a_1^2\Sigma_{11}+2a_1a_2\Sigma_{12}+a_2^2\Sigma_{22}$.`,
+        sol: R`$4-6+9=7$. This is $\mathrm{Var}(X-Y)$.`,
+        miss: [[19, R`$a_1a_2=-1$, so the cross term is $-6$.`]] }],
+      ['ck', { k: 'num', q: R`For which largest $c\ge0$ is $\begin{bmatrix} 1 & c \\ c & 4 \end{bmatrix}$ a valid covariance matrix?`, a: 2,
+        hint: R`Need $\det=4-c^2\ge0$.`,
+        sol: R`$c^2\le4$, so $c\le2$. At $c=2$ the matrix is singular but valid ($\rho=1$).`,
+        miss: [[4, R`The condition is $c^2\le4$.`]] }]
+    ]},
+    { id: 'l12', lv: 3, title: 'Linear maps reshape the covariance', goal: 'Compute the covariance matrix of AV + b.', b: [
+      ['p', R`Apply a fixed matrix $A$ and shift $b$ to a random vector. The shift disappears after centring; the matrix acts on both sides of $\Sigma$. This one formula contains every earlier rule: variances of combinations, covariances of combinations, and the PSD property.`],
+      ['an', R`Stretching and rotating a rubber sheet with a cloud of dots on it. The new cloud's spread is the old spread, pushed through the stretch once for rows and once for columns.`],
+      ['rule', 'Linear transformation', R`$$\mathrm{Cov}(AV+b)=A\,\Sigma\,A^\top.$$ If $A$ is $r\times n$, the result is $r\times r$. Each entry is $(A\Sigma A^\top)_{ij}=a_i^\top\Sigma a_j$, the covariance of output $i$ with output $j$.`],
+      ['ex', 'Sum and difference', R`$\Sigma=\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}$, $U=X+Y$, $W=X-Y$, i.e. $A=\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$.`, [
+        R`$\mathrm{Var}(U)=4+9+6=19$.`,
+        R`$\mathrm{Var}(W)=4+9-6=7$.`,
+        R`$\mathrm{Cov}(U,W)=\mathrm{Var}(X)-\mathrm{Var}(Y)=-5$.`,
+        R`So $A\Sigma A^\top=\begin{bmatrix} 19 & -5 \\ -5 & 7 \end{bmatrix}$; check by multiplying the matrices ✓.`]],
+      ['trap', R`Writing $A^\top\Sigma A$. For $V$ in $\mathbb R^n$ and $A$ of size $r\times n$, only $A\Sigma A^\top$ has matching sizes and gives the $r\times r$ output covariance.`],
+      ['ck', { k: 'vec', q: R`With $\Sigma=\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}$ and $A=\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, give $(A\Sigma A^\top)_{11}$, $(A\Sigma A^\top)_{12}$, $(A\Sigma A^\top)_{22}$.`, a: [19, -5, 7], l: ['(1,1)', '(1,2)', '(2,2)'],
+        hint: R`Use the example's three calculations.`,
+        sol: R`$\begin{bmatrix} 19 & -5 \\ -5 & 7 \end{bmatrix}$.`,
+        miss: [[[13, -5, 13], R`Include the cross terms $\pm2\cdot3$ in the variances.`]] }],
+      ['ck', { k: 'num', q: R`$V$ has $\Sigma=I_3$ (three uncorrelated unit-variance coordinates). Find $\mathrm{Cov}(X_1+X_2,\ X_2+X_3)$.`, a: 1,
+        hint: R`Only the shared $X_2$ contributes.`,
+        sol: R`$a=(1,1,0)$, $b=(0,1,1)$: $a^\top Ib=1$.` }]
+    ]},
+    { id: 'l13', lv: 4, title: 'Diagonal, singular and sample covariance', goal: 'Avoid three classic misreadings of a covariance matrix and compute a sample covariance.', b: [
+      ['p', R`Three facts trip up even experienced analysts. A <b>diagonal</b> covariance matrix means uncorrelated coordinates, not independent ones. A <b>singular</b> covariance matrix is perfectly valid; it means some combination is constant. And a covariance estimated from data uses the divisor $n-1$.`],
+      ['an', R`A diagonal matrix is a clean report card that only grades straight-line habits; it says nothing about curved ones. A singular matrix is a cloud squashed flat onto a line or plane.`],
+      ['rule', 'Three facts', R`(1) $\Sigma$ diagonal $\not\Rightarrow$ independence (e.g. $X$ symmetric, $Y=X^2$). (2) $\Sigma$ singular is allowed: $X$ and $Y=2X$ give $\Sigma=\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$ when $\mathrm{Var}(X)=1$, and $\mathrm{Var}(2X-Y)=0$. (3) Sample covariance: $$s_{XY}=\frac1{n-1}\sum_{k=1}^n(x_k-\bar x)(y_k-\bar y).$$ The $n-1$ makes it unbiased, because $\bar x$ was fitted to the same data.`],
+      ['ex', 'A sample covariance', R`Data $(1,2),\ (2,3),\ (3,7)$.`, [
+        R`$\bar x=2$, $\bar y=4$.`,
+        R`Deviations $(-1,-2),\ (0,-1),\ (1,3)$; products $2,0,3$.`,
+        R`$s_{XY}=5/(3-1)=2.5$.`]],
+      ['trap', R`Inverting a singular sample covariance (for example with more features than data points) and trusting the result. Such matrices have no inverse; practitioners add a small multiple of $I$ ("shrinkage") first.`],
+      ['ck', { k: 'num', q: R`Data $(1,2),(2,3),(3,7)$: find the sample covariance with divisor $n-1$.`, a: 2.5,
+        hint: R`Sum of deviation products is $5$.`,
+        sol: R`$5/2=2.5$.`,
+        miss: [[5 / 3, R`That uses divisor $n$. The sample covariance divides by $n-1=2$.`]] }],
+      ['ck', { k: 'choice', q: R`Which matrix can be a covariance matrix?`, o: [
+        [R`$\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$`, true, R`Symmetric, determinant $0$: singular but PSD (the pair $X$, $2X$).`],
+        [R`$\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$`, false, R`$a=(1,-1)$ gives variance $-2$.`],
+        [R`$\begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}$`, false, R`Not symmetric.`]],
+        hint: R`Symmetric, and every direction has nonnegative variance.`,
+        sol: R`Only the singular PSD matrix qualifies.` }]
+    ]},
+    { id: 'l14', lv: 4, title: 'The minimum-variance mix', goal: 'Find the weight that minimizes the variance of a two-asset combination and explain diversification.', b: [
+      ['p', R`Put weight $w$ on asset $X$ and $1-w$ on asset $Y$. The variance of the mix is a parabola in $w$; its lowest point is the <b>minimum-variance portfolio</b>. The same calculation appears whenever two noisy estimates of one quantity are combined, for instance averaging two sensors or two models.`],
+      ['an', R`Two umbrellas that leak in different places. Holding both at the right angle keeps you drier than either alone, especially if their leaks rarely line up.`],
+      ['rule', 'Two-asset minimum variance', R`With $\sigma_1^2=\mathrm{Var}(X)$, $\sigma_2^2=\mathrm{Var}(Y)$, $\sigma_{12}=\mathrm{Cov}(X,Y)$: $$V(w)=w^2\sigma_1^2+(1-w)^2\sigma_2^2+2w(1-w)\sigma_{12},$$ $$w^*=\frac{\sigma_2^2-\sigma_{12}}{\sigma_1^2+\sigma_2^2-2\sigma_{12}},\qquad V(w^*)=\frac{\sigma_1^2\sigma_2^2-\sigma_{12}^2}{\sigma_1^2+\sigma_2^2-2\sigma_{12}}.$$`],
+      ['ex', 'Mix two correlated assets', R`$\sigma_1^2=4$, $\sigma_2^2=9$, $\sigma_{12}=3$.`, [
+        R`$w^*=\frac{9-3}{4+9-6}=\tfrac67\approx0.857$.`,
+        R`$V(w^*)=\frac{36-9}{7}=\tfrac{27}7\approx3.86$.`,
+        R`Below $4$, the safer asset alone: even a riskier, positively correlated asset helps a little.`]],
+      ['trap', R`Assuming the safest mix is all in the less risky asset. Unless $\sigma_{12}\ge\sigma_1^2$, adding some of the other asset reduces variance.`],
+      ['ck', { k: 'num', q: R`$\sigma_1^2=4$, $\sigma_2^2=1$, $\sigma_{12}=0$. Find $w^*$, the weight on the first asset.`, a: 0.2,
+        hint: R`Plug into the formula.`,
+        sol: R`$w^*=\frac{1-0}{4+1}=0.2$. Uncorrelated assets are weighted by inverse variance: $\tfrac{1/4}{1/4+1}=0.2$.`,
+        miss: [[0.8, R`$0.8$ is the weight on the second asset.`]] }],
+      ['ck', { k: 'num', q: R`Same assets: find $V(w^*)$.`, a: 0.8,
+        hint: R`$\frac{\sigma_1^2\sigma_2^2-\sigma_{12}^2}{\sigma_1^2+\sigma_2^2-2\sigma_{12}}$.`,
+        sol: R`$\frac{4\cdot1-0}{5}=0.8$, less than either asset alone.` }]
+    ]},
+    { id: 'l15', lv: 4, title: 'Decorrelating: principal axes and whitening', goal: 'Use the eigenvectors of a covariance matrix to turn correlated coordinates into uncorrelated ones.', b: [
+      ['p', R`A covariance matrix is symmetric and PSD, so it has an orthonormal set of eigenvectors with eigenvalues $\lambda_i\ge0$: $\Sigma=Q\Lambda Q^\top$. Rotating the data onto those eigenvectors (the <b>principal axes</b>) gives uncorrelated coordinates whose variances are the eigenvalues. Dividing each by $\sqrt{\lambda_i}$ then gives covariance $I$: the data is <b>whitened</b>.`],
+      ['an', R`A tilted oval cloud of dots. Turn your head until the oval lines up with your eyes: now left-right and up-down no longer move together. Then squash the long axis until the oval is a circle.`],
+      ['rule', 'Principal axes and whitening', R`If $\Sigma=Q\Lambda Q^\top$ with $Q$ orthogonal: $$\mathrm{Cov}\big(Q^\top(V-\mu)\big)=\Lambda,\qquad \mathrm{Cov}\big(\Lambda^{-1/2}Q^\top(V-\mu)\big)=I\ \ (\lambda_i\gt0).$$ Total variance is preserved: $\sum\lambda_i=\mathrm{tr}\,\Sigma$. The first axis has the largest variance $\lambda_1$ of any unit direction.`],
+      ['viz', 'cov2d', 'Green segments are the principal axes, each ±2√λ long. Change ρ and the spreads and watch them turn and stretch.', { sx: 2.236, sy: 1.414, rho: 0.632, show: { pts: true, eig: true, ell: true } }],
+      ['ex', 'Eigen-decompose a 2-by-2 covariance', R`$\Sigma=\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$.`, [
+        R`$\lambda^2-7\lambda+6=0$, so $\lambda_1=6$, $\lambda_2=1$.`,
+        R`$(\Sigma-6I)q=0$ gives $q_1=(2,1)/\sqrt5$; then $q_2=(1,-2)/\sqrt5$.`,
+        R`$P_1=q_1^\top(V-\mu)$ has variance $6$, $P_2$ has variance $1$, and they are uncorrelated. Check: $6+1=7=5+2$ ✓.`]],
+      ['p', R`This is principal component analysis (PCA). Whitening is used before independent component analysis, inside some normalization layers of neural networks, and in the Mahalanobis distance of chapter 6, which is just ordinary distance after whitening.`],
+      ['trap', R`Thinking whitened coordinates are independent. They are uncorrelated; independence follows only for jointly Gaussian data.`],
+      ['ck', { k: 'num', q: R`For $\Sigma=\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$, what is the largest variance of $u^\top V$ over unit vectors $u$?`, a: 6,
+        hint: R`The top eigenvalue.`,
+        sol: R`$\lambda_1=6$, along $u=(2,1)/\sqrt5$.`,
+        miss: [[5, R`$5$ is the variance along the $x$-axis; tilting toward $(2,1)$ does better.`]] }],
+      ['ck', { k: 'num', q: R`Same $\Sigma$: what is the variance of $u^\top V$ for $u=(2,1)/\sqrt5$?`, a: 6,
+        hint: R`$u^\top\Sigma u=\tfrac15(4\cdot5+2\cdot2\cdot1\cdot2+1\cdot2)$.`,
+        sol: R`$\tfrac15(20+8+2)=6$ ✓.`,
+        miss: [[30, R`Divide by $5$: $u$ has length $1$.`]] }]
+    ]}
+  ],
+  practice: [
+    [1, R`$X,Y\in\{0,1\}$ with $p=\begin{bmatrix} 0.4 & 0.1 \\ 0.1 & 0.4 \end{bmatrix}$. Find $\mathrm{Cov}(X,Y)$ and $\rho$.`, R`$E[XY]=p(1,1)$.`, R`$E[X]=E[Y]=0.5$, $E[XY]=0.4$, $\mathrm{Cov}=0.15$. $\mathrm{Var}=0.25$ each, so $\rho=0.15/0.25=0.6$.`],
+    [1, R`$\mathrm{Var}(X)=9$, $\mathrm{Var}(Y)=4$, $\rho=-0.5$. Find $\mathrm{Cov}(X,Y)$ and $\mathrm{Var}(X+Y)$.`, R`$\mathrm{Cov}=\rho\sigma_X\sigma_Y$.`, R`$\mathrm{Cov}=-0.5\cdot3\cdot2=-3$. $\mathrm{Var}(X+Y)=9+4-6=7$.`],
+    [2, R`$\mathrm{Var}(X)=2$, $\mathrm{Var}(Y)=1$, $\mathrm{Cov}(X,Y)=0.5$. Find $\mathrm{Cov}(3X-Y,\ X+2Y)$.`, R`Expand by bilinearity.`, R`$3\mathrm{Var}(X)+6\mathrm{Cov}-\mathrm{Cov}-2\mathrm{Var}(Y)=6+2.5-2=6.5$.`],
+    [2, R`Height $X$ in cm and weight $Y$ in kg have $\rho=0.8$. What is the correlation between height in inches and "kilograms below 100" ($100-Y$)?`, R`Units do not matter; directions do.`, R`$\mathrm{Corr}(X/2.54,\ 100-Y)=\mathrm{sgn}\big(\tfrac1{2.54}\cdot(-1)\big)\cdot0.8=-0.8$.`],
+    [2, R`For the chapter 1 running table, compute $\rho$ to 2 decimal places.`, R`$\mathrm{Cov}=0.18$, $\mathrm{Var}(X)=0.56$, $\mathrm{Var}(Y)=0.59$.`, R`$\rho=0.18/\sqrt{0.3304}\approx0.31$.`],
+    [3, R`An equal-weight portfolio of $n$ stocks, each with standard deviation $0.2$ and pairwise correlation $0.3$. What variance does it approach as $n\to\infty$?`, R`Equicorrelated average.`, R`$\rho\sigma^2=0.3\cdot0.04=0.012$ (standard deviation about $0.11$). Diversification cannot remove market-wide risk.`],
+    [3, R`For which $\rho$ is $\begin{bmatrix} 1 & \rho & \rho \\ \rho & 1 & \rho \\ \rho & \rho & 1 \end{bmatrix}$ a valid correlation matrix?`, R`Its eigenvalues are $1+2\rho$ (once) and $1-\rho$ (twice).`, R`Need $1+2\rho\ge0$ and $1-\rho\ge0$: $-\tfrac12\le\rho\le1$. Three variables cannot all be strongly negatively correlated with each other.`],
+    [3, R`$X,Y,Z$ uncorrelated with variance $1$. Find $\mathrm{Corr}(X+Y,\ Y+Z)$.`, R`$A\Sigma A^\top$ with $\Sigma=I$.`, R`$\mathrm{Cov}=1$ (shared $Y$), each variance $2$, so $\mathrm{Corr}=\tfrac12$.`],
+    [4, R`Prove that $\rho=1$ implies $Y=\mu_Y+\frac{\sigma_Y}{\sigma_X}(X-\mu_X)$ with probability one.`, R`$\mathrm{Var}(Z_X-Z_Y)=2-2\rho$.`, R`If $\rho=1$ then $\mathrm{Var}(Z_X-Z_Y)=0$, so $Z_X-Z_Y$ equals its mean $0$ with probability one. Hence $(Y-\mu_Y)/\sigma_Y=(X-\mu_X)/\sigma_X$, which rearranges to the claim.`],
+    [4, R`Prove that every covariance matrix is PSD, and give a symmetric matrix with positive diagonal that is not.`, R`Write $a^\top\Sigma a$ as an expectation of a square.`, R`$a^\top\Sigma a=E\big[a^\top(V-\mu)(V-\mu)^\top a\big]=E\big[(a^\top(V-\mu))^2\big]\ge0$. Counterexample: $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ with $a=(1,-1)$ gives $-2$.`],
+    [4, R`Derive the minimum-variance weight $w^*$ for two assets.`, R`Differentiate $V(w)$ and set it to zero.`, R`$V'(w)=2w\sigma_1^2-2(1-w)\sigma_2^2+2(1-2w)\sigma_{12}=0$ gives $w(\sigma_1^2+\sigma_2^2-2\sigma_{12})=\sigma_2^2-\sigma_{12}$. Since $\sigma_1^2+\sigma_2^2-2\sigma_{12}=\mathrm{Var}(X-Y)\gt0$ (unless $X-Y$ is constant), the parabola opens upward and this is the minimum.`]
+  ]
+});
+}

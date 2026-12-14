@@ -1,0 +1,19 @@
+# This repo sits at ~/Documents/fanout, so by default NOTHING in fanout is tracked.
+# Each folder you want in the repo is opted in below. Add one line per new topic.
+/*
+!/.gitignore
+!/.github/
+!/_pages/
+!/README.md
+!/AGENTS.md
+
+# Topics (one line each)
+!/Advancedmathematics for ML/
+
+# Never commit these, even inside tracked folders
+.DS_Store
+_site/
+.claude/settings.local.json
+*.pdf
+*.PDF
+*.skill

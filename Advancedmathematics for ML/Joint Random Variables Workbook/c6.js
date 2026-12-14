@@ -1,0 +1,243 @@
+{
+COURSE.push({
+  id: 'c6', num: '6', title: 'Multivariate Gaussians', blurb: 'Jointly Gaussian vectors: projections, affine maps, the density and its elliptical contours, conditioning, and how machine learning uses them for sampling, filtering and variational autoencoders.',
+  lessons: [
+    { id: 'l1', lv: 2, title: 'Jointly Gaussian vectors', goal: 'State what makes a random vector jointly Gaussian and what two objects describe it.', b: [
+      ['p', R`A random vector $V\in\mathbb R^d$ is <b>jointly Gaussian</b> (multivariate normal) when every fixed linear combination $c^\top V$ is a normal variable. Such a law is completely described by its mean vector $\mu$ and covariance matrix $\Sigma$, and we write $V\sim N_d(\mu,\Sigma)$. Independent normals stacked together are jointly Gaussian, and so is anything you get from them by linear maps.`],
+      ['an', R`A cloud of dots shaped like an oval loaf. Shine a torch through it from any direction and the shadow is always a bell curve. Two numbers per direction (centre and spread) say everything, so a mean vector and a covariance matrix say everything about the loaf.`],
+      ['rule', 'Multivariate normal', R`$V\sim N_d(\mu,\Sigma)$ means $c^\top V\sim N(c^\top\mu,\ c^\top\Sigma c)$ for every $c\in\mathbb R^d$. Here $\mu=E[V]$ and $\Sigma=\mathrm{Cov}(V)$, which must be symmetric PSD. Normal marginals alone do <b>not</b> make a vector jointly Gaussian (chapter 5, lesson 11).`],
+      ['viz', 'cov2d', 'A bivariate normal sample with its 1- and 2-Mahalanobis ellipses. Change σX, σY and ρ and watch the oval loaf reshape.', { sx: 1.6, sy: 1.1, rho: 0.6, show: { pts: true, ell: true } }],
+      ['ex', 'Build a correlated pair', R`$Z_1,Z_2$ independent $N(0,1)$. Let $X=Z_1$ and $Y=0.6Z_1+0.8Z_2$.`, [
+        R`Any $aX+bY=(a+0.6b)Z_1+0.8bZ_2$ is a combination of independent normals, so it is normal. Hence $(X,Y)$ is jointly Gaussian.`,
+        R`$\mathrm{Var}(X)=1$, $\mathrm{Var}(Y)=0.36+0.64=1$, $\mathrm{Cov}(X,Y)=0.6$.`,
+        R`So $(X,Y)\sim N_2\!\left(0,\begin{bmatrix} 1 & 0.6 \\ 0.6 & 1 \end{bmatrix}\right)$.`]],
+      ['trap', R`Checking only $X$ and $Y$ separately. The random-sign pair $Y=SX$ has two normal marginals but $X+Y$ is not normal, so it is not jointly Gaussian.`],
+      ['ck', { k: 'num', q: R`$X=Z_1$, $Y=0.6Z_1+0.8Z_2$ with $Z_1,Z_2$ i.i.d. $N(0,1)$. Find $\mathrm{Var}(X+Y)$.`, a: 3.2,
+        hint: R`$X+Y=1.6Z_1+0.8Z_2$.`,
+        sol: R`$1.6^2+0.8^2=2.56+0.64=3.2$. (Or $1+1+2\cdot0.6=3.2$.)`,
+        miss: [[2, R`Include the covariance term $2\cdot0.6$.`]] }],
+      ['ck', { k: 'choice', q: R`Which is enough to make $(X,Y)$ jointly Gaussian?`, o: [
+        [R`Every combination $aX+bY$ is normal`, true, R`That is the definition.`],
+        [R`$X$ and $Y$ are each normal`, false, R`The random-sign pair is a counterexample.`],
+        [R`$X$ and $Y$ are normal and uncorrelated`, false, R`The random-sign pair is also uncorrelated.`]],
+        hint: R`Think of the random-sign pair.`,
+        sol: R`Joint normality is about all linear combinations at once.` }]
+    ]},
+    { id: 'l2', lv: 2, title: 'Projections of a correlated Gaussian', goal: 'Find the law of a linear combination of jointly Gaussian variables, covariance terms included.', b: [
+      ['p', R`For a jointly Gaussian vector, any combination $c^\top V$ is exactly normal, with mean $c^\top\mu$ and variance $c^\top\Sigma c$. Unlike chapter 5, the variables may be correlated; the quadratic form keeps every covariance term.`],
+      ['an', R`The torch shadow again: its centre is the shadow of the centre, and its width is the loaf's spread in that direction.`],
+      ['rule', 'Correlated Gaussian projection', R`If $V\sim N_d(\mu,\Sigma)$ then $$c^\top V\sim N\big(c^\top\mu,\ c^\top\Sigma c\big).$$ If $c^\top\Sigma c=0$ the projection is the constant $c^\top\mu$.`],
+      ['ex', 'Probability that X beats Y', R`$(X,Y)\sim N_2\!\left(\begin{bmatrix} 1 \\ 2 \end{bmatrix},\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}\right)$. Find $P(X\gt Y)$.`, [
+        R`$c=(1,-1)$: mean $1-2=-1$, variance $4+9-2\cdot3=7$.`,
+        R`$X-Y\sim N(-1,7)$.`,
+        R`$P(X-Y\gt0)=1-\Phi\big(1/\sqrt7\big)=1-\Phi(0.378)\approx0.353$.`]],
+      ['trap', R`Dropping the covariance: treating $X-Y$ as $N(-1,13)$ gives $1-\Phi(0.277)\approx0.39$. Positive correlation makes $X-Y$ less variable.`],
+      ['ck', { k: 'num', q: R`Same vector: find $P(X\gt Y)$ to 2 decimal places.`, a: 1 - 0.647268,
+        hint: R`$X-Y\sim N(-1,7)$.`,
+        sol: R`$1-\Phi(1/\sqrt7)\approx0.35$.`,
+        miss: [[1 - 0.609172, R`That ignores the covariance (variance $13$). With $\mathrm{Cov}=3$ the variance is $7$.`]] }],
+      ['ck', { k: 'num', q: R`Same vector: find the variance of $2X+Y$.`, a: 37,
+        hint: R`$c^\top\Sigma c$ with $c=(2,1)$.`,
+        sol: R`$4\cdot4+9+2\cdot2\cdot1\cdot3=16+9+12=37$.`,
+        miss: [[25, R`Add the cross term $2\cdot2\cdot1\cdot3=12$.`]] }]
+    ]},
+    { id: 'l3', lv: 2, title: 'Affine maps keep Gaussians Gaussian', goal: 'Find the law of AV + b for a Gaussian vector V, including singular cases.', b: [
+      ['p', R`Apply a fixed matrix and shift to a Gaussian vector: the result is again Gaussian, with the mean pushed through the map and the covariance sandwiched as $A\Sigma A^\top$. If $A$ squashes some direction to nothing, the result is a <b>singular</b> Gaussian living on a line or plane; it is still a Gaussian law, just without an ordinary density.`],
+      ['an', R`Pressing the oval loaf with a flat board: it stays an oval, rotated and stretched. Press it all the way flat and you get a pancake: still Gaussian along the pancake, but with no thickness.`],
+      ['rule', 'Affine Gaussian map', R`$$V\sim N_d(\mu,\Sigma)\ \Longrightarrow\ AV+b\sim N_r\big(A\mu+b,\ A\Sigma A^\top\big)$$ for a fixed $r\times d$ matrix $A$. An ordinary $r$-dimensional density needs $A\Sigma A^\top$ positive definite.`],
+      ['ex', 'Sum and difference', R`$\mu=(1,2)$, $\Sigma=\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}$, $A=\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, $b=(0,3)$.`, [
+        R`Mean: $A\mu+b=(3,-1)+(0,3)=(3,2)$.`,
+        R`Covariance: $A\Sigma A^\top=\begin{bmatrix} 19 & -5 \\ -5 & 7 \end{bmatrix}$ (chapter 4).`,
+        R`So $(X+Y,\ X-Y+3)\sim N_2\!\left((3,2),\begin{bmatrix} 19 & -5 \\ -5 & 7 \end{bmatrix}\right)$.`]],
+      ['trap', R`Expecting a density for every Gaussian. $(X,\,2X)$ with $X\sim N(0,1)$ is Gaussian with $\Sigma=\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$, $\det\Sigma=0$: all mass on the line $y=2x$, no planar density.`],
+      ['ck', { k: 'vec', q: R`With the example's $\mu$, $A$ and $b$, give the mean vector of $AV+b$.`, a: [3, 2], l: ['1st', '2nd'],
+        hint: R`$A\mu=(1+2,\ 1-2)$.`,
+        sol: R`$(3,-1)+(0,3)=(3,2)$.`,
+        miss: [[[3, -1], R`Add the shift $b=(0,3)$.`]] }],
+      ['ck', { k: 'num', q: R`$V\sim N_2(0,\Sigma)$ with $\Sigma=\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$. Find $\mathrm{Var}(2X-Y)$.`, a: 0,
+        hint: R`$c=(2,-1)$.`,
+        sol: R`$4\cdot1+4-2\cdot2\cdot2=0$. The projection $2X-Y$ is constant: $\Sigma$ is singular.` }]
+    ]},
+    { id: 'l4', lv: 3, title: 'The Gaussian density formula', goal: 'Read and evaluate the multivariate normal density when the covariance is positive definite.', b: [
+      ['p', R`When $\Sigma$ is positive definite, $V\sim N_d(\mu,\Sigma)$ has a density. Its exponent is minus half the <b>squared Mahalanobis distance</b> from $\mu$; its normalizing constant contains $\sqrt{\det\Sigma}$, the volume-scaling of the covariance. In one dimension it reduces to the familiar bell curve.`],
+      ['an', R`A hill whose contour lines are ovals. The height falls off with "how many oval-rings away" you are, and the hill is flattened in proportion to how much area the ovals cover.`],
+      ['rule', 'Nonsingular Gaussian density', R`For $v\in\mathbb R^d$ and $\Sigma$ positive definite: $$f(v)=\frac{\exp\!\big(-\tfrac12(v-\mu)^\top\Sigma^{-1}(v-\mu)\big)}{(2\pi)^{d/2}\sqrt{\det\Sigma}}.$$ For $d=1$: $\frac{1}{\sigma\sqrt{2\pi}}e^{-(v-\mu)^2/(2\sigma^2)}$. Singular PSD Gaussians are valid but have no ordinary full-dimensional density.`],
+      ['ex', 'Height of the peak', R`$\Sigma=\begin{bmatrix} 1 & 0.5 \\ 0.5 & 1 \end{bmatrix}$, $d=2$. Find $f(\mu)$.`, [
+        R`At $v=\mu$ the exponent is $0$.`,
+        R`$\det\Sigma=1-0.25=0.75$.`,
+        R`$f(\mu)=\frac{1}{2\pi\sqrt{0.75}}\approx0.184$. Stronger correlation shrinks $\det\Sigma$ and raises the peak.`]],
+      ['trap', R`Using $\Sigma$ instead of $\Sigma^{-1}$ in the exponent. Large variance must mean slow decay, so the inverse belongs there.`],
+      ['ck', { k: 'num', q: R`$\Sigma=\begin{bmatrix} 4 & 3 \\ 3 & 9 \end{bmatrix}$. Find the peak density $f(\mu)$ to 4 decimal places.`, a: 1 / (2 * Math.PI * Math.sqrt(27)),
+        hint: R`$\det\Sigma=36-9=27$.`,
+        sol: R`$\frac{1}{2\pi\sqrt{27}}\approx0.0306$.`,
+        miss: [[1 / (2 * Math.PI * 27), R`Take the square root of $\det\Sigma$.`]] }],
+      ['ck', { k: 'num', q: R`$\Sigma=\mathrm{diag}(4,1)$, $\mu=0$. Find the exponent's quadratic form $(v-\mu)^\top\Sigma^{-1}(v-\mu)$ at $v=(2,1)$.`, a: 2,
+        hint: R`$\Sigma^{-1}=\mathrm{diag}(\tfrac14,1)$.`,
+        sol: R`$\tfrac{4}{4}+\tfrac11=2$.`,
+        miss: [[17, R`Use $\Sigma^{-1}$, not $\Sigma$.`], [5, R`Divide each squared coordinate by its variance.`]] }]
+    ]},
+    { id: 'l5', lv: 3, title: 'Contours are ellipses', goal: 'Relate the shape and tilt of Gaussian contours to σX, σY, ρ and the eigenvectors of Σ.', b: [
+      ['p', R`Points of equal density satisfy $(v-\mu)^\top\Sigma^{-1}(v-\mu)=c^2$: an <b>ellipse</b>. Its axes point along the eigenvectors of $\Sigma$, with half-lengths $c\sqrt{\lambda_i}$. For two variables, $\mathrm{Cov}=\rho\sigma_X\sigma_Y$ and $\det\Sigma=\sigma_X^2\sigma_Y^2(1-\rho^2)$.`],
+      ['an', R`Contour lines on a map of an oval hill: concentric ovals, all tilted the same way, longest along the ridge.`],
+      ['rule', 'Bivariate covariance and contours', R`$$\Sigma=\begin{bmatrix} \sigma_X^2 & \rho\sigma_X\sigma_Y \\ \rho\sigma_X\sigma_Y & \sigma_Y^2 \end{bmatrix},\qquad \det\Sigma=\sigma_X^2\sigma_Y^2(1-\rho^2).$$ An ordinary density needs $\sigma_X,\sigma_Y\gt0$ and $|\rho|\lt1$. Contour principal directions are eigenvectors of $\Sigma$. At $\rho=0$ with unequal variances the contours are axis-aligned ellipses, not circles.`],
+      ['viz', 'cov2d', 'Green: principal axes (eigenvectors, ±2√λ). Purple: contours at Mahalanobis distance 1 and 2. Set ρ = 0 with unequal σ to see an upright ellipse.', { sx: 2.236, sy: 1.414, rho: 0.632, show: { pts: false, ell: true, eig: true } }],
+      ['ex', 'Axes of a tilted ellipse', R`$\Sigma=\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$.`, [
+        R`Eigenvalues $6$ and $1$; eigenvectors $(2,1)$ and $(1,-2)$ (chapter 4).`,
+        R`The $c=1$ contour has half-axes $\sqrt6\approx2.45$ along $(2,1)$ and $1$ along $(1,-2)$.`,
+        R`$\det\Sigma=10-4=6=6\cdot1$ ✓.`]],
+      ['trap', R`Thinking the ellipse's long axis points along the larger variance's coordinate axis. With correlation, it tilts toward the eigenvector, which mixes both coordinates.`],
+      ['ck', { k: 'num', q: R`$\sigma_X=2$, $\sigma_Y=3$, $\rho=0.5$. Find $\det\Sigma$.`, a: 27,
+        hint: R`$\sigma_X^2\sigma_Y^2(1-\rho^2)$.`,
+        sol: R`$4\cdot9\cdot0.75=27$.`,
+        miss: [[36, R`Multiply by $1-\rho^2=0.75$.`]] }],
+      ['ck', { k: 'num', q: R`For $\Sigma=\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$, what is the half-length of the long axis of the $c=1$ contour, to 2 decimal places?`, a: Math.sqrt(6),
+        hint: R`$\sqrt{\lambda_1}$.`,
+        sol: R`$\sqrt6\approx2.45$.`,
+        miss: [[6, R`Half-axes are square roots of eigenvalues.`]] }]
+    ]},
+    { id: 'l6', lv: 3, title: 'Mahalanobis distance and ellipse probabilities', goal: 'Measure distance in standard-deviation units of a correlated Gaussian and find the probability inside a contour.', b: [
+      ['p', R`The <b>Mahalanobis distance</b> $D(v)=\sqrt{(v-\mu)^\top\Sigma^{-1}(v-\mu)}$ is ordinary distance after whitening the cloud (chapter 4, lesson 15). For $V\sim N_d(\mu,\Sigma)$, $D(V)^2$ is a sum of $d$ squared independent standard normals: a <b>chi-squared</b> variable with $d$ degrees of freedom. In two dimensions this gives a clean formula for the probability inside an ellipse.`],
+      ['an', R`Measuring how unusual a point is with a stretchy ruler that is long along the ridge of the cloud and short across it.`],
+      ['rule', 'Ellipse probabilities', R`$$D(V)^2\sim\chi^2_d,\qquad d=2:\ P\big(D(V)\le c\big)=1-e^{-c^2/2}.$$ In one dimension the "2-sigma" interval holds $95.4\%$; in two dimensions the 2-sigma ellipse holds only $1-e^{-2}\approx86.5\%$. Higher dimensions push mass further out.`],
+      ['ex', 'A 95 percent ellipse', R`Find the $c$ with $P(D\le c)=0.95$ in two dimensions.`, [
+        R`$1-e^{-c^2/2}=0.95$, so $e^{-c^2/2}=0.05$.`,
+        R`$c^2=-2\ln0.05\approx5.99$, $c\approx2.45$.`,
+        R`Not $1.96$: in two dimensions the ellipse must be bigger.`]],
+      ['p', R`Anomaly detectors flag points with large Mahalanobis distance. Gaussian discriminant analysis classifies by comparing Mahalanobis distances to class means. In high dimensions, almost all Gaussian mass lies near distance $\sqrt d$ from the mean, far from the peak: the "Gaussian soap bubble".`],
+      ['trap', R`Reusing the one-dimensional $68$–$95$–$99.7$ rule for ellipses. Those numbers are for $d=1$ only.`],
+      ['ck', { k: 'num', q: R`Two dimensions: find $P(D\le2)$ to 3 decimal places.`, a: 1 - Math.exp(-2),
+        hint: R`$1-e^{-c^2/2}$ with $c=2$.`,
+        sol: R`$1-e^{-2}\approx0.865$.`,
+        miss: [[0.9545, R`$0.9545$ is the one-dimensional value.`]] }],
+      ['ck', { k: 'num', q: R`Two dimensions: what $c$ gives an ellipse holding half the probability? (2 decimal places)`, a: Math.sqrt(2 * Math.log(2)),
+        hint: R`$e^{-c^2/2}=\tfrac12$.`,
+        sol: R`$c^2=2\ln2$, $c\approx1.18$.`,
+        miss: [[Math.log(2) * 2, R`That is $c^2$; take the square root.`]] }]
+    ]},
+    { id: 'l7', lv: 3, title: 'Conditioning a Gaussian pair', goal: 'Compute E[Y | X = x] and Var(Y | X = x) for a bivariate normal and explain regression to the mean.', b: [
+      ['p', R`Slice a bivariate normal at $X=x$. The slice is again a normal curve. Its centre moves along a straight line, the <b>regression line</b>, by $\rho\,\sigma_Y/\sigma_X$ per unit of $x$. Its spread is the same for every $x$ and is smaller than $\sigma_Y$ by the factor $\sqrt{1-\rho^2}$.`],
+      ['an', R`Tall parents tend to have tall children, but less extreme than themselves: the child's expected height moves only a fraction $\rho$ of the way (in SD units) toward the parent's extremeness. That is regression to the mean.`],
+      ['rule', 'Conditional Gaussian', R`For a jointly Gaussian pair with $\sigma_X,\sigma_Y\gt0$ and $|\rho|\lt1$: $$E[Y\mid X=x]=\mu_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-\mu_X),\qquad \mathrm{Var}(Y\mid X=x)=\sigma_Y^2(1-\rho^2).$$ This is a statement about conditional densities, since $P(X=x)=0$.`],
+      ['viz', 'cov2d', 'Drag in the picture to move the slice. The orange dot rides the red regression line; the bar (±1 and ±2 conditional SD) keeps the same length.', { sx: 1.5, sy: 1.5, rho: 0.5, x: 2, show: { pts: true, reg: true, cond: true } }],
+      ['ex', 'Fathers and sons', R`Fathers $X$ and sons $Y$ both $\sim N(175,7^2)$ with $\rho=0.5$. A father is $189$ cm.`, [
+        R`He is $2$ SD above the mean.`,
+        R`$E[Y\mid X=189]=175+0.5\cdot\tfrac77\cdot14=182$: only $1$ SD above.`,
+        R`$\mathrm{Var}(Y\mid X=189)=49\cdot0.75=36.75$, SD $\approx6.06$, smaller than $7$ but not by much.`]],
+      ['trap', R`Expecting the son to be $2$ SD above too. Unless $\rho=1$, the conditional mean moves only $\rho$ of the way.`],
+      ['ck', { k: 'num', q: R`Fathers and sons as in the example. Find $E[Y\mid X=189]$.`, a: 182,
+        hint: R`$\mu_Y+\rho\frac{\sigma_Y}{\sigma_X}(x-\mu_X)$.`,
+        sol: R`$175+0.5\cdot14=182$.`,
+        miss: [[189, R`That assumes $\rho=1$.`], [175, R`That assumes $\rho=0$.`]] }],
+      ['ck', { k: 'num', q: R`Same model: find $\mathrm{SD}(Y\mid X=x)$ to 2 decimal places.`, a: 7 * Math.sqrt(0.75),
+        hint: R`$\sigma_Y\sqrt{1-\rho^2}$.`,
+        sol: R`$7\sqrt{0.75}\approx6.06$, the same for every $x$.`,
+        miss: [[3.5, R`Use $\sqrt{1-\rho^2}$, not $1-\rho$ or $\rho$.`], [36.75, R`That is the variance.`]] }]
+    ]},
+    { id: 'l8', lv: 3, title: 'Zero correlation means independence, for Gaussians only', goal: 'Use the fact that uncorrelated jointly Gaussian variables are independent, and know why it needs joint normality.', b: [
+      ['p', R`For a jointly Gaussian pair, set $\rho=0$ in the conditional formulas: $E[Y\mid X=x]=\mu_Y$ and $\mathrm{Var}(Y\mid X=x)=\sigma_Y^2$, so the conditional law of $Y$ does not depend on $x$. That is independence. Equivalently, with $\rho=0$ the density factors into two one-dimensional bells. Outside the jointly Gaussian family this fails.`],
+      ['an', R`An oval loaf whose ridge runs exactly along an axis: slicing it anywhere along $x$ gives the same bell for $y$.`],
+      ['rule', 'Uncorrelated Gaussians', R`If $(X,Y)$ is jointly Gaussian and $\mathrm{Cov}(X,Y)=0$, then $X$ and $Y$ are independent. More generally, for jointly Gaussian blocks, $\mathrm{Cov}(V_1,V_2)=0$ implies $V_1\perp V_2$. Useful corollary: $Y-\beta X$ with $\beta=\mathrm{Cov}(X,Y)/\mathrm{Var}(X)$ is uncorrelated with, hence independent of, $X$.`],
+      ['ex', 'Split a variable into explained and unexplained parts', R`$(X,Y)$ jointly Gaussian, $\mathrm{Var}(X)=4$, $\mathrm{Cov}(X,Y)=2$.`, [
+        R`$\beta=2/4=0.5$; let $R=Y-0.5X$.`,
+        R`$\mathrm{Cov}(X,R)=\mathrm{Cov}(X,Y)-0.5\mathrm{Var}(X)=2-2=0$.`,
+        R`$(X,R)$ is jointly Gaussian (a linear map of $(X,Y)$), so $R$ is independent of $X$. Then $Y=0.5X+R$ explains the conditional mean and variance at once.`]],
+      ['trap', R`Applying this to any pair of normal variables. The random-sign pair has $\rho=0$ and is dependent, because it is not jointly Gaussian.`],
+      ['ck', { k: 'choice', q: R`$(X,Y)$ is jointly Gaussian with $\rho=0$. Which follows?`, o: [
+        [R`$X$ and $Y$ are independent`, true, R`For jointly Gaussian vectors, zero covariance is independence.`],
+        [R`Only that $E[XY]=E[X]E[Y]$`, false, R`Joint normality gives much more: full independence.`],
+        [R`$X+Y$ need not be normal`, false, R`Any linear combination of a jointly Gaussian pair is normal.`]],
+        hint: R`Look at the conditional law when $\rho=0$.`,
+        sol: R`Independence.` }],
+      ['ck', { k: 'num', q: R`$(X,Y)$ jointly Gaussian, $\mathrm{Var}(X)=9$, $\mathrm{Cov}(X,Y)=3$. For which $\beta$ is $Y-\beta X$ independent of $X$?`, a: 1 / 3,
+        hint: R`Make the covariance zero.`,
+        sol: R`$3-9\beta=0$, $\beta=\tfrac13$.`,
+        miss: [[3, R`$\beta=\mathrm{Cov}/\mathrm{Var}(X)=3/9$.`]] }]
+    ]},
+    { id: 'l9', lv: 4, title: 'Conditioning in higher dimensions', goal: 'Condition one block of a Gaussian vector on another using the Schur complement formula.', b: [
+      ['p', R`Split $V=(V_1,V_2)$ into blocks with $\mu=(\mu_1,\mu_2)$ and $\Sigma=\begin{bmatrix} \Sigma_{11} & \Sigma_{12} \\ \Sigma_{21} & \Sigma_{22} \end{bmatrix}$. Given $V_2=v_2$, the block $V_1$ is Gaussian with a mean that shifts linearly in $v_2$ and a covariance that does not depend on $v_2$ at all. The two-variable formulas of lesson 7 are the case where every block is a single number.`],
+      ['an', R`Learning some coordinates of a hidden point is like pinning part of a rubber sheet: the rest of the sheet shifts toward the pins and wobbles less.`],
+      ['rule', 'Gaussian conditioning', R`$$V_1\mid V_2=v_2\ \sim\ N\Big(\mu_1+\Sigma_{12}\Sigma_{22}^{-1}(v_2-\mu_2),\ \ \Sigma_{11}-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\Big),$$ for $\Sigma_{22}$ invertible. The conditional covariance is the <b>Schur complement</b>. Gaussian-process regression is exactly this formula, with $\Sigma$ built from a kernel.`],
+      ['ex', 'Condition one coordinate on two', R`$\mu=0$, $\Sigma=\begin{bmatrix} 4 & 2 & 1 \\ 2 & 3 & 0 \\ 1 & 0 & 2 \end{bmatrix}$. Observe $X_2=3$, $X_3=-2$.`, [
+        R`$\Sigma_{12}=(2,1)$, $\Sigma_{22}=\mathrm{diag}(3,2)$, so $\Sigma_{12}\Sigma_{22}^{-1}=(\tfrac23,\tfrac12)$.`,
+        R`Mean: $\tfrac23\cdot3+\tfrac12\cdot(-2)=2-1=1$.`,
+        R`Variance: $4-\big(\tfrac23\cdot2+\tfrac12\cdot1\big)=4-\tfrac{11}6=\tfrac{13}6\approx2.17$.`]],
+      ['trap', R`Letting the conditional covariance depend on the observed values. For Gaussians it never does: only the mean moves.`],
+      ['ck', { k: 'num', q: R`In the example, find $\mathrm{Var}(X_1\mid X_2,X_3)$ to 2 decimal places.`, a: 13 / 6,
+        hint: R`$4-\Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$.`,
+        sol: R`$4-\tfrac{11}{6}=\tfrac{13}{6}\approx2.17$.`,
+        miss: [[11 / 6, R`That is the amount removed. Subtract it from $4$.`]] }],
+      ['ck', { k: 'num', q: R`Same $\Sigma$ and $\mu=0$, but now observe only $X_2=3$. Find $E[X_1\mid X_2=3]$.`, a: 2,
+        hint: R`Scalar case: $\Sigma_{12}/\Sigma_{22}\cdot3$.`,
+        sol: R`$\tfrac23\cdot3=2$.` }]
+    ]},
+    { id: 'l10', lv: 4, title: 'Sampling with Cholesky: the reparameterization trick', goal: 'Generate N(μ, Σ) samples from standard normals and see why this lets gradients flow through randomness.', b: [
+      ['p', R`Factor $\Sigma=LL^\top$ with $L$ lower-triangular (the <b>Cholesky factor</b>). If $Z\sim N_d(0,I)$ then $\mu+LZ\sim N_d(\mu,LL^\top)=N_d(\mu,\Sigma)$ by the affine rule. This is how computers sample correlated Gaussians, and it is the <b>reparameterization trick</b> of variational autoencoders: the randomness sits in $Z$, so $\mu$ and $L$ can be learned by gradient descent.`],
+      ['an', R`A cookie cutter. Stamp out round, standard dough (the $Z$'s), then stretch and slide the cutter shape ($L$ and $\mu$) to make any oval cookie you want. Changing the cutter changes every cookie smoothly.`],
+      ['rule', 'Cholesky sampling', R`For a $2\times2$ positive definite $\Sigma$: $$L=\begin{bmatrix} \sqrt{\Sigma_{11}} & 0 \\ \Sigma_{21}/\sqrt{\Sigma_{11}} & \sqrt{\Sigma_{22}-\Sigma_{21}^2/\Sigma_{11}} \end{bmatrix},\qquad V=\mu+LZ.$$ In a VAE, $z=\mu_\phi(x)+\sigma_\phi(x)\odot\varepsilon$ with $\varepsilon\sim N(0,I)$, so $\partial z/\partial\mu=1$ and $\partial z/\partial\sigma=\varepsilon$.`],
+      ['ex', 'Factor and sample', R`$\Sigma=\begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}$, $\mu=0$, draw $Z=(1,-1)$.`, [
+        R`$L_{11}=2$, $L_{21}=2/2=1$, $L_{22}=\sqrt{5-1}=2$.`,
+        R`Check: $LL^\top=\begin{bmatrix} 4 & 2 \\ 2 & 1+4 \end{bmatrix}$ ✓.`,
+        R`$V=LZ=(2\cdot1,\ 1\cdot1+2\cdot(-1))=(2,-1)$.`]],
+      ['trap', R`Using $\Sigma Z$ or $\sqrt{\Sigma_{ii}}$ elementwise. $\Sigma Z$ has covariance $\Sigma^2$; elementwise square roots ignore the correlation. You need a matrix square root such as $L$.`],
+      ['ck', { k: 'vec', q: R`Give the Cholesky entries $L_{11}$, $L_{21}$, $L_{22}$ of $\Sigma=\begin{bmatrix} 9 & 3 \\ 3 & 5 \end{bmatrix}$.`, a: [3, 1, 2], l: ['L11', 'L21', 'L22'],
+        hint: R`$L_{11}=\sqrt9$, $L_{21}=3/L_{11}$, $L_{22}=\sqrt{5-L_{21}^2}$.`,
+        sol: R`$L_{11}=3$, $L_{21}=1$, $L_{22}=\sqrt4=2$.`,
+        miss: [[[3, 3, Math.sqrt(5)], R`Divide $\Sigma_{21}$ by $L_{11}$, and subtract $L_{21}^2$ inside the last root.`]] }],
+      ['ck', { k: 'vec', q: R`With $\Sigma=\begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}$, $\mu=(1,1)$ and $Z=(0.5,\,1)$, find $V=\mu+LZ$.`, a: [2, 3.5], l: ['1st', '2nd'],
+        hint: R`$L=\begin{bmatrix} 2 & 0 \\ 1 & 2 \end{bmatrix}$.`,
+        sol: R`$LZ=(1,\ 0.5+2)=(1,2.5)$; plus $\mu$: $(2,3.5)$.`,
+        miss: [[[1, 2.5], R`Add the mean $\mu=(1,1)$.`]] }]
+    ]},
+    { id: 'l11', lv: 4, title: 'Bayesian updating is Gaussian conditioning', goal: 'Combine a Gaussian prior with a noisy measurement, and recognize the Kalman filter update.', b: [
+      ['p', R`Model a hidden quantity $\theta\sim N(m,P)$ (the prior) and a measurement $z=\theta+\varepsilon$ with independent noise $\varepsilon\sim N(0,R)$. The pair $(\theta,z)$ is jointly Gaussian, so the posterior is just lesson 7: condition $\theta$ on $z$. The weight given to the measurement is the <b>Kalman gain</b>.`],
+      ['an', R`Your guess of a friend's arrival time, then a text saying "about 10 minutes". You move your guess toward the text by an amount depending on how much you trust each: the gain.`],
+      ['rule', 'Scalar Kalman update', R`$\mathrm{Var}(z)=P+R$ and $\mathrm{Cov}(\theta,z)=P$, so $$K=\frac{P}{P+R},\qquad E[\theta\mid z]=m+K(z-m),\qquad \mathrm{Var}(\theta\mid z)=(1-K)P.$$ Equivalently, precisions add: $\frac1{\mathrm{Var}(\theta\mid z)}=\frac1P+\frac1R$.`],
+      ['ex', 'One update', R`Prior $N(0,4)$, noise variance $R=1$, measurement $z=5$.`, [
+        R`$K=4/(4+1)=0.8$.`,
+        R`Posterior mean $0+0.8\cdot5=4$.`,
+        R`Posterior variance $(1-0.8)\cdot4=0.8$. Check: $1/0.8=1.25=1/4+1/1$ ✓.`]],
+      ['p', R`Kalman filters (GPS, robotics, tracking) repeat this predict-then-condition step over time. Gaussian processes, Bayesian linear regression and the "product of Gaussian experts" all reduce to the same conditioning formula.`],
+      ['trap', R`Averaging prior and measurement equally. The more precise source gets more weight; equal weights only when $P=R$.`],
+      ['ck', { k: 'num', q: R`Prior $N(10,9)$, noise variance $R=3$, measurement $z=18$. Find the posterior mean.`, a: 16,
+        hint: R`$K=9/12$.`,
+        sol: R`$K=0.75$; mean $10+0.75\cdot8=16$.`,
+        miss: [[14, R`That is an equal-weight average. Weight by the gain $K=0.75$.`]] }],
+      ['ck', { k: 'num', q: R`Same setting: find the posterior variance.`, a: 2.25,
+        hint: R`$(1-K)P$.`,
+        sol: R`$0.25\cdot9=2.25$. Check: $1/2.25=1/9+1/3$ ✓.`,
+        miss: [[6.75, R`Multiply $P$ by $1-K=0.25$, not by $K$.`]] }]
+    ]},
+    { id: 'l12', lv: 4, title: 'Distance between Gaussians and the VAE loss', goal: 'Compute the Kullback–Leibler divergence between two normal laws and read the regularizer in a variational autoencoder.', b: [
+      ['p', R`The <b>Kullback–Leibler divergence</b> $\mathrm{KL}(q\Vert p)=E_q[\ln(q/p)]$ measures how far a law $q$ is from a reference $p$; it is $\ge0$ and $0$ only when they agree (mutual information in chapter 1 was one example). Between Gaussians it has a closed form. A variational autoencoder (VAE) adds $\mathrm{KL}\big(N(\mu,\sigma^2)\Vert N(0,1)\big)$ to its loss, pulling each code toward a standard normal.`],
+      ['an', R`The extra cost of describing data from $q$ using a codebook designed for $p$. A codebook for the right centre and spread costs nothing extra; a mismatch costs more the bigger it is.`],
+      ['rule', 'KL between normals', R`$$\mathrm{KL}\big(N(\mu_1,\sigma_1^2)\,\Vert\,N(\mu_2,\sigma_2^2)\big)=\ln\frac{\sigma_2}{\sigma_1}+\frac{\sigma_1^2+(\mu_1-\mu_2)^2}{2\sigma_2^2}-\frac12.$$ VAE regularizer (per coordinate): $\tfrac12\big(\mu^2+\sigma^2-1-\ln\sigma^2\big)$. KL is not symmetric.`],
+      ['ex', 'A shifted code', R`$\mathrm{KL}\big(N(1,1)\Vert N(0,1)\big)$.`, [
+        R`$\ln1=0$.`,
+        R`$\frac{1+1}{2}-\frac12=\frac12$.`,
+        R`Matches the VAE form: $\tfrac12(1+1-1-0)=\tfrac12$.`]],
+      ['trap', R`Swapping the arguments. $\mathrm{KL}(N(0,4)\Vert N(0,1))\approx0.81$ while $\mathrm{KL}(N(0,1)\Vert N(0,4))\approx0.32$: KL is not a symmetric distance.`],
+      ['ck', { k: 'num', q: R`Find $\mathrm{KL}\big(N(0,4)\Vert N(0,1)\big)$ to 3 decimal places.`, a: 0.5 * (4 - 1 - Math.log(4)),
+        hint: R`VAE form with $\mu=0$, $\sigma^2=4$.`,
+        sol: R`$\tfrac12(0+4-1-\ln4)=\tfrac12(3-1.386)\approx0.807$.`,
+        miss: [[0.5 * (0.25 - 1 + Math.log(4)), R`That is the reverse direction, $\mathrm{KL}(N(0,1)\Vert N(0,4))$.`]] }],
+      ['ck', { k: 'num', q: R`Find the VAE regularizer for a code with $\mu=0.5$ and $\sigma=1$.`, a: 0.125,
+        hint: R`$\tfrac12(\mu^2+\sigma^2-1-\ln\sigma^2)$.`,
+        sol: R`$\tfrac12(0.25+1-1-0)=0.125$.`,
+        miss: [[0.25, R`Keep the factor $\tfrac12$.`]] }]
+    ]}
+  ],
+  practice: [
+    [2, R`$(X,Y)\sim N_2\!\left(0,\begin{bmatrix} 1 & 0.6 \\ 0.6 & 1 \end{bmatrix}\right)$. Find $P(X+Y\gt2)$.`, R`$X+Y\sim N(0,3.2)$.`, R`$z=2/\sqrt{3.2}\approx1.118$; $P\approx1-\Phi(1.118)\approx0.132$.`],
+    [2, R`Same pair: find $E[Y\mid X=1.5]$ and $\mathrm{Var}(Y\mid X=1.5)$.`, R`$\sigma_X=\sigma_Y=1$.`, R`$E=0.6\cdot1.5=0.9$; $\mathrm{Var}=1-0.36=0.64$.`],
+    [3, R`Fathers and sons both $N(178,7^2)$, $\rho=0.5$. Find $P(Y\gt185\mid X=192)$.`, R`Conditional mean and SD first.`, R`$E[Y\mid X=192]=178+0.5\cdot14=185$, so the probability is exactly $\tfrac12$ (the conditional law is symmetric about $185$).`],
+    [3, R`Find the $c$ such that the ellipse $D\le c$ of a bivariate normal holds $99\%$ of the probability.`, R`$1-e^{-c^2/2}=0.99$.`, R`$c^2=-2\ln0.01\approx9.21$, $c\approx3.03$.`],
+    [3, R`$X\sim N(0,1)$ and $\varepsilon\sim N(0,1)$ independent; $Y=2X+\varepsilon$. Find $\Sigma$, $\rho$ and $E[X\mid Y=y]$.`, R`$\mathrm{Cov}(X,Y)=2$, $\mathrm{Var}(Y)=5$.`, R`$\Sigma=\begin{bmatrix} 1 & 2 \\ 2 & 5 \end{bmatrix}$, $\rho=2/\sqrt5\approx0.894$, $E[X\mid Y=y]=\tfrac{\mathrm{Cov}}{\mathrm{Var}(Y)}y=\tfrac25y$.`],
+    [3, R`Show that for a jointly Gaussian pair, $R=Y-\mu_Y-\beta(X-\mu_X)$ with $\beta=\rho\sigma_Y/\sigma_X$ is independent of $X$, and use it to derive the conditional mean and variance.`, R`Compute $\mathrm{Cov}(X,R)$ and $\mathrm{Var}(R)$.`, R`$\mathrm{Cov}(X,R)=\rho\sigma_X\sigma_Y-\beta\sigma_X^2=0$; $(X,R)$ is jointly Gaussian, so $R\perp X$. Then $Y=\mu_Y+\beta(X-\mu_X)+R$, so given $X=x$: mean $\mu_Y+\beta(x-\mu_X)$ and variance $\mathrm{Var}(R)=\sigma_Y^2-2\beta\rho\sigma_X\sigma_Y+\beta^2\sigma_X^2=\sigma_Y^2(1-\rho^2)$.`],
+    [4, R`Find the Cholesky factor of $\begin{bmatrix} 1 & 0.6 \\ 0.6 & 1 \end{bmatrix}$ and connect it to lesson 1's construction.`, R`Use the $2\times2$ formula.`, R`$L=\begin{bmatrix} 1 & 0 \\ 0.6 & 0.8 \end{bmatrix}$. So $X=Z_1$, $Y=0.6Z_1+0.8Z_2$: exactly the construction of lesson 1.`],
+    [4, R`Compute $\mathrm{KL}\big(N(1,4)\Vert N(0,1)\big)$.`, R`Use the general formula with $\sigma_1=2$, $\sigma_2=1$.`, R`$\ln\tfrac12+\tfrac{4+1}{2}-\tfrac12=-0.693+2.5-0.5\approx1.307$.`],
+    [4, R`Two independent Gaussian beliefs about $\theta$: $N(0,4)$ and $N(5,1)$. Show that their normalized product is $N(4,0.8)$, matching the Kalman example.`, R`Add precisions; weight means by precision.`, R`The product of densities is proportional to $\exp\!\big(-\tfrac{\theta^2}{8}-\tfrac{(\theta-5)^2}{2}\big)$, a Gaussian with precision $\tfrac14+1=1.25$ (variance $0.8$) and mean $0.8\big(\tfrac04+\tfrac51\big)=4$.`],
+    [4, R`Gaussian-process prediction: $f(0)$ and $f(1)$ are jointly Gaussian with mean $0$, variances $1$ and covariance $e^{-1/2}$. You observe $f(0)=1$ without noise. Find the predictive mean and variance of $f(1)$.`, R`Scalar conditioning.`, R`Mean $e^{-1/2}\cdot1\approx0.607$. Variance $1-e^{-1}\approx0.632$. Nearby inputs borrow strength from the observation; far inputs (covariance near $0$) fall back to the prior.`],
+    [4, R`Prove that for $V\sim N_d(\mu,\Sigma)$ with $\Sigma$ positive definite, $D(V)^2=(V-\mu)^\top\Sigma^{-1}(V-\mu)\sim\chi^2_d$.`, R`Whiten with $L^{-1}$ where $\Sigma=LL^\top$.`, R`$W=L^{-1}(V-\mu)\sim N_d(0,L^{-1}\Sigma L^{-\top})=N_d(0,I)$, so its coordinates are i.i.d. $N(0,1)$. And $(V-\mu)^\top\Sigma^{-1}(V-\mu)=(LW)^\top(LL^\top)^{-1}(LW)=W^\top W=\sum W_i^2$, a sum of $d$ independent squared standard normals: $\chi^2_d$.`]
+  ]
+});
+}

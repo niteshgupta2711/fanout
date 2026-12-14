@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Build the GitHub Pages site for the fanout repo.
+
+Layout: fanout/<Topic folder>/<Chapter folder>/index.html, listed in _pages/site.json.
+
+Reads _pages/site.json, copies every published chapter folder to
+_site/<topic-slug>/<chapter-slug>/, fixes the static <title>, injects a small
+"All chapters / prev / next" bar, and generates the hub pages and 404.html.
+Source folders are never modified. Standard library only.
+
+    python3 _pages/build_site.py                  # build into ./_site
+    python3 -m http.server 8780 --directory _site # preview at http://localhost:8780/
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import shutil
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from string import Template
+from urllib.parse import unquote, urlsplit
+
+HERE = Path(__file__).resolve().parent
+TEMPLATES = HERE / "templates"
+
+TEMPLATE_TITLES = {"", "course", "course title", "untitled"}
+FORBIDDEN_SUFFIXES = {".pdf", ".skill"}
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:end -->"
+
+
+class BuildError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- helpers
+
+def esc(s: str) -> str:
+    return html.escape(s or "", quote=True)
+
+
+def strip_tags(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def load_template(name: str) -> Template:
+    return Template((TEMPLATES / name).read_text(encoding="utf-8"))
+
+
+def read_meta_js(path: Path) -> dict:
+    """Pull title/headline/lead out of meta.js without executing it.
+
+    Accepts `title: "x"`, `"title": 'x'`, or a backtick string, etc. Anything it
+    can't read is simply missing, and the manifest value is used instead.
+    """
+    if not path.is_file():
+        return {}
+    src = path.read_text(encoding="utf-8", errors="replace")
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)          # block comments
+    src = re.sub(r"(?m)^\s*//.*$", "", src)                   # whole-line comments
+    out = {}
+    for key in ("title", "headline", "lead"):
+        m = re.search(
+            r"""(?:^|[\s{,;(])["']?%s["']?\s*[:=]\s*(["'`])((?:\\.|(?!\1).)*)\1""" % key,
+            src, flags=re.S)
+        if m:
+            val = m.group(2)
+            val = re.sub(r"\\([\"'`\\])", r"\1", val).replace("\\n", " ")
+            out[key] = val.strip()
+    return out
+
+
+class RefCollector(HTMLParser):
+    """Collect local asset references from an HTML page."""
+
+    ATTRS = {"script": "src", "link": "href", "img": "src", "source": "src"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.refs: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        want = self.ATTRS.get(tag)
+        if not want:
+            return
+        a = dict(attrs)
+        if tag == "link" and {"preconnect", "dns-prefetch"} & set((a.get("rel") or "").lower().split()):
+            return
+        val = a.get(want)
+        if val:
+            self.refs.append(val.strip())
+
+
+def is_local(ref: str) -> bool:
+    if not ref or ref.startswith(("#", "//", "data:", "mailto:", "javascript:", "blob:")):
+        return False
+    return not urlsplit(ref).scheme
+
+
+def check_local_refs(page: Path, course_dir: Path) -> list[str]:
+    p = RefCollector()
+    p.feed(page.read_text(encoding="utf-8", errors="replace"))
+    problems = []
+    root = course_dir.resolve()
+    for ref in p.refs:
+        if not is_local(ref):
+            continue
+        rel = unquote(urlsplit(ref).path)
+        target = (root / rel.lstrip("/")) if rel.startswith("/") else (page.parent / rel)
+        target = target.resolve()
+        if root not in target.parents and target != root:
+            problems.append(f"{ref!r} points outside the chapter folder (it would break once published)")
+        elif not target.is_file():
+            problems.append(f"{ref!r} is referenced but the file does not exist")
+    return problems
+
+
+def set_title(doc: str, title: str) -> str:
+    new = f"<title>{esc(title)}</title>"
+    if re.search(r"<title\b[^>]*>.*?</title>", doc, flags=re.S | re.I):
+        return re.sub(r"<title\b[^>]*>.*?</title>", lambda _: new, doc, count=1, flags=re.S | re.I)
+    if re.search(r"<head\b[^>]*>", doc, flags=re.I):
+        return re.sub(r"(<head\b[^>]*>)", lambda m: m.group(1) + "\n  " + new, doc, count=1, flags=re.I)
+    return new + "\n" + doc
+
+
+def inject_before_body_end(doc: str, snippet: str) -> str:
+    doc = re.sub(re.escape(NAV_START) + r".*?" + re.escape(NAV_END), "", doc, flags=re.S)
+    idx = doc.lower().rfind("</body>")
+    return doc + snippet if idx == -1 else doc[:idx] + snippet + "\n" + doc[idx:]
+
+
+def localstorage_keys(course_dir: Path) -> set[str]:
+    keys = set()
+    pat = re.compile(r"localStorage\s*(?:\.\s*(?:getItem|setItem|removeItem)\s*\(\s*|\[\s*)([\"'])([^\"']+)\1")
+    for f in course_dir.rglob("*"):
+        if f.suffix in (".js", ".html") and f.is_file():
+            keys.update(m.group(2) for m in pat.finditer(f.read_text(encoding="utf-8", errors="replace")))
+    return keys
+
+
+# ---------------------------------------------------------------- build
+
+def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    warnings: list[str] = []
+    nav_tpl = load_template("nav.html")
+
+    subjects_out = []
+    seen_subject_slugs = set()
+    storage_owner: dict[str, str] = {}
+
+    # ---- warn about topic folders (contain <chapter>/index.html) missing from site.json
+    listed_topics = {s["folder"] for s in manifest["topics"]}
+    for d in sorted(p for p in repo.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))):
+        if d.name not in listed_topics and any(d.glob("*/index.html")):
+            warnings.append(f"{d.name}/ looks like a topic (has <chapter>/index.html) but is not in site.json")
+
+    # ---- validate everything first; copy nothing until it all passes
+    plan = []  # (subject, [course dicts with resolved info])
+    for subj in manifest["topics"]:
+        s_slug = subj["slug"]
+        s_dir = repo / subj["folder"]
+        if not SLUG_RE.match(s_slug):
+            errors.append(f"topic slug {s_slug!r} must be lowercase letters, digits and hyphens")
+        if s_slug in seen_subject_slugs:
+            errors.append(f"duplicate topic slug {s_slug!r}")
+        seen_subject_slugs.add(s_slug)
+        if not s_dir.is_dir():
+            errors.append(f"topic folder not found: {subj['folder']!r} "
+                          "(renamed? or, on GitHub, not opted in to .gitignore?)")
+            continue
+
+        listed = {c["folder"] for c in subj["chapters"]}
+        for d in sorted(p for p in s_dir.iterdir() if p.is_dir() and not p.name.startswith(".")):
+            if d.name not in listed:
+                warnings.append(f"{subj['folder']}/{d.name} is not in site.json, so it is not published")
+
+        courses, seen = [], set()
+        for c in subj["chapters"]:
+            if not c.get("published", False):
+                continue
+            where = f"{subj['folder']}/{c['folder']}"
+            c_slug = c["slug"]
+            if not SLUG_RE.match(c_slug):
+                errors.append(f"{where}: slug {c_slug!r} must be lowercase letters, digits and hyphens")
+            if c_slug in seen:
+                errors.append(f"{where}: duplicate slug {c_slug!r}")
+            seen.add(c_slug)
+
+            c_dir = s_dir / c["folder"]
+            index = c_dir / "index.html"
+            if not c_dir.is_dir():
+                errors.append(f"{where}: folder not found")
+                continue
+            if not index.is_file():
+                errors.append(f"{where}: index.html is missing")
+                continue
+
+            for f in c_dir.rglob("*"):
+                if f.is_file() and f.suffix.lower() in FORBIDDEN_SUFFIXES and not any(
+                        part.startswith(".") for part in f.relative_to(c_dir).parts):
+                    errors.append(f"{where}: {f.relative_to(c_dir)} would be published ({f.suffix} files must never be)")
+
+            for html_file in [index] + [p for p in c_dir.rglob("*.html") if p != index]:
+                for prob in check_local_refs(html_file, c_dir):
+                    errors.append(f"{where}/{html_file.relative_to(c_dir)}: {prob}")
+
+            meta = read_meta_js(c_dir / "meta.js")
+            title = meta.get("title") or c.get("title", "")
+            if strip_tags(title).lower() in TEMPLATE_TITLES:
+                src = "meta.js" if meta.get("title") else "site.json"
+                errors.append(f"{where}: title is still the template value {title!r} (from {src})")
+
+            for key in localstorage_keys(c_dir):
+                other = storage_owner.setdefault(key, where)
+                if other != where:
+                    warnings.append(f"localStorage key {key!r} is used by both {other} and {where}; "
+                                    "on github.io they share one origin, so their progress would collide")
+
+            courses.append({
+                "dir": c_dir, "slug": c_slug,
+                "title": strip_tags(title),
+                "headline": strip_tags(meta.get("headline") or c.get("headline", "")),
+                "lead": strip_tags(meta.get("lead") or c.get("lead", "")),
+                "notes": c.get("notes", ""),
+            })
+        if not courses:
+            warnings.append(f"topic {subj['folder']!r} has no published chapters, so it is left off the hub page")
+        plan.append((subj, courses))
+
+    if errors:
+        raise BuildError("\n".join("  - " + e for e in errors))
+
+    # ---- write
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    ignore = shutil.ignore_patterns(".*", "*.pdf", "*.PDF", "*.skill")
+
+    course_card = load_template("chapter_card.html")
+    subject_card = load_template("topic_card.html")
+    site_title = manifest.get("site_title", "Study notes")
+
+    for subj, courses in plan:
+        s_out = out / subj["slug"]
+        for i, c in enumerate(courses):
+            dest = s_out / c["slug"]
+            shutil.copytree(c["dir"], dest, ignore=ignore)
+            prev_c = courses[i - 1] if i > 0 else None
+            next_c = courses[i + 1] if i + 1 < len(courses) else None
+            nav = nav_tpl.substitute(
+                start=NAV_START, end=NAV_END,
+                subject_title=esc(subj["title"]),
+                prev=(f'<a href="../{prev_c["slug"]}/" rel="prev" title="{esc(prev_c["title"])}">&larr; Prev</a>'
+                      if prev_c else ""),
+                next=(f'<a href="../{next_c["slug"]}/" rel="next" title="{esc(next_c["title"])}">Next &rarr;</a>'
+                      if next_c else ""),
+            )
+            page = dest / "index.html"
+            doc = page.read_text(encoding="utf-8")
+            doc = set_title(doc, f'{c["title"]} · {subj["title"]}')
+            doc = inject_before_body_end(doc, nav)
+            page.write_text(doc, encoding="utf-8")
+
+        cards = "\n".join(course_card.substitute(
+            href=f'{c["slug"]}/', title=esc(c["title"]),
+            headline=esc(c["headline"] or c["lead"]),
+            notes=(f'<span class="notes">{esc(c["notes"])}</span>' if c["notes"] else ""),
+        ) for c in courses)
+        (s_out / "index.html").write_text(load_template("topic.html").substitute(
+            site_title=esc(site_title), title=esc(subj["title"]),
+            lead=esc(subj.get("lead", "")), cards=cards), encoding="utf-8")
+        subjects_out.append((subj, courses))
+
+    cards = "\n".join(subject_card.substitute(
+        href=f'{s["slug"]}/', title=esc(s["title"]), lead=esc(s.get("lead", "")),
+        count=f'{len(cs)} chapter{"s" if len(cs) != 1 else ""}',
+    ) for s, cs in subjects_out if cs)
+    (out / "index.html").write_text(load_template("hub.html").substitute(
+        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards), encoding="utf-8")
+    (out / "404.html").write_text(load_template("404.html").substitute(site_title=esc(site_title)),
+                                  encoding="utf-8")
+    return warnings
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--repo", type=Path, default=HERE.parent, help="repo root (default: parent of _pages)")
+    ap.add_argument("--out", type=Path, default=None, help="output folder (default: <repo>/_site)")
+    ap.add_argument("--manifest", type=Path, default=HERE / "site.json")
+    args = ap.parse_args()
+    repo = args.repo.resolve()
+    out = (args.out or repo / "_site").resolve()
+
+    try:
+        warnings = build(repo, out, args.manifest)
+    except BuildError as e:
+        print("Build failed:\n" + str(e), file=sys.stderr)
+        return 1
+    for w in warnings:
+        print("warning: " + w, file=sys.stderr)
+    pages = sum(1 for _ in out.rglob("index.html"))
+    print(f"Built {out} ({pages} index pages).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

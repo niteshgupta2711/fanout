@@ -1,0 +1,245 @@
+{
+COURSE.push({
+  id: 'c3', num: '3', title: 'Gradients and vector derivatives',
+  blurb: 'Curves and their velocities; the gradient as the arrow of steepest ascent; directional derivatives, level-set normals, rates along paths, and the squared-error gradient behind gradient descent.',
+  lessons: [
+    { id: 'l1', lv: 1, title: 'Vector-valued functions and their domains', goal: 'Find the parameter values where every component of a curve is defined.', b: [
+      ['p', R`A <b>vector-valued function</b> $r(t)=(r_1(t),\dots,r_m(t))$ feeds one number $t$ into several formulas at once. As $t$ varies, the point $r(t)$ traces a curve. A value of $t$ is allowed only if <i>every</i> component is defined there.`],
+      ['an', R`A drone's flight plan has one instruction per coordinate. The drone can fly at time $t$ only if all its instructions make sense at that time.`],
+      ['rule', 'Simultaneous domains', R`$$\operatorname{Dom}(r)=\bigcap_{i=1}^m\operatorname{Dom}(r_i).$$ Keep radical endpoints, strict log inequalities, holes from denominators, and periodic exclusions:<br>$\tan(\alpha t+\beta)$: $\alpha t+\beta\ne\frac\pi2+n\pi$. $\ \csc(\alpha t+\beta)$: $\alpha t+\beta\ne n\pi$, $n\in\mathbb Z$.<br>The domain (allowed $t$) is not the image (the traced curve).`],
+      ['ex', 'Intersect three rules', R`Find the domain of $r(t)=\left(\sqrt{4-t},\ \ln(t+1),\ \frac{1}{t-2}\right)$.`, [
+        R`$\sqrt{4-t}$: $t\le4$. $\ \ln(t+1)$: $t>-1$. $\ \frac1{t-2}$: $t\ne2$.`,
+        R`All together: $(-1,2)\cup(2,4]$.`]],
+      ['ex', 'Periodic exclusions', R`Find the domain of $r(t)=(\tan 2t,\ t)$.`, [
+        R`Need $2t\ne\frac\pi2+n\pi$, that is $t\ne\frac\pi4+\frac{n\pi}{2}$ for every integer $n$.`,
+        R`Infinitely many holes, spaced $\frac\pi2$ apart. Periodicity repeats the exclusions; it never removes them.`]],
+      ['trap', R`Confusing domain with image. $r(t)=(\cos t,\sin t)$ has domain all of $\mathbb R$; its image is the unit circle.`],
+      ['ck', { k: 'choice', q: R`What is the domain of $r(t)=\left(\sqrt t,\ \frac{1}{t-1}\right)$?`, o: [
+        [R`$[0,1)\cup(1,\infty)$`, true, R`$t\ge0$ and $t\ne1$.`],
+        [R`$(0,\infty)$`, false, R`$\sqrt0=0$ is fine, and $t=1$ must be removed.`],
+        [R`$[0,\infty)$`, false, R`At $t=1$ the second component divides by zero.`]],
+        hint: R`Intersect $t\ge0$ with $t\ne1$.`, sol: R`$[0,\infty)$ minus $\{1\}$, that is $[0,1)\cup(1,\infty)$.` }],
+      ['ck', { k: 'num', q: R`How many values of $t$ in $[0,2\pi)$ are excluded from the domain of $r(t)=(\csc t,\ t^2)$?`, a: 2, l: 'count',
+        hint: R`$\csc t=1/\sin t$ needs $\sin t\ne0$.`,
+        sol: R`$\sin t=0$ at $t=0$ and $t=\pi$ in $[0,2\pi)$: two exclusions.`,
+        miss: [[1, R`Do not forget $t=0$.`], [3, R`$2\pi$ is not in the half-open interval $[0,2\pi)$.`]] }]
+    ]},
+    { id: 'l2', lv: 1, title: 'Velocity and the tangent line', goal: 'Differentiate a curve componentwise and write its tangent line.', b: [
+      ['p', R`Differentiate a curve one component at a time. The result $r'(t_0)$ is the <b>velocity</b>: it points along the curve in the direction of increasing $t$. If it is not zero, it gives the tangent line through the point $r(t_0)$.`],
+      ['an', R`Spin a stone on a string and let go: it flies off along the tangent line, in the direction of its velocity at that instant.`],
+      ['rule', 'Velocity and tangent line', R`$$r'(t_0)=(r_1'(t_0),\dots,r_m'(t_0))^{\mathsf T},\qquad \ell(s)=r(t_0)+s\,r'(t_0),\ \ s\in\mathbb R.$$ The base point is $r(t_0)$; any nonzero multiple of $r'(t_0)$ describes the same line.`],
+      ['ex', 'A twisted cubic', R`$r(t)=(t^2,t^3,2t)$ at $t=1$.`, [
+        R`Point: $r(1)=(1,1,2)$.`,
+        R`Velocity: $r'(t)=(2t,3t^2,2)$, so $r'(1)=(2,3,2)$.`,
+        R`Tangent line: $\ell(s)=(1,1,2)+s(2,3,2)$.`]],
+      ['trap', R`Using the velocity as the base point. The line passes through the position $r(t_0)$ and points along $r'(t_0)$.`],
+      ['ck', { k: 'vec', q: R`Find the velocity of the helix $r(t)=(\cos t,\sin t,t)$ at $t=0$.`, a: [0, 1, 1],
+        hint: R`Differentiate each component, then put $t=0$.`,
+        sol: R`$r'(t)=(-\sin t,\cos t,1)$, so $r'(0)=(0,1,1)$.`,
+        miss: [[[1, 0, 0], R`$(1,0,0)$ is the position $r(0)$, not the velocity.`], [[0, 1, 0], R`The third component $t$ has derivative $1$.`]] }]
+    ]},
+    { id: 'l3', lv: 1, title: 'Speed and the unit tangent', goal: 'Compute speed and the unit tangent vector, and know when the formula fails.', b: [
+      ['p', R`The length of the velocity is the <b>speed</b>. Dividing the velocity by its length gives the <b>unit tangent</b> $T$: pure direction, length $1$. This needs $r'(t_0)\ne0$. A zero velocity makes the formula useless, but it does not prove the curve has no tangent.`],
+      ['an', R`A car's speedometer reads the length of the velocity; its compass reads the unit tangent.`],
+      ['rule', 'Unit tangent', R`$$T(t_0)=\frac{r'(t_0)}{\|r'(t_0)\|},\qquad r'(t_0)\ne0.$$ The denominator is the speed when $t$ is time.`],
+      ['ex', 'A helix', R`$r(t)=(3\cos t,3\sin t,4t)$.`, [
+        R`$r'(t)=(-3\sin t,3\cos t,4)$.`,
+        R`Speed: $\sqrt{9\sin^2t+9\cos^2t+16}=\sqrt{25}=5$ at every $t$.`,
+        R`At $t=0$: $T=\frac{(0,3,4)}{5}=\left(0,\frac35,\frac45\right)$.`]],
+      ['trap', R`Concluding "no tangent" from $r'(t_0)=0$. The curve $r(t)=(t^3,t^3)$ has $r'(0)=0$, yet its image is the straight line $y=x$, which certainly has a tangent. The parameter just paused there.`],
+      ['ck', { k: 'num', q: R`What is the speed of $r(t)=(t,t^2,0)$ at $t=1$?`, a: Math.sqrt(5), l: 'speed',
+        hint: R`$r'(1)=(1,2,0)$.`,
+        sol: R`$\|(1,2,0)\|=\sqrt{1+4}=\sqrt5\approx2.236$.`,
+        miss: [[3, R`Speed is a length: square, add, square-root. Not $1+2$.`], [5, R`$5$ is the squared speed.`]] }],
+      ['ck', { k: 'vec', q: R`Give the unit tangent of that curve at $t=1$.`, a: [1 / Math.sqrt(5), 2 / Math.sqrt(5), 0],
+        hint: R`Divide $(1,2,0)$ by its length.`,
+        sol: R`$T=\frac{1}{\sqrt5}(1,2,0)\approx(0.447,0.894,0)$.`,
+        miss: [[[1, 2, 0], R`That is the velocity. Divide by the speed $\sqrt5$.`]] }]
+    ]},
+    { id: 'l4', lv: 2, title: 'The gradient vector', goal: 'Assemble the gradient of a scalar field and use it to predict small changes.', b: [
+      ['p', R`For a function of several variables, collect all first partial derivatives into one column vector: the <b>gradient</b> $\nabla f$. It lives in the input space, so it has one entry per input. Where $f$ is differentiable, the gradient predicts the change for any small step $h$ by a dot product.`],
+      ['an', R`A compass needle that always points uphill. Its length tells you how steep uphill is.`],
+      ['rule', 'Gradient and first-order change', R`$$\nabla f=(f_{x_1},\dots,f_{x_n})^{\mathsf T},\qquad f(a+h)=f(a)+\nabla f(a)^{\mathsf T}h+o(\|h\|).$$ Rules: $\nabla c=0$, $\nabla(aA+bB)=a\nabla A+b\nabla B$, $\nabla(AB)=B\nabla A+A\nabla B$, $\nabla(A/B)=\frac{B\nabla A-A\nabla B}{B^2}$ ($B\ne0$).`],
+      ['viz', 'field2d', 'Drag the point. The orange arrow is the gradient: always across the level curve, longer where the level curves crowd together.', { fn: 'bowl', p: [1.2, 0.6], fns: ['bowl', 'saddle', 'hill', 'wave', 'cert'] }],
+      ['ex', 'A three-variable gradient', R`$f(x,y,z)=x^2y+yz^3$ at $(1,2,1)$.`, [
+        R`$f_x=2xy$, $f_y=x^2+z^3$, $f_z=3yz^2$.`,
+        R`At $(1,2,1)$: $\nabla f=(4,2,6)^{\mathsf T}$.`,
+        R`Prediction for the step $h=(0.1,0,0)$: change $\approx4(0.1)=0.4$. Actual: $f(1.1,2,1)-f(1,2,1)=4.42-4=0.42$ ✓ close.`]],
+      ['trap', R`Giving the gradient of $f(x,y)$ three components. The graph lives in 3D, but the gradient lives in the 2D input plane.`],
+      ['ck', { k: 'vec', q: R`Find $\nabla f(2,0)$ for $f(x,y)=x\,e^y+y^2$.`, a: [1, 2],
+        hint: R`$f_x=e^y$, $f_y=xe^y+2y$.`,
+        sol: R`$\nabla f(2,0)=(e^0,\ 2e^0+0)=(1,2)$.`,
+        miss: [[[2, 1], R`Order matters: the $x$-partial comes first.`]] }],
+      ['ck', { k: 'vec', q: R`With $A=x+y$ and $B=xy$, use the product rule to find $\nabla(AB)$ at $(1,2)$.`, a: [8, 5],
+        hint: R`$\nabla A=(1,1)$, $\nabla B=(y,x)$; evaluate everything at $(1,2)$.`,
+        sol: R`$B\nabla A+A\nabla B=2(1,1)+3(2,1)=(8,5)$. Check: $AB=x^2y+xy^2$ has gradient $(2xy+y^2,\ x^2+2xy)=(8,5)$ ✓.`,
+        miss: [[[2, 1], R`$(2,1)$ is $\nabla B$ alone. Use $B\nabla A+A\nabla B$.`]] }]
+    ]},
+    { id: 'l5', lv: 2, title: 'Directional derivatives', goal: 'Compute the rate of change of f in any unit direction using the gradient.', b: [
+      ['p', R`Partials give slopes due east and due north. The <b>directional derivative</b> $D_uf$ gives the slope in any direction $u$ of length $1$. For differentiable $f$ it is just the dot product of the gradient with $u$.`],
+      ['an', R`Standing on the hill, you can turn to face any compass direction. The gradient stores the slope for all of them at once; the dot product reads off the one you face.`],
+      ['rule', 'Directional derivative', R`$$D_uf(a)=\lim_{s\to0}\frac{f(a+su)-f(a)}{s},\quad\|u\|=1;\qquad f\text{ differentiable at }a\implies D_uf(a)=\nabla f(a)^{\mathsf T}u.$$ For the direction toward a point $B$, use $u=\frac{B-a}{\|B-a\|}$ (with $B\ne a$).`],
+      ['viz', 'field2d', 'Drag the purple knob to turn the unit direction u. The readout is the slope in that direction.', { fn: 'ell', p: [1, 0.5], dir: 0.6, fns: ['ell', 'saddle', 'wave'] }],
+      ['ex', 'Slope toward a point', R`$f=x^2+3y^2$ at $a=(1,1)$, in the direction of $B=(4,5)$.`, [
+        R`$\nabla f=(2x,6y)=(2,6)$.`,
+        R`$B-a=(3,4)$, length $5$, so $u=\left(\frac35,\frac45\right)$.`,
+        R`$D_uf=2\cdot\frac35+6\cdot\frac45=\frac{6+24}{5}=6$.`]],
+      ['trap', R`Forgetting to normalize. Using $(3,4)$ instead of $u$ gives $30$, five times too big: you measured change per step of length $5$.`],
+      ['ck', { k: 'num', q: R`For $f=xy$ at $(2,3)$, find the directional derivative toward $(5,7)$.`, a: 3.4, l: 'D_u f',
+        hint: R`$\nabla f=(y,x)=(3,2)$ and $u=(3,4)/5$.`,
+        sol: R`$3\cdot\frac35+2\cdot\frac45=\frac{9+8}{5}=3.4$.`,
+        miss: [[17, R`Divide by $\|B-a\|=5$: $u$ must be a unit vector.`]] }],
+      ['ck', { k: 'num', q: R`For $f=x^2-y^2$ at $(1,1)$, find $D_uf$ with $u=\frac{1}{\sqrt2}(1,1)$.`, a: 0, l: 'D_u f',
+        hint: R`$\nabla f(1,1)=(2,-2)$.`,
+        sol: R`$\frac{2-2}{\sqrt2}=0$: $u$ runs along the level curve $x^2-y^2=0$.`,
+        miss: [[2 * Math.sqrt(2), R`$f_y=-2y=-2$, not $+2$.`]] }]
+    ]},
+    { id: 'l6', lv: 2, title: 'Steepest ascent and descent', goal: 'Find the direction and size of the fastest increase and decrease of f.', b: [
+      ['p', R`Since $D_uf=\|\nabla f\|\cos\theta$ where $\theta$ is the angle between $u$ and $\nabla f$, the rate is largest when $u$ points along $\nabla f$, smallest when it points the opposite way, and zero when $u$ is perpendicular. So the gradient is the direction of <b>steepest ascent</b> and $-\nabla f$ the direction of <b>steepest descent</b>.`],
+      ['an', R`Water poured on a hillside runs straight downhill, along $-\nabla f$. That is exactly what gradient descent imitates.`],
+      ['rule', 'Extreme first-order rates', R`$$\max_{\|u\|=1}D_uf=\|\nabla f\|,\qquad\min_{\|u\|=1}D_uf=-\|\nabla f\|,\qquad u_{\max}=\frac{\nabla f}{\|\nabla f\|},\ u_{\min}=-u_{\max}\ \ (\nabla f\ne0).$$ At a zero gradient every first-order rate is $0$ (a finite step can still change $f$).`],
+      ['viz', 'field2d', 'Turn u until the rate is as large as possible: it lines up with the orange gradient. Opposite gives the most negative rate.', { fn: 'hill', p: [1, 0.7], dir: 2.5 }],
+      ['ex', 'Steepest directions on a hill', R`$f=4-x^2-2y^2$ at $(1,1)$.`, [
+        R`$\nabla f=(-2x,-4y)=(-2,-4)$, $\|\nabla f\|=\sqrt{20}=2\sqrt5\approx4.47$.`,
+        R`Steepest ascent: $u=\frac{(-1,-2)}{\sqrt5}$, toward the summit, with rate $2\sqrt5$.`,
+        R`Steepest descent: $u=\frac{(1,2)}{\sqrt5}$, rate $-2\sqrt5$.`]],
+      ['trap', R`Saying the steepest rate is $f_x+f_y$ or the largest partial. It is the length $\|\nabla f\|$, which is at least as big as either partial in absolute value.`],
+      ['ck', { k: 'num', q: R`What is the greatest rate of increase of $f=x^2+y^2$ at $(3,4)$?`, a: 10, l: 'max rate',
+        hint: R`Compute $\|\nabla f\|$.`,
+        sol: R`$\nabla f=(6,8)$, length $10$.`,
+        miss: [[5, R`$5$ is the distance to the origin. The rate is $\|(6,8)\|=10$.`], [14, R`$6+8$ is not a length: use $\sqrt{36+64}$.`]] }],
+      ['ck', { k: 'vec', q: R`Give a direction of steepest descent for $f=x^2+3y^2$ at $(1,1)$.`, a: [-1, -3], par: true,
+        hint: R`Steepest descent is $-\nabla f$.`,
+        sol: R`$\nabla f=(2,6)$, so descent is along $(-2,-6)$, or any positive multiple such as $(-1,-3)$.`,
+        miss: [[[1, 3], R`That is steepest ascent. Flip the sign.`]] }]
+    ]},
+    { id: 'l7', lv: 2, title: 'Gradients are normal to level sets', goal: 'Use the gradient to write tangent lines and planes to level curves and surfaces.', b: [
+      ['p', R`Moving along a level set keeps $f$ constant, so the rate in that direction is $0$: the direction is perpendicular to $\nabla f$. Hence the gradient is a <b>normal vector</b> to the level set. That turns tangent lines and tangent planes into one-line formulas.`],
+      ['an', R`On a contour map the gradient arrows cross the contour lines at right angles, like the rungs of a ladder meeting its rails.`],
+      ['rule', 'Regular level tangent and normal', R`If $F(p)=c$ and $n=\nabla F(p)\ne0$ (continuous first partials near $p$):<br>tangent line or plane: $n^{\mathsf T}(x-p)=0$; normal line: $\ell(s)=p+s\,n$.<br>For a graph $z=f(x,y)$ use $F=f(x,y)-z$: $\nabla F=(f_x,f_y,-1)^{\mathsf T}$. The 2D gradient of $f$ is normal to its level curves; the graph needs this 3D normal.`],
+      ['viz', 'field2d', 'The dashed line is the tangent to the level curve through p. The gradient always meets it at a right angle.', { fn: 'ell', p: [1.2, 0.8], tan: true, fns: ['ell', 'cubic', 'wave'] }],
+      ['ex', 'Tangent plane to a sphere', R`$x^2+y^2+z^2=9$ at $(1,2,2)$.`, [
+        R`$\nabla F=(2x,2y,2z)=(2,4,4)$.`,
+        R`$2(x-1)+4(y-2)+4(z-2)=0$, that is $x+2y+2z=9$.`,
+        R`Check: $(1,2,2)$ gives $1+4+4=9$ ✓. The normal $(1,2,2)$ points along the radius, as it should.`]],
+      ['trap', R`Trusting the formula when $\nabla F(p)=0$. Then it says nothing. Worse, the set may be perfectly smooth anyway: $(x-y)^2=0$ is the straight line $y=x$, yet its defining gradient is $0$ at every point.`],
+      ['ck', { k: 'vec', q: R`Give a normal vector to the surface $xyz=6$ at $(1,2,3)$.`, a: [6, 3, 2], par: true,
+        hint: R`$\nabla(xyz)=(yz,xz,xy)$.`,
+        sol: R`$(2\cdot3,\ 1\cdot3,\ 1\cdot2)=(6,3,2)$.`,
+        miss: [[[1, 2, 3], R`That is the point. The normal is the gradient there.`]] }],
+      ['ck', { k: 'num', q: R`The tangent line to $x^2+4y^2=8$ at $(2,1)$ is $x+2y=d$. Find $d$.`, a: 4, l: 'd',
+        hint: R`$\nabla F=(2x,8y)=(4,8)$.`,
+        sol: R`$4(x-2)+8(y-1)=0\iff x+2y=4$.`,
+        miss: [[8, R`Divide $4x+8y=16$ by $4$: $x+2y=4$.`]] }]
+    ]},
+    { id: 'l8', lv: 3, title: 'Rates along curves, per time and per distance', goal: 'Differentiate a field along a moving point, both per unit parameter and per unit length.', b: [
+      ['p', R`If a point moves along $r(t)$ through a field $f$, the chain rule says the rate is the gradient dotted with the velocity. That is change per unit of $t$. To get change per unit of distance travelled, divide by the speed. For a straight path $a+tv$ with a non-unit $v$, the rate is $\nabla f^{\mathsf T}v$, which is $\|v\|$ times the directional derivative.`],
+      ['an', R`A car's thermometer. Degrees per second is (temperature gradient) $\cdot$ (velocity). Drive twice as fast and the per-second rate doubles; the per-metre rate stays the same.`],
+      ['rule', 'Field along a curve', R`$$\frac{d}{dt}f(r(t))=\sum_if_{x_i}(r(t))\,r_i'(t)=\nabla f(r(t))^{\mathsf T}r'(t).$$ Per unit arc length: $\dfrac{\nabla f(r(t))^{\mathsf T}r'(t)}{\|r'(t)\|}$, $r'(t)\ne0$. On a level path the numerator is $0$.<br>Non-unit line: $\left.\frac{d}{dt}f(a+tv)\right|_{t=0}=\nabla f(a)^{\mathsf T}v=\|v\|\,D_{v/\|v\|}f(a)$.`],
+      ['ex', 'Temperature along a curve', R`$T=x^2+yz$ along $r(t)=(t,t^2,t^3)$ at $t=1$.`, [
+        R`Position $(1,1,1)$; $\nabla T=(2x,z,y)=(2,1,1)$.`,
+        R`Velocity $r'(1)=(1,2t,3t^2)=(1,2,3)$.`,
+        R`Per unit time: $2+2+3=7$. Per unit length: $\frac{7}{\sqrt{14}}=\frac{\sqrt{14}}{2}\approx1.87$.`,
+        R`Check directly: $T(t)=t^2+t^5$, $T'(1)=2+5=7$ ✓.`]],
+      ['trap', R`Reporting the per-parameter rate when the question asks per unit distance, or the reverse. Different texts even call the non-unit rate a "directional derivative"; always state which convention you use.`],
+      ['ck', { k: 'num', q: R`$f=xy$ along $r(t)=(2t,3t)$. Find $\frac{d}{dt}f(r(t))$ at $t=1$.`, a: 12, l: 'df/dt',
+        hint: R`$\nabla f=(y,x)=(3,2)$ at $(2,3)$; $r'=(2,3)$.`,
+        sol: R`$3\cdot2+2\cdot3=12$. Check: $f=6t^2$, derivative $12t=12$ ✓.`,
+        miss: [[6, R`Include both terms: $f_xx'+f_yy'=6+6$.`]] }],
+      ['ck', { k: 'num', q: R`Same setting: what is the rate per unit arc length at $t=1$? (2 decimal places)`, a: 12 / Math.sqrt(13), l: 'rate',
+        hint: R`Divide by the speed $\|(2,3)\|$.`,
+        sol: R`$\frac{12}{\sqrt{13}}\approx3.33$.`,
+        miss: [[12, R`That is per unit $t$. Divide by the speed $\sqrt{13}$.`]] }]
+    ]},
+    { id: 'l9', lv: 3, title: 'Zero gradient: stationary points', goal: 'Find all points where the gradient vanishes by solving the system carefully.', b: [
+      ['p', R`A <b>stationary point</b> is an interior point where $\nabla f=0$: every partial vanishes at once. There, no direction has a first-order slope. Stationary points are where minima and maxima of smooth functions hide, but a stationary point can also be a saddle. Classifying them needs second derivatives (Chapter 8).`],
+      ['an', R`The top of a hill, the bottom of a bowl and the centre of a horse saddle all feel flat underfoot.`],
+      ['rule', 'Zero gradient is a system', R`$$\nabla f(a)=0\iff f_{x_1}(a)=\dots=f_{x_n}(a)=0.$$ Solve all equations together and keep only points in the domain. When you see a product equal to $0$, follow every factor as its own case.`],
+      ['viz', 'field2d', 'Use the preset buttons to visit the two stationary points of x³ − 3x + y². The gradient arrow vanishes at both, but the level curves look very different.', { fn: 'cubic', p: [0, 1], pts: [['(1, 0)', [1, 0]], ['(−1, 0)', [-1, 0]]] }],
+      ['ex', 'Two stationary points', R`$f=x^3-3x+y^2$.`, [
+        R`$f_x=3x^2-3=0\implies x=\pm1$.`,
+        R`$f_y=2y=0\implies y=0$.`,
+        R`Stationary points: $(1,0)$ and $(-1,0)$. (Chapter 8 shows the first is a minimum and the second a saddle.)`]],
+      ['trap', R`Dividing by a variable that may be zero. From $2xy=0$ you must consider $x=0$ <i>and</i> $y=0$; dividing by $x$ loses a whole branch of solutions.`],
+      ['ck', { k: 'vec', q: R`Find the stationary point of $f=x^2+xy+y^2-3x$.`, a: [2, -1],
+        hint: R`$f_x=2x+y-3=0$ and $f_y=x+2y=0$.`,
+        sol: R`From $f_y$: $x=-2y$. Then $-4y+y=3$, so $y=-1$, $x=2$.`,
+        miss: [[[-2, 1], R`Recheck the signs: $x=-2y$ with $y=-1$ gives $x=2$.`]] }],
+      ['ck', { k: 'num', q: R`How many stationary points does $f=xy$ have?`, a: 1, l: 'count',
+        hint: R`$f_x=y$, $f_y=x$.`,
+        sol: R`Only $(0,0)$. It is a saddle.`,
+        miss: [[0, R`$(0,0)$ makes both partials zero.`]] }]
+    ]},
+    { id: 'l10', lv: 3, title: 'Selected variables and hidden dependencies', goal: 'Take gradients with respect to chosen variables in a stated order, and include chain terms for variables that secretly depend on others.', b: [
+      ['p', R`In machine learning a function often has many inputs, and you only want the gradient with respect to some of them (the weights, not the data). Write the selected variables as a subscript. Their order sets the order of entries; the others are held fixed and may remain in the answer. Separately, if one variable secretly depends on another, a <i>total</i> derivative must include that hidden route.`],
+      ['an', R`A recipe where adding sugar changes the taste directly and also lengthens the baking time, which changes the taste again. The total effect of sugar adds both routes.`],
+      ['rule', 'Selected gradient; omitted dependency', R`$$\nabla_{(x_{i_1},\dots,x_{i_k})}f=(f_{x_{i_1}},\dots,f_{x_{i_k}})^{\mathsf T}.$$ Reversing the selected order reverses the entries.<br>$$\frac{d}{dx}f(x,z(x))=f_x(x,z(x))+f_z(x,z(x))\,z'(x).$$ The partial $f_x$ freezes $z$; the total derivative does not.`],
+      ['ex', 'A selected gradient', R`$f(x,y,z)=x^2y+yz+z^3$. Find $\nabla_{(z,x)}f$.`, [
+        R`Order: $z$ first, then $x$. $y$ stays fixed.`,
+        R`$f_z=y+3z^2$, $f_x=2xy$, so $\nabla_{(z,x)}f=(y+3z^2,\ 2xy)^{\mathsf T}$. The fixed $y$ remains in the answer.`]],
+      ['ex', 'A hidden dependency', R`$f(x,z)=x^2+xz$ with $z=\sin x$. Find $\frac{d}{dx}f(x,z(x))$.`, [
+        R`$f_x=2x+z$, $f_z=x$, $z'=\cos x$.`,
+        R`Total: $2x+\sin x+x\cos x$. Check: $f=x^2+x\sin x$ has derivative $2x+\sin x+x\cos x$ ✓.`]],
+      ['trap', R`Answering with the partial $f_x$ when the question needs the total derivative. The partial misses the route through $z(x)$.`],
+      ['ck', { k: 'vec', q: R`For $f=x^3y+y^2$, find $\nabla_{(y,x)}f$ at $(x,y)=(1,2)$.`, a: [5, 6], l: ['f_y', 'f_x'],
+        hint: R`First entry $f_y$, second entry $f_x$.`,
+        sol: R`$f_y=x^3+2y=5$, $f_x=3x^2y=6$. So $(5,6)$.`,
+        miss: [[[6, 5], R`The requested order is $(y,x)$: put $f_y$ first.`]] }],
+      ['ck', { k: 'num', q: R`$f(x,z)=xz$ with $z=x^2$. Find $\frac{d}{dx}f(x,z(x))$ at $x=2$.`, a: 12, l: 'total',
+        hint: R`$f_x+f_z\,z'$ with $z'=2x$.`,
+        sol: R`$f_x=z=4$, $f_z=x=2$, $z'=4$: $4+2\cdot4=12$. Check: $f=x^3$, $3x^2=12$ ✓.`,
+        miss: [[4, R`That is only the partial $f_x$. Add the hidden route $f_zz'=8$.`]] }]
+    ]},
+    { id: 'l11', lv: 4, title: 'The gradient of a squared error', goal: 'Differentiate the squared error of a linear model with respect to the weights and the inputs, and form its Hessian.', b: [
+      ['p', R`The core of linear regression and of every neural network's last layer is a squared error $L=\frac12(w^{\mathsf T}x-b)^2$. Here $w$ are the weights we learn, $x$ is a data point and $b$ its target. Call the error $\rho=w^{\mathsf T}x-b$. By the chain rule each weight's partial is $\rho$ times its own input. Differentiating again gives the Hessian, which turns out to be the outer product $xx^{\mathsf T}$.`],
+      ['an', R`The error $\rho$ is a blame signal. Each weight takes blame in proportion to how large its input was: a weight attached to a zero input is not blamed at all.`],
+      ['rule', 'Squared error with fixed data', R`$$L=\tfrac12(w^{\mathsf T}x-b)^2,\quad\rho=w^{\mathsf T}x-b:\qquad\nabla_wL=\rho\,x,\qquad H_{ww}=xx^{\mathsf T},\qquad\nabla_xL=\rho\,w.$$ $(H_{ww})_{ij}=\frac{\partial}{\partial w_j}\left(\frac{\partial L}{\partial w_i}\right)$: the row picks the gradient entry, the column the variable varied.`],
+      ['ex', 'One step of stochastic gradient descent', R`$w=(1,2)$, $x=(3,-1)$, $b=0$, learning rate $\eta=0.1$.`, [
+        R`$\rho=3-2-0=1$, so $\nabla_wL=(3,-1)$ and $H_{ww}=\begin{bmatrix} 9 & -3 \\ -3 & 1 \end{bmatrix}$.`,
+        R`Update: $w\leftarrow w-\eta\rho x=(1,2)-0.1(3,-1)=(0.7,2.1)$.`,
+        R`New error: $0.7\cdot3+2.1\cdot(-1)=0$. Here $\eta\|x\|^2=1$, which removes this example's error exactly: the normalized LMS rule.`]],
+      ['trap', R`Mixing up which variable varies. $\nabla_wL=\rho x$ treats the data as fixed (training). $\nabla_xL=\rho w$ treats the weights as fixed (used for input attributions and adversarial examples).`],
+      ['ck', { k: 'vec', q: R`With $w=(2,0)$, $x=(1,1)$, $b=1$, find $\nabla_wL$.`, a: [1, 1],
+        hint: R`First compute $\rho=w^{\mathsf T}x-b$.`,
+        sol: R`$\rho=2+0-1=1$, so $\nabla_wL=1\cdot(1,1)=(1,1)$.`,
+        miss: [[[2, 0], R`$\rho w=(2,0)$ is $\nabla_xL$. For the weights use $\rho x$.`]] }],
+      ['ck', { k: 'num', q: R`What is the rank of $H_{ww}=xx^{\mathsf T}$ when $x\ne0$?`, a: 1, l: 'rank',
+        hint: R`Every column of $xx^{\mathsf T}$ is a multiple of $x$.`,
+        sol: R`Column $j$ is $x_j\,x$, so all columns lie on one line: rank $1$. One data point only constrains one direction of $w$.`,
+        miss: [[2, R`All columns are multiples of the single vector $x$.`]] }]
+    ]},
+    { id: 'l12', lv: 4, title: 'Why stepping against the gradient works', goal: 'Explain gradient descent from the first-order formula and see how the step size controls it.', b: [
+      ['p', R`Take a step of size $\eta$ against the gradient. The first-order formula predicts a change of $-\eta\|\nabla f\|^2$, which is negative whenever $\nabla f\ne0$. So for a small enough step the function goes down. <b>Gradient descent</b> repeats this: $x_{k+1}=x_k-\eta\nabla f(x_k)$. Too large an $\eta$ and the neglected curvature terms win: the iterates overshoot, zig-zag or blow up.`],
+      ['an', R`Blindfolded on a hillside, you feel the slope under your boots and take a small step downhill, then feel again. Giant leaps can land you higher up on the other side of the valley.`],
+      ['rule', 'Descent step', R`$$f(a-\eta\nabla f(a))=f(a)-\eta\|\nabla f(a)\|^2+o(\eta).$$ For $f=\frac c2x^2$, $x\leftarrow(1-\eta c)x$: it shrinks exactly when $0\lt\eta\lt\frac2c$. The gradient depends on the coordinates and their units: rescale an axis and the steepest direction changes.`],
+      ['viz', 'field2d', 'Drag the start point and change η. On the narrow valley, large η zig-zags across; on the banana, progress along the curved floor is slow.', { fn: 'round', p: [2.4, 1.6], gd: { eta: 0.3, max: 1.2, n: 25 }, fns: ['round', 'narrow', 'cert', 'rosen'] }],
+      ['ex', 'One step on an oval bowl', R`$f=x^2+3y^2$ from $(1,1)$ with $\eta=0.1$.`, [
+        R`$\nabla f=(2x,6y)=(2,6)$, $f(1,1)=4$.`,
+        R`Step: $(1,1)-0.1(2,6)=(0.8,0.4)$.`,
+        R`$f(0.8,0.4)=0.64+0.48=1.12$. The linear prediction $4-0.1\cdot40=0$ was too optimistic: curvature adds back $1.12$.`]],
+      ['trap', R`Believing the gradient is the best direction in any coordinates. In a long narrow valley it points mostly across the valley, not along it, so plain gradient descent zig-zags. Chapter 8 fixes this with Newton steps.`],
+      ['ck', { k: 'num', q: R`Gradient descent on $f=x^2+y^2$ from $(2,0)$ with $\eta=0.25$. What is $f$ after one step?`, a: 1, l: 'f',
+        hint: R`$\nabla f(2,0)=(4,0)$.`,
+        sol: R`New point $(2-1,0)=(1,0)$, so $f=1$.`,
+        miss: [[0, R`With $\eta=0.25$ the step is $(1,0)$, landing at $(1,0)$, not the origin. (With $\eta=0.5$ it would hit the origin.)`]] }],
+      ['ck', { k: 'num', q: R`For $f=x^2$, gradient descent gives $x\leftarrow(1-2\eta)x$. Above which $\eta$ do the iterates grow in size?`, a: 1, l: 'η',
+        hint: R`Need $|1-2\eta|\le1$.`,
+        sol: R`$|1-2\eta|\le1\iff0\le\eta\le1$. For $\eta>1$ each step multiplies $|x|$ by more than $1$.`,
+        miss: [[0.5, R`At $\eta=0.5$ it lands exactly on the minimum. Growth starts once $|1-2\eta|>1$, that is $\eta>1$.`], [2, R`Use $c=2$ in $\eta\lt2/c$: the threshold is $1$.`]] }]
+    ]}
+  ],
+  practice: [
+    [1, R`Find the domain of $r(t)=\left(\ln(9-t^2),\ \sqrt{t+1},\ \tan t\right)$.`, R`Intersect $-3\lt t\lt3$, $t\ge-1$ and the tangent exclusions.`, R`$\ln$: $-3\lt t\lt3$. Root: $t\ge-1$. Tangent: $t\ne\frac\pi2+n\pi$; only $\frac\pi2\approx1.571$ lies in $[-1,3)$. Domain: $\left[-1,\frac\pi2\right)\cup\left(\frac\pi2,3\right)$.`],
+    [1, R`Find the tangent line to $r(t)=(e^t,e^{-t},t)$ at $t=0$.`, R`Point $r(0)$, direction $r'(0)$.`, R`$r(0)=(1,1,0)$, $r'(t)=(e^t,-e^{-t},1)$, $r'(0)=(1,-1,1)$. $\ell(s)=(1,1,0)+s(1,-1,1)$.`],
+    [2, R`For $f(x,y,z)=x\,e^{yz}$ at $(1,0,2)$, find $\nabla f$ and the greatest rate of increase.`, R`Differentiate each variable; then take the length.`, R`$\nabla f=(e^{yz},\ xze^{yz},\ xye^{yz})=(1,2,0)$. Greatest rate $\|\nabla f\|=\sqrt5$, in direction $\frac{(1,2,0)}{\sqrt5}$.`],
+    [2, R`Find $D_uf$ for $f=\ln(x^2+y^2)$ at $(1,1)$ toward $(4,5)$.`, R`$\nabla f=\frac{(2x,2y)}{x^2+y^2}$.`, R`$\nabla f(1,1)=(1,1)$; $u=\frac{(3,4)}{5}$. $D_uf=\frac35+\frac45=\frac75$.`],
+    [2, R`Find the tangent plane and normal line to $x^2+2y^2+3z^2=6$ at $(1,1,1)$.`, R`The gradient is the normal.`, R`$\nabla F=(2x,4y,6z)=(2,4,6)\parallel(1,2,3)$. Plane: $(x-1)+2(y-1)+3(z-1)=0$, i.e. $x+2y+3z=6$. Normal line: $(1,1,1)+s(1,2,3)$.`],
+    [3, R`Where is the tangent plane to $z=x^2+y^2-2x+4y$ horizontal?`, R`Both partials must vanish.`, R`$f_x=2x-2=0$, $f_y=2y+4=0$ give $(1,-2)$, where $z=1+4-2-8=-5$. The plane is $z=-5$ at $(1,-2,-5)$.`],
+    [3, R`In which unit directions is the rate of $f=x^2-xy+y^2$ at $(1,-1)$ zero?`, R`Find $\nabla f$ and take perpendicular unit vectors.`, R`$\nabla f=(2x-y,\ -x+2y)=(3,-3)$. Perpendicular directions: $u=\pm\frac{(1,1)}{\sqrt2}$.`],
+    [3, R`Temperature $T=100-x^2-2y^2$; a bug walks the unit circle $r(t)=(\cos t,\sin t)$. Find $\frac{dT}{dt}$ and where it warms fastest.`, R`$\nabla T\cdot r'$, then simplify with double angles.`, R`$\nabla T=(-2x,-4y)$, $r'=(-\sin t,\cos t)$. $\frac{dT}{dt}=2\cos t\sin t-4\sin t\cos t=-\sin2t$. Largest ($+1$) when $\sin2t=-1$: $t=\frac{3\pi}4$ or $\frac{7\pi}4$.`],
+    [4, R`For $L(w)=\frac12\sum_{i=1}^N(w^{\mathsf T}x_i-b_i)^2$, show $\nabla L=X^{\mathsf T}(Xw-b)$ and $H=X^{\mathsf T}X$ (rows of $X$ are $x_i^{\mathsf T}$), and prove $H$ is positive semidefinite.`, R`Add the single-example results; for PSD compute $v^{\mathsf T}Hv$.`, R`Each term gives $\rho_ix_i$ and $x_ix_i^{\mathsf T}$, with $\rho_i=x_i^{\mathsf T}w-b_i$. Summing: $\nabla L=\sum\rho_ix_i=X^{\mathsf T}\rho=X^{\mathsf T}(Xw-b)$ and $H=\sum x_ix_i^{\mathsf T}=X^{\mathsf T}X$. For any $v$: $v^{\mathsf T}X^{\mathsf T}Xv=\|Xv\|^2\ge0$, so $H$ is positive semidefinite: the loss is a convex bowl, possibly with flat directions where $Xv=0$.`],
+    [4, R`Prove that $\max_{\|u\|=1}D_uf(a)=\|\nabla f(a)\|$, and show that the steepest direction depends on units: rewrite $f=x^2+y^2$ with $x=2x'$ and compare steepest directions at $x=1,y=1$.`, R`Cauchy–Schwarz for the first part. For the second, compute the gradient in $(x',y)$ and convert the step back.`, R`$D_uf=\nabla f\cdot u\le\|\nabla f\|\|u\|=\|\nabla f\|$, with equality at $u=\nabla f/\|\nabla f\|$. In new units $f=4x'^2+y^2$; at $x'=\frac12$, $y=1$: $\nabla'f=(4,2)$. A step along $(4,2)$ in $(x',y)$ is the step $(8,2)$ in $(x,y)$, which is not parallel to the original $\nabla f=(2,2)$. "Steepest" depends on how you measure length: this is why preconditioning and natural gradients exist.`],
+    [4, R`Prove from the definition of differentiability that $D_uf(a)=\nabla f(a)^{\mathsf T}u$ for unit $u$.`, R`Put $h=su$ in $f(a+h)=f(a)+\nabla f^{\mathsf T}h+o(\|h\|)$.`, R`With $h=su$: $f(a+su)-f(a)=s\,\nabla f(a)^{\mathsf T}u+E(su)$ where $\frac{E(h)}{\|h\|}\to0$. Divide by $s$: $\frac{f(a+su)-f(a)}{s}=\nabla f^{\mathsf T}u+\frac{E(su)}{|s|}\cdot\frac{|s|}{s}$. The last term tends to $0$ because $\|su\|=|s|$. So the limit is $\nabla f(a)^{\mathsf T}u$.`]
+  ]
+});
+}

@@ -1,0 +1,271 @@
+{
+COURSE.push({
+  id: 'c8', num: '8', title: 'Optimization',
+  blurb: 'Find and certify the best point: critical points, the Hessian test and eigenvalues, global optima on closed regions, Lagrange multipliers and their meaning, inequality constraints and KKT, gradient descent rates, Newton steps and the landscapes of machine learning.',
+  lessons: [
+    { id: 'l1', lv: 1, title: 'Local and global extrema', goal: 'Tell local from global extrema and know when a global maximum must exist.', b: [
+      ['p', R`A point is a <b>local minimum</b> if $f$ is at least as large at every nearby point; a <b>global minimum</b> if $f$ is at least as large everywhere in the domain. Maxima are the same with the inequality flipped. Not every function has a global maximum. The <b>extreme value theorem</b> guarantees both a global max and a global min when $f$ is continuous and the domain is closed (includes its boundary) and bounded.`],
+      ['an', R`A mountain range. Every summit is a local maximum; only the tallest is the global one. On an endless plain sloping upward forever, there is no top at all.`],
+      ['rule', 'Definitions and existence', R`Local min at $p$: $f(p)\le f(q)$ for all $q$ near $p$. Global min: $f(p)\le f(q)$ for all $q\in D$.<br>Extreme value theorem: $f$ continuous on a closed, bounded $D\subset\mathbb R^n$ $\implies$ $f$ attains a global max and a global min on $D$.`],
+      ['ex', 'When the theorem fails', R`$f=x^2+y^2$ on the open disk $x^2+y^2\lt1$.`, [
+        R`Global min $0$ at the origin.`,
+        R`Values approach $1$ near the edge but never reach it: no global max.`,
+        R`On the closed disk $x^2+y^2\le1$ the max $1$ is attained on the boundary circle ✓.`]],
+      ['trap', R`Assuming every optimization problem has a solution. On open or unbounded domains, check existence first; otherwise "the maximizer" may not exist.`],
+      ['ck', { k: 'choice', q: R`Which problem is guaranteed to have a global maximum?`, o: [
+        [R`$f=x+y$ on the closed square $[0,1]^2$`, true, R`Continuous on a closed, bounded set.`],
+        [R`$f=x+y$ on the whole plane`, false, R`Unbounded domain: $f$ grows without bound.`],
+        [R`$f=x+y$ on the open square $(0,1)^2$`, false, R`The supremum $2$ is never attained.`]],
+        hint: R`Closed and bounded, plus continuous.`, sol: R`Only the closed square satisfies the extreme value theorem; the max is $2$ at $(1,1)$.` }],
+      ['ck', { k: 'num', q: R`What is the global maximum of $f=x+y$ on $[0,1]^2$?`, a: 2, l: 'max',
+        hint: R`Both variables as large as possible.`,
+        sol: R`At $(1,1)$: $2$.`,
+        miss: [[1, R`Both $x$ and $y$ can be $1$ at once.`]] }]
+    ]},
+    { id: 'l2', lv: 1, title: 'Critical points', goal: 'Find the critical points of a function by solving grad f = 0.', b: [
+      ['p', R`At an interior local extremum where $f$ is differentiable, every directional derivative is $0$: the tangent plane is horizontal. So $\nabla f=0$. Points where $\nabla f=0$ or $\nabla f$ does not exist are <b>critical points</b>. They are the candidates; not every candidate is an extremum.`],
+      ['an', R`At the very top of a dome a marble does not roll in any direction. But a marble also balances on a horse's saddle, which is no top or bottom.`],
+      ['rule', 'Fermat in several variables', R`Interior local extremum and $f$ differentiable at $p$ $\implies\nabla f(p)=0$.<br>Critical points: solve $f_x=0$, $f_y=0$ simultaneously; also list points where $f$ is not differentiable.`],
+      ['viz', 'field2d', 'The orange arrow is the gradient. Drag p: the arrow shrinks to nothing at critical points: the top of the bump, the middle of the saddle, two points of the cubic. The cone has a minimum where the gradient does not exist.', { fn: 'bump', p: [1, 0.6], fns: ['bump', 'saddle', 'cubic', 'dist'] }],
+      ['ex', 'Solve the system', R`$f=x^2+y^2-2x+4y$.`, [
+        R`$f_x=2x-2=0\implies x=1$. $f_y=2y+4=0\implies y=-2$.`,
+        R`Single critical point $(1,-2)$, value $1+4-2-8=-5$.`,
+        R`Completing squares: $f=(x-1)^2+(y+2)^2-5$, so it is the global min ✓.`]],
+      ['trap', R`Solving $f_x=0$ and $f_y=0$ separately and mixing the solutions. A critical point must satisfy both equations at the same point.`],
+      ['ck', { k: 'num', q: R`$f=x^2+xy+y^2-3x$ has one critical point. What is its $x$-coordinate?`, a: 2, l: 'x',
+        hint: R`$2x+y-3=0$ and $x+2y=0$.`,
+        sol: R`From the second, $x=-2y$. Then $-4y+y-3=0$, $y=-1$, $x=2$.`,
+        miss: [[1.5, R`$f_x=0$ alone gives $x=\frac32$ only if $y=0$; solve both equations together.`]] }],
+      ['ck', { k: 'choice', q: R`$f=\sqrt{x^2+y^2}$ at the origin:`, o: [
+        [R`is a critical point (gradient undefined) and a global minimum`, true, R`The cone's tip: $f\ge0=f(0)$.`],
+        [R`is not critical because $\nabla f\ne0$`, false, R`$\nabla f$ does not exist there, which also makes it critical.`],
+        [R`is a saddle`, false, R`$f$ increases in every direction.`]],
+        hint: R`Is $f$ differentiable at the tip of a cone?`, sol: R`No tangent plane exists at the tip, so the origin is critical; since $f\ge0$ it is the global min.` }]
+    ]},
+    { id: 'l3', lv: 2, title: 'The second derivative test', goal: 'Classify a critical point using the Hessian determinant and f_xx.', b: [
+      ['p', R`Near a critical point, the quadratic Taylor term decides the shape: $f(p+d)\approx f(p)+\frac12d^{\mathsf T}Hd$. If that quadratic is a bowl, $p$ is a min; a dome, a max; a saddle, neither. In two variables, the determinant $\Delta=f_{xx}f_{yy}-f_{xy}^2$ and the sign of $f_{xx}$ tell which.`],
+      ['an', R`Checking whether you are at the bottom of a valley by stepping a little in every direction. If every step goes up, it is a bottom; if some go up and some go down, it is a mountain pass.`],
+      ['rule', 'Second derivative test (2D)', R`At a critical point, with $\Delta=f_{xx}f_{yy}-f_{xy}^2$:<br>$\Delta>0,\ f_{xx}>0$: local min. $\Delta>0,\ f_{xx}\lt0$: local max. $\Delta\lt0$: saddle. $\Delta=0$: no conclusion.`],
+      ['viz', 'field2d', 'The readout shows the Hessian and Δ. Press the preset points: (1, 0) is a minimum, (−1, 0) a saddle.', { fn: 'cubic', hess: true, p: [0.4, 0.8], pts: [['(1, 0)', [1, 0]], ['(−1, 0)', [-1, 0]]] }],
+      ['ex', 'Two critical points', R`$f=x^3-3x+y^2$.`, [
+        R`$f_x=3x^2-3$, $f_y=2y$: critical points $(\pm1,0)$.`,
+        R`$f_{xx}=6x$, $f_{yy}=2$, $f_{xy}=0$, so $\Delta=12x$.`,
+        R`$(1,0)$: $\Delta=12>0$, $f_{xx}=6>0$: local min, $f=-2$. $(-1,0)$: $\Delta=-12\lt0$: saddle.`,
+        R`$(1,0)$ is not a global min: $f\to-\infty$ as $x\to-\infty$.`]],
+      ['trap', R`Reading $f_{xx}>0$ alone as "minimum". With $\Delta\lt0$ it is a saddle, whatever the sign of $f_{xx}$.`],
+      ['ck', { k: 'num', q: R`For $f=x^3-3x+y^2$, what is $\Delta$ at $(-1,0)$?`, a: -12, l: 'Δ',
+        hint: R`$\Delta=f_{xx}f_{yy}-f_{xy}^2=12x$.`,
+        sol: R`$(-6)(2)-0=-12$: a saddle.`,
+        miss: [[12, R`$f_{xx}=6x=-6$ at $x=-1$.`]] }],
+      ['ck', { k: 'choice', q: R`Classify the origin for $f=xy$.`, o: [
+        [R`Saddle`, true, R`$\Delta=0\cdot0-1^2=-1\lt0$.`],
+        [R`Local minimum`, false, R`$f(t,-t)=-t^2\lt0$.`],
+        [R`The test is inconclusive`, false, R`$\Delta=-1\ne0$.`]],
+        hint: R`$f_{xx}=f_{yy}=0$, $f_{xy}=1$.`, sol: R`$\Delta=-1$: saddle. Along $y=x$ it rises, along $y=-x$ it falls.` }]
+    ]},
+    { id: 'l4', lv: 2, title: 'Eigenvalues and definiteness', goal: 'Classify critical points by the signs of the Hessian eigenvalues, and handle the inconclusive case.', b: [
+      ['p', R`The Hessian is symmetric, so it has real eigenvalues and perpendicular eigenvectors. Along each eigenvector, the curvature equals the eigenvalue. All positive: curves up in every direction (<b>positive definite</b>, min). All negative: max. Mixed signs (<b>indefinite</b>): saddle. A zero eigenvalue means the quadratic is flat in some direction, so higher-order terms decide.`],
+      ['an', R`An oval salad bowl has a steep direction and a gentle direction, both curving up. A Pringle curves up one way and down the other.`],
+      ['rule', 'Definiteness test (any dimension)', R`At a critical point with Hessian eigenvalues $\lambda_i$: all $\lambda_i>0\implies$ strict local min; all $\lambda_i\lt0\implies$ strict local max; some $>0$ and some $\lt0\implies$ saddle; otherwise inconclusive. In 2D, $\Delta=\lambda_1\lambda_2$ and $\operatorname{tr}H=\lambda_1+\lambda_2$.`],
+      ['viz', 'field2d', 'At the origin all three have zero gradient and Δ = 0, so the test says nothing. x⁴ + y⁴ is a strict minimum, the monkey saddle is not an extremum, and (x − y)² has a whole line of minima.', { fn: 'quart', hess: true, p: [0, 0], fns: ['quart', 'monkey', 'flat'] }],
+      ['ex', 'An oval bowl', R`$f=2x^2+2xy+2y^2$.`, [
+        R`$H=\begin{bmatrix} 4 & 2 \\ 2 & 4 \end{bmatrix}$.`,
+        R`$H\begin{bmatrix} 1 \\ 1 \end{bmatrix}=6\begin{bmatrix} 1 \\ 1 \end{bmatrix}$, $H\begin{bmatrix} 1 \\ -1 \end{bmatrix}=2\begin{bmatrix} 1 \\ -1 \end{bmatrix}$. Eigenvalues $6,2$.`,
+        R`Both positive: the origin is a strict min. The bowl is steepest along $(1,1)$ and shallowest along $(1,-1)$. Check: $\Delta=12=6\cdot2$ ✓.`]],
+      ['trap', R`Concluding "not a minimum" from $\Delta=0$. Inconclusive means you must look further, as $x^4+y^4$ shows.`],
+      ['ck', { k: 'num', q: R`What is the smallest eigenvalue of the Hessian of $f=2x^2+2xy+2y^2$?`, a: 2, l: 'λ_min',
+        hint: R`Try $(1,-1)$.`,
+        sol: R`$H(1,-1)=(2,-2)$: eigenvalue $2$.`,
+        miss: [[6, R`That is the largest, along $(1,1)$.`], [4, R`The diagonal entries are not the eigenvalues when $f_{xy}\ne0$.`]] }],
+      ['ck', { k: 'choice', q: R`Which function has $\nabla f=0$ and $\Delta=0$ at the origin, yet a strict local minimum there?`, o: [
+        [R`$x^4+y^4$`, true, R`Positive everywhere except the origin.`],
+        [R`$x^3-3xy^2$`, false, R`The monkey saddle takes both signs near the origin.`],
+        [R`$x^2-y^4$`, false, R`Along the $y$-axis it is $-y^4\lt0$.`]],
+        hint: R`Check the sign of $f$ near the origin directly.`, sol: R`Only $x^4+y^4>0$ for every nonzero point.` }]
+    ]},
+    { id: 'l5', lv: 2, title: 'Global minima of quadratics: a certificate', goal: 'Prove a critical point of a quadratic is the global minimum by writing f around it.', b: [
+      ['p', R`For a quadratic function, Taylor's formula is exact: $f(p^\ast+d)=f(p^\ast)+\nabla f(p^\ast)^{\mathsf T}d+\frac12d^{\mathsf T}Hd$. At a critical point the middle term is $0$. If $H$ is positive definite, the last term is positive for every $d\ne0$. That is a complete proof that $p^\ast$ is the unique global minimum: a <b>certificate</b>.`],
+      ['an', R`A receipt that settles the argument: instead of saying "I think this is the lowest point", you show $f=\text{(value)}+\text{(something never negative)}$.`],
+      ['rule', 'Quadratic certificate', R`$f(p)=c+b^{\mathsf T}p+\frac12p^{\mathsf T}Hp$ with $H$ positive definite has the unique global minimizer $p^\ast=-H^{-1}b$ and $$f(p)=f(p^\ast)+\tfrac12(p-p^\ast)^{\mathsf T}H(p-p^\ast).$$ This is the least squares picture: $H=2X^{\mathsf T}X$.`],
+      ['viz', 'field2d', 'A tilted oval bowl. Press the preset point: the gradient vanishes, Δ = 7 > 0, and every level curve is an ellipse around (1, 1).', { fn: 'cert', hess: true, p: [-1, 0], pts: [['(1, 1)', [1, 1]]] }],
+      ['ex', 'A certified minimum', R`$f=x^2-xy+2y^2-x-3y$.`, [
+        R`$f_x=2x-y-1=0$, $f_y=-x+4y-3=0$. From the first $y=2x-1$; then $7x=7$: $(1,1)$.`,
+        R`$H=\begin{bmatrix} 2 & -1 \\ -1 & 4 \end{bmatrix}$, $\Delta=7>0$, $f_{xx}>0$: positive definite.`,
+        R`$f(1,1)=1-1+2-1-3=-2$, and $f(p)=-2+\frac12(p-p^\ast)^{\mathsf T}H(p-p^\ast)\ge-2$ for all $p$ ✓.`]],
+      ['trap', R`Generalizing the certificate to non-quadratic functions. For $x^3-3x+y^2$, the local min $(1,0)$ is not global; Taylor is only approximate there.`],
+      ['ck', { k: 'num', q: R`What is the global minimum value of $f=x^2-xy+2y^2-x-3y$?`, a: -2, l: 'min',
+        hint: R`Evaluate at $(1,1)$.`,
+        sol: R`$f(1,1)=-2$.`,
+        miss: [[0, R`$f(0,0)=0$, but $(0,0)$ is not critical.`]] }],
+      ['ck', { k: 'num', q: R`What is $\Delta=\det H$ for this function?`, a: 7, l: 'Δ',
+        hint: R`$2\cdot4-(-1)^2$.`,
+        sol: R`$8-1=7$.`,
+        miss: [[9, R`Subtract $f_{xy}^2=1$; do not add it.`], [8, R`Do not forget the $-f_{xy}^2$ term.`]] }]
+    ]},
+    { id: 'l6', lv: 2, title: 'Extrema on closed bounded regions', goal: 'Find the global max and min on a closed region by checking interior critical points and the boundary.', b: [
+      ['p', R`On a closed bounded region the extreme value theorem promises a global max and min. They occur either at an interior critical point or on the boundary. The boundary is a curve, so parametrize it and solve a one-variable problem, including the endpoints and corners of the boundary pieces.`],
+      ['an', R`Finding the highest and lowest spot in a fenced field: check any hilltops and pits inside, then walk the fence.`],
+      ['rule', 'Closed region method', R`1. Interior: solve $\nabla f=0$ inside $D$.<br>2. Boundary: parametrize each piece; find 1D critical points and endpoints (or use Lagrange).<br>3. Compare all candidate values: largest is the global max, smallest the global min.`],
+      ['ex', 'A disk', R`$f=x^2+y^2-2x$ on $x^2+y^2\le4$.`, [
+        R`Interior: $\nabla f=(2x-2,2y)=0$ at $(1,0)$, $f=-1$.`,
+        R`Boundary: $x^2+y^2=4$, so $f=4-2x$ with $-2\le x\le2$.`,
+        R`Boundary range: $0$ at $(2,0)$ to $8$ at $(-2,0)$.`,
+        R`Global min $-1$ at $(1,0)$; global max $8$ at $(-2,0)$.`]],
+      ['trap', R`Forgetting the boundary. Here the maximum is on the boundary where $\nabla f\ne0$; the interior search alone would miss it.`],
+      ['ck', { k: 'num', q: R`Global maximum of $f=x^2+y^2-2x$ on the disk $x^2+y^2\le4$?`, a: 8, l: 'max',
+        hint: R`On the circle, $f=4-2x$.`,
+        sol: R`Largest at $x=-2$: $8$.`,
+        miss: [[4, R`$4$ is $f$ at $(0,\pm2)$; at $(-2,0)$ it is $4+4=8$.`], [0, R`That is the boundary minimum.`]] }],
+      ['ck', { k: 'num', q: R`Global minimum of $f=xy$ on the square $[-1,1]^2$?`, a: -1, l: 'min',
+        hint: R`The interior critical point is a saddle; check corners.`,
+        sol: R`$f(1,-1)=f(-1,1)=-1$.`,
+        miss: [[0, R`$(0,0)$ is a saddle, not a minimum.`]] }]
+    ]},
+    { id: 'l7', lv: 2, title: 'Lagrange multipliers', goal: 'Optimize f on a constraint curve g = c by solving grad f = λ grad g.', b: [
+      ['p', R`To optimize $f$ along a curve $g(x,y)=c$, walk along the curve. At a constrained max or min, $f$ stops changing in the only allowed direction, the tangent to the curve. So $\nabla f$ has no tangential part: it is perpendicular to the curve, just like $\nabla g$. Two vectors perpendicular to the same curve are parallel: $\nabla f=\lambda\nabla g$.`],
+      ['an', R`Walking along a fixed hiking trail on a hillside. Your highest point on the trail is where the trail just touches a contour line without crossing it.`],
+      ['rule', 'Lagrange condition', R`If $p$ is a local extremum of $f$ on $g=c$ and $\nabla g(p)\ne0$: $$\nabla f(p)=\lambda\nabla g(p),\qquad g(p)=c.$$ Three equations in $x,y,\lambda$. Compare $f$ at all solutions (and at points with $\nabla g=0$).`],
+      ['viz', 'field2d', 'The knob moves only along the green unit circle. Orange is ∇f, purple is ∇g. Where they line up, the readout reports a Lagrange candidate and λ.', { fn: 'q24', con: { type: 'circle', R: 1 }, p: [0.6, 0.8], fns: ['q24', 'sum'] }],
+      ['ex', 'An ellipse-shaped bowl on the circle', R`Extremes of $f=2x^2+4y^2$ on $x^2+y^2=1$.`, [
+        R`$(4x,8y)=\lambda(2x,2y)$.`,
+        R`If $x\ne0$: $\lambda=2$, then $8y=4y$ gives $y=0$: $(\pm1,0)$, $f=2$.`,
+        R`If $x=0$: $y=\pm1$, $\lambda=4$, $f=4$.`,
+        R`Max $4$ at $(0,\pm1)$; min $2$ at $(\pm1,0)$. The circle is compact, so both exist ✓.`]],
+      ['trap', R`Dividing by a variable that might be $0$. Split into cases ($x=0$ or $x\ne0$) instead, or you lose solutions.`],
+      ['ck', { k: 'num', q: R`Maximum of $2x^2+4y^2$ on the unit circle?`, a: 4, l: 'max',
+        hint: R`Compare the candidates.`,
+        sol: R`$4$ at $(0,\pm1)$.`,
+        miss: [[2, R`That is the minimum.`], [6, R`$x$ and $y$ cannot both be $\pm1$ on the circle.`]] }],
+      ['ck', { k: 'num', q: R`Maximum of $x+y$ on $x^2+y^2=1$? (decimal is fine)`, a: Math.SQRT2, l: 'max',
+        hint: R`$(1,1)=\lambda(2x,2y)$ gives $x=y$.`,
+        sol: R`$x=y=\frac1{\sqrt2}$, value $\sqrt2\approx1.414$.`,
+        miss: [[2, R`$(1,1)$ is not on the unit circle.`], [1, R`$(1,0)$ gives $1$, but $(\frac1{\sqrt2},\frac1{\sqrt2})$ does better.`]] }]
+    ]},
+    { id: 'l8', lv: 3, title: 'What λ means: sensitivity', goal: 'Interpret the multiplier as the rate at which the optimal value changes with the constraint level.', b: [
+      ['p', R`Let $v(c)$ be the best value of $f$ subject to $g=c$. Relaxing the constraint a little changes the best value by about $\lambda$ per unit: $v'(c)=\lambda$. Economists call $\lambda$ a <b>shadow price</b>: what one more unit of budget is worth. In ML, the multiplier of a norm constraint corresponds to a regularization strength.`],
+      ['an', R`A bakery limited by flour. $\lambda$ is how much extra profit one more kilogram of flour would bring: the most you should pay for it.`],
+      ['rule', 'Envelope theorem for constraints', R`$$v(c)=\max_{g=c}f,\qquad v'(c)=\lambda(c).$$ So $v(c+\delta)\approx v(c)+\lambda\delta$.`],
+      ['viz', 'field2d', 'f = xy on the line x + y = 2 (green). At (1, 1) the arrows are parallel with λ = 1: raising c to 2.1 raises the best value by about 0.1.', { fn: 'xy', con: { type: 'line', a: 1, b: 1, c: 2 }, p: [0.3, 1.7] }],
+      ['ex', 'Fixed perimeter, best product', R`Maximize $xy$ subject to $x+y=c$.`, [
+        R`$(y,x)=\lambda(1,1)$: $x=y=\lambda$, and $x+y=c$ gives $\lambda=\frac c2$.`,
+        R`$v(c)=\frac{c^2}{4}$, so $v'(c)=\frac c2=\lambda$ ✓.`]],
+      ['trap', R`Thinking $\lambda$ is a meaningless by-product to throw away. It answers "how much does the constraint cost?", which is often the real question.`],
+      ['ck', { k: 'num', q: R`For max $xy$ subject to $x+y=10$, what is $\lambda$?`, a: 5, l: 'λ',
+        hint: R`$\lambda=\frac c2$.`,
+        sol: R`$5$.`,
+        miss: [[25, R`That is the optimal value $v(10)$.`]] }],
+      ['ck', { k: 'num', q: R`Use $\lambda$ to estimate the best value of $xy$ when $x+y=10.2$.`, a: 26, l: 'estimate',
+        hint: R`$v(10)+\lambda\cdot0.2$.`,
+        sol: R`$25+5\cdot0.2=26$ (exact: $5.1^2=26.01$).`,
+        miss: [[25, R`Add the change $\lambda\delta=1$.`], [26.01, R`That is the exact value; the question asks for the λ estimate.`]] }]
+    ]},
+    { id: 'l9', lv: 3, title: 'Inequality constraints', goal: 'Optimize over a region g ≤ c by combining interior critical points with a Lagrange search on the boundary.', b: [
+      ['p', R`With a constraint $g\le c$, the optimum is either inside (where $\nabla f=0$) or on the edge $g=c$ (where Lagrange applies). At a boundary maximum, $\nabla f$ must point outward, so $\lambda\ge0$: pushing the wall out can only help.`],
+      ['an', R`A dog on a leash chasing a ball. If the ball is within reach, the leash is slack. If not, the dog strains at full length, pulling in the ball's direction.`],
+      ['rule', 'Inequality method', R`Candidates for $\max f$ on $g\le c$: interior points with $\nabla f=0$; boundary points with $\nabla f=\lambda\nabla g$, $g=c$. At a boundary max, $\lambda\ge0$. Compare values.`],
+      ['ex', 'Inside an ellipse', R`Maximize $f=x^2+y$ on $2x^2+3y^2\le1$.`, [
+        R`Interior: $\nabla f=(2x,1)$ is never $0$. So the max is on the boundary.`,
+        R`$(2x,1)=\lambda(4x,6y)$. Case $x=0$: $y=\pm\frac1{\sqrt3}$, $f=\pm0.577$.`,
+        R`Case $\lambda=\frac12$: $y=\frac13$, $2x^2=1-\frac13=\frac23$, $x^2=\frac13$: $f=\frac13+\frac13=\frac23$.`,
+        R`Max $\frac23\approx0.667$ at $(\pm\frac1{\sqrt3},\frac13)$, beating $0.577$ ✓.`]],
+      ['trap', R`Stopping at the "obvious" candidate $x=0$, $y=\frac1{\sqrt3}$. Every case of the Lagrange system must be compared.`],
+      ['ck', { k: 'num', q: R`What is the maximum of $x^2+y$ on $2x^2+3y^2\le1$? (decimal is fine)`, a: 2 / 3, l: 'max',
+        hint: R`Compare both Lagrange cases.`,
+        sol: R`$\frac23$, from the $\lambda=\frac12$ case.`,
+        miss: [[1 / Math.sqrt(3), R`That is the $x=0$ case; the other case is larger.`]] }],
+      ['ck', { k: 'num', q: R`And the minimum? (decimal is fine)`, a: -1 / Math.sqrt(3), l: 'min',
+        hint: R`It is also on the boundary, since $\nabla f\ne0$ inside.`,
+        sol: R`$x=0$, $y=-\frac1{\sqrt3}$: $f\approx-0.577$.`,
+        miss: [[0, R`$(0,0)$ is not critical and not the lowest point.`]] }]
+    ]},
+    { id: 'l10', lv: 3, title: 'Applied constrained design', goal: 'Set up and solve a real design problem with three variables and one constraint.', b: [
+      ['p', R`Real problems give a goal and a resource limit in words. Name the variables, write the objective and the constraint, apply Lagrange, and use symmetry and ratios to solve the system. Then check the answer is a max, often because the objective goes to $0$ at the edges of the feasible set.`],
+      ['an', R`Folding a sheet of cardboard into an open box. Too flat holds nothing; too tall and narrow holds nothing either. The best shape is in between.`],
+      ['rule', 'Lidless box', R`Base $x\times y$, height $z$, area $S=xy+2xz+2yz$, volume $V=xyz$. Optimum: $x=y=2z$, $$V_{\max}=\tfrac12\left(\tfrac S3\right)^{3/2}.$$`],
+      ['ex', 'Solve it', R`Maximize $V=xyz$ with $xy+2xz+2yz=S$.`, [
+        R`$(yz,xz,xy)=\lambda(y+2z,\ x+2z,\ 2x+2y)$.`,
+        R`Multiply each equation by $x$, $y$, $z$ respectively: all three left sides equal $xyz$. So $x(y+2z)=y(x+2z)$, giving $x=y$.`,
+        R`$x(y+2z)=z(2x+2y)$ gives $xy=2yz$, so $x=2z$.`,
+        R`$S=4z^2+4z^2+4z^2=12z^2$, $V=4z^3=\frac12\left(\frac S3\right)^{3/2}$.`]],
+      ['trap', R`Guessing a cube. Without a lid, the best box is twice as wide as it is tall.`],
+      ['ck', { k: 'num', q: R`With $S=12$, what is the largest volume of a lidless box?`, a: 4, l: 'V',
+        hint: R`$12z^2=12$ gives $z=1$.`,
+        sol: R`$z=1$, $x=y=2$, $V=4$.`,
+        miss: [[Math.pow(12 / 5, 1.5), R`That is a lidless cube; the optimum is not a cube.`], [8, R`$x=y=2$, $z=1$, so $V=2\cdot2\cdot1$.`]] }],
+      ['ck', { k: 'num', q: R`At the optimum, what is the ratio $\frac{x}{z}$?`, a: 2, l: 'ratio',
+        hint: R`From $xy=2yz$.`,
+        sol: R`$x=2z$, so $2$.`,
+        miss: [[1, R`That would be a cube.`]] }]
+    ]},
+    { id: 'l11', lv: 3, title: 'The KKT conditions', goal: 'Write and use the Karush–Kuhn–Tucker conditions for minimization with inequality constraints.', b: [
+      ['p', R`For minimizing $f$ subject to several constraints $g_i\le0$, the <b>KKT conditions</b> package everything: stationarity, feasibility, signs of the multipliers, and complementary slackness (a multiplier can be nonzero only if its constraint is tight). For convex problems they are also sufficient. They are the backbone of support vector machines and of most constrained solvers.`],
+      ['an', R`A ball resting in a bowl that has a few walls. Each wall pushes only if the ball touches it, and it only pushes, never pulls. The ball is at rest when gravity and the wall pushes balance.`],
+      ['rule', 'KKT for minimize f subject to g_i ≤ 0', R`$$\nabla f(x)+\sum_i\mu_i\nabla g_i(x)=0,\qquad g_i(x)\le0,\qquad\mu_i\ge0,\qquad\mu_ig_i(x)=0.$$ Under a constraint qualification these are necessary; for convex $f$ and $g_i$ they are sufficient.`],
+      ['ex', 'Closest point in a half-plane', R`Minimize $x^2+y^2$ subject to $x+y\ge2$, i.e. $g=2-x-y\le0$.`, [
+        R`Stationarity: $(2x,2y)+\mu(-1,-1)=0$, so $x=y=\frac\mu2$.`,
+        R`If $\mu=0$: $(0,0)$, but $g(0,0)=2>0$ is infeasible. So the constraint is tight: $x+y=2$, $\mu=2$.`,
+        R`Solution $(1,1)$ with $\mu=2\ge0$ ✓. Problem convex, so this is the global min, value $2$.`]],
+      ['trap', R`Getting the sign wrong. For minimization with $g\le0$, the multipliers are $\ge0$; a negative $\mu$ means the point is not optimal (or the constraint was written backwards).`],
+      ['ck', { k: 'num', q: R`Minimize $(x-3)^2$ subject to $x\le1$. What is the multiplier $\mu$?`, a: 4, l: 'μ',
+        hint: R`$g=x-1$; the constraint is tight at $x=1$; solve $2(x-3)+\mu=0$.`,
+        sol: R`$2(1-3)+\mu=0$, so $\mu=4$.`,
+        miss: [[-4, R`For $g=x-1\le0$, stationarity is $f'+\mu g'=0$, giving $\mu=+4$.`], [2, R`$f'(1)=2(1-3)=-4$, so $\mu=4$.`]] }],
+      ['ck', { k: 'num', q: R`Minimize $(x-3)^2$ subject to $x\le5$. What is $\mu$?`, a: 0, l: 'μ',
+        hint: R`Is the constraint tight at the unconstrained minimizer?`,
+        sol: R`$x=3$ is feasible with $g=3-5\lt0$, so complementary slackness forces $\mu=0$.`,
+        miss: [[4, R`The wall at $x=5$ is not touched; it exerts no push.`]] }]
+    ]},
+    { id: 'l12', lv: 3, title: 'Gradient descent: step size and speed', goal: 'Predict when gradient descent converges on a quadratic and how fast.', b: [
+      ['p', R`Gradient descent repeats $x\leftarrow x-\eta\nabla f(x)$. On a quadratic with Hessian $H$, the error along each eigenvector is multiplied by $1-\eta\lambda_i$ per step. If any factor has size at least $1$, that component never shrinks or blows up. The ratio $\kappa=\frac{\lambda_{\max}}{\lambda_{\min}}$ (the <b>condition number</b>) controls the speed: narrow valleys are slow.`],
+      ['an', R`Skiing down a narrow gully. Big steps make you bounce from wall to wall; small steps barely move you along the gentle floor.`],
+      ['rule', 'GD on a quadratic', R`$e_{k+1}=(I-\eta H)e_k$. Converges for every start iff $0\lt\eta\lt\frac{2}{\lambda_{\max}}$. Best fixed step $\eta^\ast=\frac{2}{\lambda_{\min}+\lambda_{\max}}$ gives rate $\frac{\kappa-1}{\kappa+1}$ per step.`],
+      ['viz', 'field2d', 'Narrow valley ½x² + 9/2 y² (eigenvalues 1 and 9). Slide η: zig-zags grow near η = 2/9 ≈ 0.22 and blow up beyond it. Compare the round bowl, and the banana.', { fn: 'narrow', gd: { eta: 0.1, max: 0.3, n: 30 }, p: [2.5, 1.5], fns: ['narrow', 'round', 'rosen'] }],
+      ['ex', 'The narrow valley', R`$f=\frac12x^2+\frac92y^2$, so $\lambda=1,9$ and $\kappa=9$.`, [
+        R`Stable for $\eta\lt\frac29\approx0.222$.`,
+        R`Best step $\eta^\ast=\frac2{10}=0.2$: factors $1-0.2=0.8$ and $1-1.8=-0.8$.`,
+        R`Rate $0.8$ per step, so about $10$ steps per factor of $10$ in accuracy. A round bowl ($\kappa=1$) with $\eta=1$ converges in one step.`]],
+      ['trap', R`Thinking a larger step is always faster. Past $\frac{2}{\lambda_{\max}}$ the steepest direction diverges, even though the shallow direction would like bigger steps.`],
+      ['ck', { k: 'num', q: R`For $f=\frac12x^2+\frac92y^2$, what is the largest step size $\eta$ for which gradient descent converges from every start? (decimal is fine)`, a: 2 / 9, l: 'η',
+        hint: R`$\frac{2}{\lambda_{\max}}$.`,
+        sol: R`$\frac29\approx0.222$ (at exactly $\frac29$ the $y$-component oscillates without shrinking).`,
+        miss: [[2, R`Use $\lambda_{\max}=9$, not $\lambda_{\min}=1$.`], [1 / 9, R`The bound is $\frac{2}{\lambda_{\max}}$.`]] }],
+      ['ck', { k: 'num', q: R`What is the error reduction factor per step at the best fixed step size?`, a: 0.8, l: 'rate',
+        hint: R`$\frac{\kappa-1}{\kappa+1}$ with $\kappa=9$.`,
+        sol: R`$\frac{8}{10}=0.8$.`,
+        miss: [[8 / 9, R`Use $\frac{\kappa-1}{\kappa+1}$, not $\frac{\kappa-1}{\kappa}$.`]] }]
+    ]},
+    { id: 'l13', lv: 4, title: 'Convexity, Newton steps and ML landscapes', goal: 'Use convexity to certify global optima, take a Newton step, and explain why deep nets train despite nonconvexity.', b: [
+      ['p', R`A function is <b>convex</b> if every chord lies above its graph; for twice-differentiable $f$, this means $H$ is positive semidefinite everywhere. Then every local min is global. <b>Newton's method</b> uses curvature: $x\leftarrow x-H^{-1}\nabla f$ jumps to the minimum of the local quadratic model, exact in one step for a quadratic and very fast near a nondegenerate minimum. Neural network losses are not convex, but in high dimensions most bad critical points are saddles, which noisy gradient descent escapes. Adaptive methods like Adam rescale each coordinate, a cheap stand-in for the Hessian.`],
+      ['an', R`Gradient descent is a hiker who only feels the slope underfoot. Newton is a hiker with a map of the curvature who walks straight to the bottom of the local valley.`],
+      ['rule', 'Convexity and Newton', R`$f$ convex $\iff H(x)\succeq0$ for all $x$ (for $C^2$ $f$). Convex $\implies$ local min $=$ global min; strictly convex $\implies$ at most one minimizer.<br>Newton step: $x_{k+1}=x_k-H(x_k)^{-1}\nabla f(x_k)$. Cost $O(n^3)$ per step: too expensive for millions of parameters, hence diagonal or low-rank approximations.`],
+      ['ex', 'One Newton step', R`$f=x^2-xy+2y^2-x-3y$ from $(0,0)$.`, [
+        R`$\nabla f(0,0)=(-1,-3)$, $H=\begin{bmatrix} 2 & -1 \\ -1 & 4 \end{bmatrix}$, $H^{-1}=\frac17\begin{bmatrix} 4 & 1 \\ 1 & 2 \end{bmatrix}$.`,
+        R`$H^{-1}\nabla f=\frac17(-7,-7)=(-1,-1)$.`,
+        R`$x_1=(0,0)-(-1,-1)=(1,1)$, the exact minimizer, in one step ✓.`]],
+      ['trap', R`Running pure Newton on a nonconvex function. Near a saddle, $H$ has a negative eigenvalue and the Newton step goes toward the saddle, not away from it. Practical methods damp or modify $H$.`],
+      ['ck', { k: 'num', q: R`After the Newton step above, what is $f(x_1)$?`, a: -2, l: 'f',
+        hint: R`$x_1=(1,1)$.`,
+        sol: R`$f(1,1)=-2$, the global minimum.`,
+        miss: [[0, R`That is $f(0,0)$, before the step.`]] }],
+      ['ck', { k: 'choice', q: R`Which statement is true?`, o: [
+        [R`For a convex differentiable $f$, any point with $\nabla f=0$ is a global minimum`, true, R`Convexity gives $f(y)\ge f(x)+\nabla f(x)^{\mathsf T}(y-x)=f(x)$.`],
+        [R`Gradient descent with any step size converges on a convex quadratic`, false, R`It needs $\eta\lt\frac{2}{\lambda_{\max}}$.`],
+        [R`Newton's method always moves downhill`, false, R`With an indefinite Hessian it can move toward a saddle or uphill.`]],
+        hint: R`Use the tangent-plane inequality of convex functions.`, sol: R`A convex function lies above every tangent plane; at a point with zero gradient the tangent plane is flat, so $f(y)\ge f(x)$ for all $y$.` }]
+    ]}
+  ],
+  practice: [
+    [1, R`Find and classify the critical points of $f=x^3-3x+y^2$.`, R`$\Delta=12x$.`, R`$(1,0)$: local min, $f=-2$. $(-1,0)$: saddle. No global min, since $f\to-\infty$ as $x\to-\infty$.`],
+    [1, R`Find the minimum of $f=x^2+y^2-4x+6y$ and where it occurs.`, R`Complete the squares.`, R`$f=(x-2)^2+(y+3)^2-13$. Min $-13$ at $(2,-3)$.`],
+    [2, R`Find and classify all critical points of $f=x^4+y^4-4xy$.`, R`$y=x^3$ and $x=y^3$.`, R`$x=x^9$ gives $x=0,\pm1$: points $(0,0)$, $(1,1)$, $(-1,-1)$. $H=\begin{bmatrix} 12x^2 & -4 \\ -4 & 12y^2 \end{bmatrix}$. Origin: $\Delta=-16$, saddle. $(\pm1,\pm1)$: $\Delta=144-16=128>0$, $f_{xx}=12>0$: minima with $f=-2$ (global, since $f\to\infty$ in every direction).`],
+    [2, R`Find the global max and min of $f=x^2+2y^2-x$ on the disk $x^2+y^2\le1$.`, R`On the circle, $f=2-x^2-x$.`, R`Interior: $(\frac12,0)$, $f=-\frac14$. Boundary: $h(x)=2-x^2-x$ on $[-1,1]$; $h'=0$ at $x=-\frac12$: $\frac94$; endpoints $h(1)=0$, $h(-1)=2$. Max $\frac94$ at $(-\frac12,\pm\frac{\sqrt3}{2})$; min $-\frac14$ at $(\frac12,0)$.`],
+    [2, R`Find the point on the line $x+2y=5$ closest to the origin.`, R`Minimize $x^2+y^2$ with Lagrange.`, R`$(2x,2y)=\lambda(1,2)$: $(x,y)=\frac\lambda2(1,2)$. Constraint: $\frac{5\lambda}{2}=5$, $\lambda=2$. Point $(1,2)$, distance $\sqrt5$.`],
+    [3, R`Maximize $xyz$ for $x,y,z>0$ with $x+y+z=12$. Verify $v'(c)=\lambda$.`, R`Symmetry.`, R`$yz=xz=xy=\lambda$ gives $x=y=z=4$, $V=64$, $\lambda=16$. $v(c)=\left(\frac c3\right)^3$, $v'(12)=\frac{3\cdot144}{27}=16$ ✓.`],
+    [3, R`Maximize the entropy $-\sum_{i=1}^np_i\ln p_i$ subject to $\sum p_i=1$, and then with the extra constraint $\sum p_iE_i=\bar E$.`, R`Lagrangian stationarity in each $p_i$.`, R`One constraint: $-\ln p_i-1=\alpha$ for all $i$, so all $p_i$ equal: uniform, entropy $\ln n$. With the energy constraint: $-\ln p_i-1=\alpha+\beta E_i$, so $p_i=\frac{e^{-\beta E_i}}{\sum_je^{-\beta E_j}}$: the softmax (Gibbs) distribution, with $\beta$ chosen to meet $\bar E$. This is why softmax appears in ML.`],
+    [3, R`Show that the maximum of $x^{\mathsf T}Ax$ on the unit sphere ($A$ symmetric) is the largest eigenvalue, and compute it for $A=\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$.`, R`$\nabla(x^{\mathsf T}Ax)=2Ax$, $\nabla(x^{\mathsf T}x)=2x$.`, R`Lagrange: $2Ax=2\lambda x$, so $x$ is an eigenvector and $x^{\mathsf T}Ax=\lambda x^{\mathsf T}x=\lambda$. The max is $\lambda_{\max}$. Here eigenvalues $3$ (along $(1,1)$) and $1$: max $3$ at $\frac1{\sqrt2}(1,1)$. This is exactly the first principal component in PCA.`],
+    [4, R`Prove that gradient descent on $f=\frac12x^{\mathsf T}Hx$ ($H$ positive definite) converges for all starts iff $0\lt\eta\lt\frac2{\lambda_{\max}}$, and find the best fixed $\eta$.`, R`Diagonalize $H=Q\Lambda Q^{\mathsf T}$.`, R`$x_{k+1}=(I-\eta H)x_k$. In eigen-coordinates $z=Q^{\mathsf T}x$: $z_{i,k+1}=(1-\eta\lambda_i)z_{i,k}$. All components shrink iff $|1-\eta\lambda_i|\lt1$ for all $i$, i.e. $0\lt\eta\lt\frac{2}{\lambda_i}$ for all $i$, i.e. $\eta\lt\frac2{\lambda_{\max}}$. The worst factor $\max(|1-\eta\lambda_{\min}|,|1-\eta\lambda_{\max}|)$ is minimized when $1-\eta\lambda_{\min}=\eta\lambda_{\max}-1$: $\eta^\ast=\frac{2}{\lambda_{\min}+\lambda_{\max}}$, rate $\frac{\kappa-1}{\kappa+1}$.`],
+    [4, R`Gradient descent with $\eta=0.1$ on $f=x^2-y^2$ starts at $(1,10^{-6})$. How many steps until $|y|\ge1$? What does this say about saddle points in training?`, R`$y\leftarrow(1+2\eta)y$.`, R`$x\leftarrow0.8x$ and $y\leftarrow1.2y$. Need $1.2^k\ge10^6$: $k\ge\frac{6\ln10}{\ln1.2}\approx75.8$, so $76$ steps. The iterates first approach the saddle (the $x$-part shrinks), linger, then escape exponentially along the negative-curvature direction. Exact saddle attraction needs a start exactly on a measure-zero set; noise from minibatches makes escape essentially certain, though plateaus near saddles can slow training.`],
+    [4, R`Write the hard-margin SVM as a KKT problem and explain what a support vector is.`, R`Minimize $\frac12\|w\|^2$ subject to $y_i(w^{\mathsf T}x_i+b)\ge1$.`, R`Constraints $g_i=1-y_i(w^{\mathsf T}x_i+b)\le0$. Stationarity: $w=\sum_i\mu_iy_ix_i$ and $\sum_i\mu_iy_i=0$; $\mu_i\ge0$; complementary slackness $\mu_ig_i=0$. Points strictly beyond the margin have $g_i\lt0$, so $\mu_i=0$ and they drop out. Only points on the margin ($g_i=0$) can have $\mu_i>0$: these are the support vectors, and $w$ is built from them alone.`]
+  ]
+});
+}

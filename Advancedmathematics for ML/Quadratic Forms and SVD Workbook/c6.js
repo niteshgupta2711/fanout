@@ -1,0 +1,265 @@
+{
+COURSE.push({
+  id: 'c6', num: '6', title: 'The SVD at work', blurb: 'Rank-one layers, the best rank-k approximation and its exact error, storage, the pseudoinverse and shortest least-squares solutions, regularization, PCA, LoRA and Procrustes.',
+  lessons: [
+    { id: 'l1', lv: 1, title: 'A matrix as a sum of rank-one layers', goal: 'Write A as σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + … and read each layer.', b: [
+      ['p', R`Multiplying out $U\Sigma V^{\mathsf T}$ column by column turns the SVD into a sum of simple pieces. Each piece $\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}$ is a <b>rank-one</b> matrix: every row is a multiple of $\mathbf v_i^{\mathsf T}$ and every column a multiple of $\mathbf u_i$. The pieces come sorted from strongest to weakest.`],
+      ['an', R`A song from a mixing desk. The finished track is the sum of separate tracks (vocals, drums, bass), each a simple pattern at its own volume $\sigma_i$. Sorting by volume tells you which tracks you can mute without anyone noticing.`],
+      ['rule', 'Outer-product form', R`$$A = \sum_{i=1}^r\sigma_i\,\mathbf u_i\mathbf v_i^{\mathsf T},\qquad (\mathbf u\mathbf v^{\mathsf T})_{jk} = u_jv_k.$$ Each layer has Frobenius norm $\|\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}\|_F = \sigma_i$, and different layers are orthogonal to each other (as matrices, under the entrywise dot product), so $\|A\|_F^2 = \sum\sigma_i^2$.`],
+      ['ex', 'The two layers of [[3, 0], [4, 5]]', R`From chapter 5: $\sigma_1 = 3\sqrt5$, $\mathbf u_1 = (1,3)/\sqrt{10}$, $\mathbf v_1 = (1,1)/\sqrt2$, $\sigma_2 = \sqrt5$, $\mathbf u_2 = (3,-1)/\sqrt{10}$, $\mathbf v_2 = (1,-1)/\sqrt2$.`, [
+        R`Layer 1: $\tfrac{3\sqrt5}{\sqrt{20}}\begin{bmatrix} 1 \\ 3 \end{bmatrix}\begin{bmatrix} 1 & 1 \end{bmatrix} = \begin{bmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{bmatrix}$.`,
+        R`Layer 2: $\tfrac{\sqrt5}{\sqrt{20}}\begin{bmatrix} 3 \\ -1 \end{bmatrix}\begin{bmatrix} 1 & -1 \end{bmatrix} = \begin{bmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{bmatrix}$.`,
+        R`Sum: $\begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$ ✓. Layer 1 alone already carries $45/50 = 90\%$ of $\sum a_{ij}^2$.`]],
+      ['trap', R`Confusing $\mathbf u\mathbf v^{\mathsf T}$ (a matrix, the outer product) with $\mathbf u^{\mathsf T}\mathbf v$ (a number, the dot product).`],
+      ['ck', { k: 'num', q: R`$\mathbf u = (1, 2)$, $\mathbf v = (3, -1)$. What is the entry in row 2, column 1 of $\mathbf u\mathbf v^{\mathsf T}$?`, a: 6,
+        hint: R`$(\mathbf u\mathbf v^{\mathsf T})_{21} = u_2v_1$.`,
+        sol: R`$2\cdot3 = 6$. The whole matrix is $\begin{bmatrix} 3 & -1 \\ 6 & -2 \end{bmatrix}$.`,
+        miss: [[-1, R`That is row 1, column 2: $u_1v_2$.`], [1, R`That is the dot product $\mathbf u^{\mathsf T}\mathbf v$, a number.`]] }],
+      ['ck', { k: 'num', q: R`Unit vectors $\mathbf u$, $\mathbf v$ and $\sigma = 4$. What is $\|\sigma\mathbf u\mathbf v^{\mathsf T}\|_F$?`, a: 4,
+        hint: R`$\|\mathbf u\mathbf v^{\mathsf T}\|_F^2 = \sum_{j,k}u_j^2v_k^2 = \|\mathbf u\|^2\|\mathbf v\|^2$.`,
+        sol: R`$4\cdot1\cdot1 = 4$.`,
+        miss: [[16, R`16 is the squared norm.`]] }]
+    ]},
+    { id: 'l2', lv: 2, title: 'Truncated SVD: keep the strongest k layers', goal: 'Form the rank-k approximation A_k and see what it keeps.', b: [
+      ['p', R`Keep only the first $k$ layers and you get $A_k$, a matrix of rank $k$. Because the layers are sorted, you are dropping the weakest ones. For data with a few strong patterns, a small $k$ reproduces $A$ almost perfectly.`],
+      ['an', R`Summarizing a long story in $k$ sentences, most important first. One sentence gives the gist; ten sentences give almost all of it; the last details barely matter.`],
+      ['rule', 'Truncated SVD (Fanout 7.2)', R`$$A_k = \sum_{i=1}^k\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T},\qquad 0 \le k \lt r.$$ $A_k = U_k\Sigma_kV_k^{\mathsf T}$ uses the first $k$ columns of $U$ and $V$. Its singular values are $\sigma_1, \dots, \sigma_k$ and the rest are 0.`],
+      ['viz', 'lowrank', 'Each picture is a 40 × 56 matrix of grey levels. Slide k. The Plaid has rank 1 and the Checkerboard rank 2: a tiny k is perfect. The Diagonal line has nearly full rank and compresses badly. The Picture sits in between.', { img: 'pic', k: 5 }],
+      ['ex', 'Truncate a diagonal matrix', R`$A = \mathrm{diag}(5, 3, 1)$ (here $U = V = I$).`, [
+        R`$A_1 = \mathrm{diag}(5, 0, 0)$.`,
+        R`$A_2 = \mathrm{diag}(5, 3, 0)$.`,
+        R`$A - A_2 = \mathrm{diag}(0, 0, 1)$: what is left is the dropped layer ✓.`]],
+      ['trap', R`Truncating by deleting rows or columns of $A$, or by keeping the <i>smallest</i> singular values. The rule is: keep the $k$ largest $\sigma_i$ together with their own $\mathbf u_i$ and $\mathbf v_i$.`],
+      ['ck', { k: 'num', q: R`$A = \mathrm{diag}(5, 3, 1)$. What is the sum of the diagonal entries (the trace) of $A_2$?`, a: 8,
+        hint: R`$A_2 = \mathrm{diag}(5, 3, 0)$.`,
+        sol: R`$5 + 3 = 8$.`,
+        miss: [[9, R`The smallest layer (1) is dropped.`], [4, R`Keep the two <i>largest</i>, 5 and 3.`]] }],
+      ['ck', { k: 'choice', q: R`In the figure, why is the Plaid picture perfect at $k = 1$?`, o: [
+        [R`It is an outer product of a column pattern and a row pattern, so it has rank 1`, true, R`Each grey level is (row factor) × (column factor).`],
+        [R`It has very few distinct grey levels`, false, R`The checkerboard has only two levels and still needs rank 2; levels are not the point.`],
+        [R`It is symmetric`, false, R`It is not even square.`]],
+        hint: R`A rank-one matrix has entries $u_jv_k$.`,
+        sol: R`Its entries are $g(i)h(j)$, i.e. $\mathbf g\mathbf h^{\mathsf T}$: rank 1.` }]
+    ]},
+    { id: 'l3', lv: 2, title: 'Spectral and Frobenius norms', goal: 'Compute the two standard sizes of a matrix from its singular values.', b: [
+      ['p', R`To say "$A_k$ is close to $A$" you need a size for matrices. Two are standard, and both are simple in terms of singular values.`],
+      ['an', R`Two ways to rate a loudspeaker. The spectral norm is the loudest single note it can produce. The Frobenius norm is the total energy summed over all notes.`],
+      ['rule', 'Two norms (Fanout 7.2)', R`$$\|A\|_2 = \max_{\|\mathbf x\| = 1}\|A\mathbf x\| = \sigma_1,\qquad \|A\|_F = \sqrt{\sum_{i,j}a_{ij}^2} = \sqrt{\sum_i\sigma_i^2}.$$ Always $\|A\|_2 \le \|A\|_F \le \sqrt r\,\|A\|_2$. Both are unchanged by orthogonal factors: $\|QAR\| = \|A\|$.`],
+      ['ex', 'Both norms of [[3, 0], [4, 5]]', R`$\sigma = 3\sqrt5, \sqrt5$.`, [
+        R`$\|A\|_2 = 3\sqrt5 \approx 6.71$.`,
+        R`$\|A\|_F = \sqrt{45 + 5} = \sqrt{50} \approx 7.07$, the same as $\sqrt{9 + 16 + 25}$ ✓.`,
+        R`Bounds: $6.71 \le 7.07 \le \sqrt2\cdot6.71 \approx 9.49$ ✓.`]],
+      ['trap', R`Taking the largest entry as $\|A\|_2$. For $\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$ the largest entry is 1, but $\|A\|_2 = 2$.`],
+      ['ck', { k: 'num', q: R`$A$ has singular values $4$ and $3$. Find $\|A\|_F$.`, a: 5,
+        hint: R`$\sqrt{\sigma_1^2 + \sigma_2^2}$.`,
+        sol: R`$\sqrt{16 + 9} = 5$.`,
+        miss: [[7, R`Add squares, then take the root.`], [4, R`That is $\|A\|_2$.`]] }],
+      ['ck', { k: 'num', q: R`Find $\|A\|_2$ for $A = \begin{bmatrix} 0 & 2 \\ -3 & 0 \end{bmatrix}$.`, a: 3,
+        hint: R`$A\mathbf e_1 = (0, -3)$ and $A\mathbf e_2 = (2, 0)$: perpendicular outputs.`,
+        sol: R`$A^{\mathsf T}A = \mathrm{diag}(9, 4)$, so $\sigma = 3, 2$ and $\|A\|_2 = 3$.`,
+        miss: [[2, R`$|{-3}| = 3$ is the bigger stretch.`], [Math.sqrt(13), R`That is $\|A\|_F$.`]] }]
+    ]},
+    { id: 'l4', lv: 2, title: 'The exact error of truncation', goal: 'Compute ‖A − A_k‖ in both norms from the dropped singular values.', b: [
+      ['p', R`What you drop is exactly the error. $A - A_k$ is the sum of the dropped layers, so its singular values are the dropped $\sigma$'s.`],
+      ['an', R`Muting tracks on a mixing desk. The difference from the full mix is just the muted tracks. The loudest muted track sets how loud the worst moment of difference is.`],
+      ['rule', 'Truncation errors (Fanout 7.2)', R`$$\|A - A_k\|_2 = \sigma_{k+1},\qquad \|A - A_k\|_F = \sqrt{\sum_{i=k+1}^r\sigma_i^2}.$$ Relative Frobenius error $= \sqrt{\sum_{i>k}\sigma_i^2}/\sqrt{\sum_i\sigma_i^2}$; the "energy kept" is $\sum_{i\le k}\sigma_i^2/\sum_i\sigma_i^2$.`],
+      ['ex', 'Errors for σ = (10, 5, 2, 1)', R`Keep $k = 2$.`, [
+        R`Spectral error: $\sigma_3 = 2$.`,
+        R`Frobenius error: $\sqrt{4 + 1} = \sqrt5 \approx 2.24$.`,
+        R`Energy kept: $(100 + 25)/130 \approx 96\%$; relative Frobenius error $\sqrt{5/130} \approx 20\%$.`]],
+      ['trap', R`Adding the dropped $\sigma$'s for the Frobenius error. Add their <b>squares</b>, then take the square root.`],
+      ['ck', { k: 'num', q: R`$\sigma = (6, 3, 2)$. Find $\|A - A_1\|_F$ to 2 decimal places.`, a: Math.sqrt(13),
+        hint: R`Dropped: 3 and 2.`,
+        sol: R`$\sqrt{9 + 4} = \sqrt{13} \approx 3.61$.`,
+        miss: [[5, R`Square, add, root: $\sqrt{9 + 4}$, not $3 + 2$.`], [3, R`3 is the spectral error $\sigma_2$.`]] }],
+      ['ck', { k: 'num', q: R`Same matrix. Find $\|A - A_1\|_2$.`, a: 3,
+        hint: R`The largest dropped singular value.`,
+        sol: R`$\sigma_2 = 3$.`,
+        miss: [[6, R`$\sigma_1 = 6$ is kept, not dropped.`], [2, R`$\sigma_3 = 2$ is the error of $A_2$.`]] }]
+    ]},
+    { id: 'l5', lv: 3, title: 'Eckart–Young–Mirsky: nothing beats truncation', goal: 'Use the theorem that A_k is the best rank-k approximation, and see why.', b: [
+      ['p', R`Truncation is not just a good idea. It is the <b>best possible</b>: no matrix of rank at most $k$ gets closer to $A$, in either norm. This is the theorem behind every low-rank method in data science.`],
+      ['an', R`The best $k$-colour version of a painting uses its $k$ most important colour patterns. Any other $k$ patterns you choose leave a bigger difference.`],
+      ['rule', 'Eckart–Young–Mirsky (Fanout 7.2)', R`For every $B$ with $\mathrm{rank}\,B \le k$: $$\|A - B\|_2 \ge \sigma_{k+1} = \|A - A_k\|_2,\qquad \|A - B\|_F \ge \|A - A_k\|_F.$$ <b>Proof (spectral norm).</b> $\mathrm{Null}(B)$ has dimension $\ge n - k$, and $\mathrm{span}(\mathbf v_1, \dots, \mathbf v_{k+1})$ has dimension $k + 1$, so they share a unit vector $\mathbf w$. Then $\|(A - B)\mathbf w\| = \|A\mathbf w\| \ge \sigma_{k+1}$, because $\mathbf w$ only uses directions stretched by at least $\sigma_{k+1}$. ∎`],
+      ['ex', 'Best rank-1 approximation', R`$A = \mathrm{diag}(7, 4, 1)$.`, [
+        R`$A_1 = \mathrm{diag}(7, 0, 0)$.`,
+        R`Its errors: spectral $4$, Frobenius $\sqrt{16 + 1} = \sqrt{17}$.`,
+        R`Any other rank-1 $B$, e.g. $\mathrm{diag}(0, 4, 0)$, is worse: its spectral error is $7$ ✓.`]],
+      ['trap', R`Claiming the best rank-$k$ approximation is always unique. If $\sigma_k = \sigma_{k+1}$ you can swap which of the tied layers you keep, with the same error.`],
+      ['ck', { k: 'num', q: R`$A = \mathrm{diag}(7, 4, 1)$. What is the smallest possible $\|A - B\|_F$ over all $B$ of rank at most 1? (2 decimal places)`, a: Math.sqrt(17),
+        hint: R`Eckart–Young: drop all but the top layer.`,
+        sol: R`$\sqrt{4^2 + 1^2} = \sqrt{17} \approx 4.12$.`,
+        miss: [[4, R`That is the spectral error. Frobenius includes the 1 as well.`], [5, R`Square, add, root.`]] }],
+      ['ck', { k: 'choice', q: R`$A$ has singular values $5, 3, 3, 1$. Is its best rank-2 approximation unique?`, o: [
+        [R`No: $\sigma_2 = \sigma_3$, so either tied layer (or any mix within that block) can be kept`, true, R`Ties at the cut make the optimum non-unique.`],
+        [R`Yes, always`, false, R`Uniqueness needs $\sigma_k > \sigma_{k+1}$.`],
+        [R`No: there is no best approximation`, false, R`A best one always exists; it is just not unique here.`]],
+        hint: R`Compare $\sigma_2$ with $\sigma_3$.`,
+        sol: R`With $\sigma_2 = \sigma_3 = 3$, keeping either gives the same errors $3$ and $\sqrt{10}$.` }]
+    ]},
+    { id: 'l6', lv: 2, title: 'Storage: when low rank actually saves space', goal: 'Count the numbers stored by a rank-k SVD and find the break-even rank.', b: [
+      ['p', R`A rank-$k$ approximation is stored as $k$ singular values, $k$ left vectors of length $m$ and $k$ right vectors of length $n$. That beats storing all $mn$ entries only when $k$ is small enough.`],
+      ['an', R`Sending a recipe instead of the cake. A short recipe is cheaper to send. A recipe longer than the cake itself defeats the purpose.`],
+      ['rule', 'Storage count (Fanout 7.2)', R`$$\text{rank-}k\text{ storage} = k(m + n + 1) \text{ numbers (before overhead)},$$ which saves space only if $k(m + n + 1) \lt mn$, i.e. $k \lt \dfrac{mn}{m + n + 1}$.`],
+      ['ex', 'A 1000 × 800 image at k = 50', R`$m = 1000$, $n = 800$.`, [
+        R`Full: $800{,}000$ numbers.`,
+        R`Rank 50: $50\cdot1801 = 90{,}050$ numbers.`,
+        R`About $11\%$ of the original. Break-even rank: $800000/1801 \approx 444$.`]],
+      ['trap', R`Assuming any truncation saves space. Near full rank, the SVD factors cost <i>more</i> than the matrix.`],
+      ['ck', { k: 'num', q: R`For a $100\times100$ matrix, what is the largest $k$ for which rank-$k$ storage is strictly smaller than $mn$?`, a: 49,
+        hint: R`$201k \lt 10000$.`,
+        sol: R`$k \lt 10000/201 \approx 49.75$, so $k = 49$ ($49\cdot201 = 9849$). At $k = 50$: $10050 > 10000$.`,
+        miss: [[50, R`$50\cdot201 = 10050$, already more than $10000$.`], [100, R`Each layer costs $m + n + 1 = 201$ numbers.`]] }],
+      ['ck', { k: 'num', q: R`The figure's pictures are $40\times56$. How many numbers does the rank-5 version store?`, a: 485,
+        hint: R`$k(m + n + 1)$.`,
+        sol: R`$5\cdot97 = 485$, versus $2240$ entries (about 22%).`,
+        miss: [[480, R`Include the 5 singular values: $5(40 + 56 + 1)$.`]] }]
+    ]},
+    { id: 'l7', lv: 2, title: 'The pseudoinverse A⁺', goal: 'Build A⁺ from an SVD by reciprocating the positive singular values.', b: [
+      ['p', R`A matrix that is rectangular or singular has no inverse. The SVD gives the next best thing: undo each stretch $\sigma_i > 0$ by $1/\sigma_i$, and send back to zero the directions that $A$ destroyed. This is the <b>Moore–Penrose pseudoinverse</b> $A^+$.`],
+      ['an', R`An "undo" button for a shredder that only shredded some pages. Pages that came through intact are restored exactly. Shredded pages cannot be recovered, so the button leaves them blank rather than inventing something.`],
+      ['rule', 'Pseudoinverse (Fanout 7.2)', R`$$A^+ = V\Sigma^+U^{\mathsf T} \in \mathbb R^{n\times m},\qquad A^+ = \sum_{i=1}^r\sigma_i^{-1}\,\mathbf v_i\mathbf u_i^{\mathsf T}.$$ $\Sigma^+$: transpose the rectangular layout ($n\times m$), reciprocate the positive values, leave zeros as zeros. $A^+$ and $A^\dagger$ are two names for it. If $A$ is square and invertible, $A^+ = A^{-1}$. Dropping small positive $\sigma$'s on purpose (a threshold) gives a <i>truncated</i> pseudoinverse, which is an approximation.`],
+      ['ex', 'A⁺ of [[1, 1], [1, 1]]', R`$\sigma_1 = 2$, $\mathbf u_1 = \mathbf v_1 = (1,1)/\sqrt2$, $\sigma_2 = 0$.`, [
+        R`$A^+ = \tfrac12\mathbf v_1\mathbf u_1^{\mathsf T} = \tfrac12\cdot\tfrac12\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} = \tfrac14\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$.`,
+        R`$AA^+ = \tfrac12\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$, the projection onto the line through $(1,1)$.`,
+        R`$AA^+A = \tfrac12\begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix} = A$ ✓.`]],
+      ['trap', R`Reciprocating a zero singular value (giving infinity), or forgetting the shape flip: a $3\times2$ matrix has a $2\times3$ pseudoinverse.`],
+      ['ck', { k: 'vec', q: R`Give the diagonal entries of $\mathrm{diag}(4, 0)^+$.`, a: [0.25, 0], l: ['entry 1', 'entry 2'],
+        hint: R`Reciprocate positive values only.`,
+        sol: R`$\mathrm{diag}(1/4, 0)$.`,
+        miss: [[[4, 0], R`Reciprocate: $1/4$.`]] }],
+      ['ck', { k: 'num', q: R`$A = \begin{bmatrix} 1 & 2 & 2 \end{bmatrix}$ (1×3). Its pseudoinverse is a 3×1 column. What is its first entry?`, a: 1 / 9,
+        hint: R`$\sigma_1 = 3$, $\mathbf u_1 = 1$, $\mathbf v_1 = (1,2,2)/3$.`,
+        sol: R`$A^+ = \tfrac13\mathbf v_1 = (1,2,2)/9$. First entry $1/9 \approx 0.111$. Check: $AA^+ = 9/9 = 1$ ✓.`,
+        miss: [[1 / 3, R`Divide by $\sigma_1 = 3$ <i>and</i> by the 3 in $\mathbf v_1$: $1/9$.`], [1, R`That is $A^{\mathsf T}$'s entry; $A^+ = A^{\mathsf T}/9$ here.`]] }]
+    ]},
+    { id: 'l8', lv: 3, title: 'Closest fit, then shortest solution', goal: 'Use x* = A⁺b as the least-squares solution of smallest length.', b: [
+      ['p', R`$A\mathbf x = \mathbf b$ may have no solution (inconsistent) or infinitely many (a null space). $\mathbf x^* = A^+\mathbf b$ handles both at once. First it fits $\mathbf b$ as closely as possible; then, among all equally good fits, it picks the shortest $\mathbf x$.`],
+      ['an', R`Parking as close as possible to a shop door, and then, among the equally close spots, taking the one nearest the car park entrance. Two goals, applied in order.`],
+      ['rule', 'Least squares and minimum norm (Fanout 7.2)', R`$$\mathbf x^* = A^+\mathbf b,\qquad A\mathbf x^* = \mathrm{proj}_{\mathrm{Col}(A)}\mathbf b,\qquad \|\mathbf x^* + \mathbf z\|^2 = \|\mathbf x^*\|^2 + \|\mathbf z\|^2\ \ (\mathbf z \in \mathrm{Null}(A)).$$ All minimizers of $\|A\mathbf x - \mathbf b\|^2$ are $\mathbf x^* + \mathbf z$ with $\mathbf z \in \mathrm{Null}(A)$. $\mathbf x^*$ lies in $\mathrm{Row}(A)$, perpendicular to the null space, so it alone has minimum length. With independent columns, the minimizer is already unique: $\mathbf x^* = (A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf b$.`],
+      ['viz', 'pinv2d', 'Left: input space. Right: output space. Drag b and watch its projection Ax* on the blue line. Drag x: every point of the orange line fits equally well, but only the red dot x* is shortest. Try the Invertible preset too.', { m: [1, 2, 0.5, 1], b: [3, -1], x: [0, 1] }],
+      ['ex', 'A rank-one system', R`$A = \begin{bmatrix} 1 & 2 \\ 0.5 & 1 \end{bmatrix} = (1, 0.5)(1, 2)^{\mathsf T}$, $\mathbf b = (3, -1)$.`, [
+        R`$\sigma_1 = \|(1, 0.5)\|\,\|(1,2)\| = 2.5$, $\mathbf u_1 = (2,1)/\sqrt5$, $\mathbf v_1 = (1,2)/\sqrt5$.`,
+        R`$\mathbf x^* = \tfrac{1}{2.5}\mathbf v_1(\mathbf u_1^{\mathsf T}\mathbf b) = 0.4\cdot\tfrac{(1,2)}{\sqrt5}\cdot\tfrac{5}{\sqrt5} = (0.4, 0.8)$.`,
+        R`$A\mathbf x^* = (2, 1)$, the projection of $\mathbf b$ onto $\mathrm{Col}(A)$; the miss is $\|(1, -2)\| = \sqrt5$.`,
+        R`Another best fit: $\mathbf x = (0, 1)$, also $A\mathbf x = (2,1)$, but $\|\mathbf x\|^2 = 1 = 0.8 + 0.2 = \|\mathbf x^*\|^2 + \|\mathbf z\|^2$ ✓.`]],
+      ['trap', R`Using $(A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf b$ when the columns are dependent: $A^{\mathsf T}A$ is singular. The pseudoinverse works in every case.`],
+      ['ck', { k: 'num', q: R`In that example, what is $\|\mathbf x^*\|^2$?`, a: 0.8,
+        hint: R`$\mathbf x^* = (0.4, 0.8)$.`,
+        sol: R`$0.16 + 0.64 = 0.8$.`,
+        miss: [[1, R`1 is $\|(0,1)\|^2$, a longer best fit.`]] }],
+      ['ck', { k: 'num', q: R`Same example. What is the smallest possible value of $\|A\mathbf x - \mathbf b\|$? (2 decimal places)`, a: Math.sqrt(5),
+        hint: R`$\mathbf b - A\mathbf x^* = (3,-1) - (2,1)$.`,
+        sol: R`$\|(1, -2)\| = \sqrt5 \approx 2.24$. It is perpendicular to $\mathrm{Col}(A)$: $(1,-2)\cdot(2,1) = 0$ ✓.`,
+        miss: [[5, R`That is the squared residual. Take the root.`], [0, R`$\mathbf b = (3,-1)$ is not on the line $\mathrm{Col}(A)$, so no $\mathbf x$ fits exactly.`]] }]
+    ]},
+    { id: 'l9', lv: 3, title: 'Penrose identities and projectors', goal: 'Characterize A⁺ by four identities and read AA⁺ and A⁺A as projections.', b: [
+      ['p', R`Four simple identities pin down $A^+$ completely: no other matrix satisfies all four. Two products, $AA^+$ and $A^+A$, are orthogonal projections, one in each space.`],
+      ['an', R`A pair of see-through sorters. $AA^+$ keeps the part of an output that $A$ can reach and drops the rest. $A^+A$ keeps the part of an input that $A$ can see and drops the rest.`],
+      ['rule', 'Penrose conditions (Fanout 7.2)', R`$$AA^+A = A,\quad A^+AA^+ = A^+,\quad (AA^+)^{\mathsf T} = AA^+,\quad (A^+A)^{\mathsf T} = A^+A.$$ These four uniquely characterize $A^+$. $AA^+ = U_rU_r^{\mathsf T}$ projects onto $\mathrm{Col}(A)$; $A^+A = V_rV_r^{\mathsf T}$ projects onto $\mathrm{Row}(A)$. $AA^+ = I_m$ for full row rank; $A^+A = I_n$ for full column rank. Formulas: full column rank $A^+ = (A^{\mathsf T}A)^{-1}A^{\mathsf T}$; full row rank $A^+ = A^{\mathsf T}(AA^{\mathsf T})^{-1}$.`],
+      ['ex', 'A tall 2×1 matrix', R`$A = \begin{bmatrix} 1 \\ 1 \end{bmatrix}$, full column rank.`, [
+        R`$A^+ = (A^{\mathsf T}A)^{-1}A^{\mathsf T} = \tfrac12\begin{bmatrix} 1 & 1 \end{bmatrix}$.`,
+        R`$A^+A = 1 = I_1$ ✓.`,
+        R`$AA^+ = \tfrac12\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \ne I_2$: it projects onto the line through $(1,1)$ ✓.`]],
+      ['trap', R`Expecting identities on both sides. A rectangular or singular matrix generally gives $AA^+ \ne I$ or $A^+A \ne I$ (or both).`],
+      ['ck', { k: 'num', q: R`$A$ is $5\times3$ with rank 2. What is the trace of $AA^+$?`, a: 2,
+        hint: R`The trace of an orthogonal projection is the dimension of the space it projects onto.`,
+        sol: R`$AA^+ = U_2U_2^{\mathsf T}$ projects onto the 2-dimensional $\mathrm{Col}(A)$, so the trace is 2.`,
+        miss: [[5, R`It is not $I_5$: only rank-many directions survive.`], [3, R`3 is $n$; the rank is 2.`]] }],
+      ['ck', { k: 'choice', q: R`$A$ is tall ($m > n$) with independent columns. Which is an identity matrix?`, o: [
+        [R`$A^+A = I_n$`, true, R`Full column rank: $A^+A$ projects onto $\mathrm{Row}(A) = \mathbb R^n$.`],
+        [R`$AA^+ = I_m$`, false, R`$\mathrm{Col}(A)$ has dimension $n \lt m$, so $AA^+$ is a proper projection.`],
+        [R`Both`, false, R`Only square invertible matrices get both.`]],
+        hint: R`Which space does each projection project onto?`,
+        sol: R`$A^+A$ projects onto $\mathrm{Row}(A) = \mathbb R^n$: identity. $AA^+$ projects onto an $n$-dimensional subspace of $\mathbb R^m$: not identity.` }]
+    ]},
+    { id: 'l10', lv: 4, title: 'Regularization filters the singular values', goal: 'See noise amplification by 1/σ and how truncation and ridge damp it.', b: [
+      ['p', R`$\mathbf x^* = \sum_i\frac{\mathbf u_i^{\mathsf T}\mathbf b}{\sigma_i}\mathbf v_i$. If some $\sigma_i$ is tiny, any noise in the component $\mathbf u_i^{\mathsf T}\mathbf b$ is multiplied by the huge number $1/\sigma_i$. Regularization replaces $1/\sigma_i$ with something tamer.`],
+      ['an', R`A hearing aid that amplifies quiet sounds a thousand times amplifies the hiss a thousand times too. A good one turns the gain down for the quietest channels.`],
+      ['rule', 'Filter factors', R`Every linear regularizer has the form $\mathbf x = \sum_i f_i\frac{\mathbf u_i^{\mathsf T}\mathbf b}{\sigma_i}\mathbf v_i$: <ul><li>Pseudoinverse: $f_i = 1$.</li><li>Truncated SVD: $f_i = 1$ for $i \le k$, else $0$.</li><li>Ridge (Tikhonov), $\mathbf x_\lambda = (A^{\mathsf T}A + \lambda I)^{-1}A^{\mathsf T}\mathbf b$: $f_i = \dfrac{\sigma_i^2}{\sigma_i^2 + \lambda}$, so the gain on component $i$ is $\dfrac{\sigma_i}{\sigma_i^2 + \lambda} \le \dfrac{1}{2\sqrt\lambda}$.</li></ul>As $\lambda \to 0$, ridge tends to $A^+\mathbf b$.`],
+      ['ex', 'Noise along a weak direction', R`$\sigma_1 = 10$, $\sigma_2 = 0.01$, and noise of size $0.001$ in the $\mathbf u_2$ component of $\mathbf b$.`, [
+        R`Pseudoinverse: error along $\mathbf v_2$ is $0.001/0.01 = 0.1$, a hundredfold blow-up.`,
+        R`Ridge with $\lambda = 0.01$: gain $0.01/(0.0001 + 0.01) \approx 0.99$ instead of $100$.`,
+        R`Error now $\approx 0.001$. The price: the true $\mathbf v_2$ component is also damped by $f_2 \approx 0.0099$.`]],
+      ['trap', R`Thinking regularization only helps singular matrices. Matrices that are technically invertible but have tiny $\sigma$'s (ill-conditioned) need it most.`],
+      ['ck', { k: 'num', q: R`Ridge filter factor $f = \sigma^2/(\sigma^2 + \lambda)$ for $\sigma = 1$, $\lambda = 1$?`, a: 0.5,
+        hint: R`Substitute.`,
+        sol: R`$1/(1 + 1) = 0.5$: components with $\sigma^2 = \lambda$ are halved.`,
+        miss: [[1, R`$\lambda$ adds to the denominator.`]] }],
+      ['ck', { k: 'num', q: R`With the plain pseudoinverse, by what factor is noise in the $\mathbf u_i$ component amplified if $\sigma_i = 0.001$?`, a: 1000,
+        hint: R`The gain is $1/\sigma_i$.`,
+        sol: R`$1/0.001 = 1000$.`,
+        miss: [[0.001, R`Dividing by a small number makes it big: $1/0.001$.`]] }]
+    ]},
+    { id: 'l11', lv: 4, title: 'PCA through the SVD of the data', goal: 'Get principal directions, variances and scores from the SVD of centered data.', b: [
+      ['p', R`In chapter 4, PCA came from the eigenvectors of the covariance matrix. In practice it is computed from the SVD of the centered data matrix itself, which is the same thing done more accurately.`],
+      ['an', R`Instead of first squaring every measurement (building the covariance) and then taking square roots, measure the spreads directly.`],
+      ['rule', 'PCA via SVD', R`Centered data $X$ ($n$ samples × $d$ features), $X = U\Sigma V^{\mathsf T}$. Then $$\hat\Sigma = \frac{1}{n-1}X^{\mathsf T}X = V\,\frac{\Sigma^{\mathsf T}\Sigma}{n-1}\,V^{\mathsf T}.$$ Principal directions: columns of $V$. Variances: $\sigma_i^2/(n-1)$. Scores (coordinates of each sample): $XV = U\Sigma$. Explained ratio: $\sigma_i^2/\sum_j\sigma_j^2$. Truncating to $k$ components is exactly the Eckart–Young best rank-$k$ reconstruction of $X$.`],
+      ['ex', 'Four points', R`$X$ has rows $(2,1), (-2,-1), (1,2), (-1,-2)$ (already centered).`, [
+        R`$X^{\mathsf T}X = \begin{bmatrix} 10 & 8 \\ 8 & 10 \end{bmatrix}$: eigenvalues $18, 2$, so $\sigma = 3\sqrt2, \sqrt2$.`,
+        R`PC1 $= (1,1)/\sqrt2$, variance $18/3 = 6$ (with $n - 1 = 3$).`,
+        R`Explained ratio $18/20 = 90\%$ ✓, as in chapter 4.`]],
+      ['trap', R`Forgetting to center, or mixing the $1/n$ and $1/(n-1)$ conventions. The directions and ratios do not depend on the convention; the variances do.`],
+      ['ck', { k: 'num', q: R`Centered data has singular values $(6, 2, 1)$. What fraction of variance does PC1 explain? (3 decimal places)`, a: 36 / 41,
+        hint: R`Use squares.`,
+        sol: R`$36/(36 + 4 + 1) = 36/41 \approx 0.878$.`,
+        miss: [[6 / 9, R`Use $\sigma_i^2$, not $\sigma_i$.`]] }],
+      ['ck', { k: 'num', q: R`$n = 11$ centered samples, top singular value $\sigma_1 = 20$. Variance along PC1 (dividing by $n - 1$)?`, a: 40,
+        hint: R`$\sigma_1^2/(n-1)$.`,
+        sol: R`$400/10 = 40$.`,
+        miss: [[2, R`Square $\sigma_1$ first: $400/10$.`], [400 / 11, R`Divide by $n - 1 = 10$.`]] }]
+    ]},
+    { id: 'l12', lv: 4, title: 'Low rank in modern ML', goal: 'Recognise SVD ideas in LoRA, recommenders, embeddings and spectral normalization.', b: [
+      ['p', R`The SVD's core message, "most matrices that matter are close to low rank", runs through modern machine learning.`],
+      ['an', R`A large orchestra playing a simple tune. Thousands of instruments (parameters), but the music has only a few independent voices (low rank). Model the voices, not every instrument.`],
+      ['rule', 'Where it shows up', R`<ul><li><b>LoRA</b> (low-rank adaptation): fine-tune a frozen weight $W \in \mathbb R^{d\times k}$ as $W + BA$ with $B \in \mathbb R^{d\times r}$, $A \in \mathbb R^{r\times k}$, $r \ll \min(d,k)$. Trainable numbers: $r(d + k)$ instead of $dk$.</li><li><b>Recommenders:</b> ratings $\approx UV^{\mathsf T}$ (users × latent factors × items). Most entries are missing, so plain SVD does not apply; methods use alternating least squares, or minimize the <b>nuclear norm</b> $\|X\|_* = \sum\sigma_i$, the convex stand-in for rank.</li><li><b>Latent semantic analysis:</b> truncated SVD of a term–document matrix gives "topics".</li><li><b>Spectral norm and robustness:</b> $\|W\mathbf x - W\mathbf y\| \le \sigma_1\|\mathbf x - \mathbf y\|$. A network of layers with 1-Lipschitz activations is at most $\prod\sigma_1(W_\ell)$-Lipschitz. <b>Spectral normalization</b> divides $W$ by an estimate of $\sigma_1$ (via power iteration) to control this.</li></ul>`],
+      ['ex', 'LoRA savings', R`$d = k = 4096$, rank $r = 8$.`, [
+        R`Full update: $4096^2 = 16{,}777{,}216$ numbers.`,
+        R`LoRA: $8\cdot(4096 + 4096) = 65{,}536$ numbers.`,
+        R`About $0.39\%$ of the full update, per weight matrix.`]],
+      ['trap', R`Applying a plain SVD to a ratings matrix with missing entries filled by zeros. The zeros are not ratings; the model will learn that users dislike everything they have not seen.`],
+      ['ck', { k: 'num', q: R`LoRA on a $1024\times1024$ weight with rank $r = 4$. How many trainable numbers?`, a: 8192,
+        hint: R`$r(d + k)$.`,
+        sol: R`$4\cdot2048 = 8192$ (versus $1{,}048{,}576$).`,
+        miss: [[4096, R`Both $B$ ($1024\times4$) and $A$ ($4\times1024$) are trained.`], [16, R`$r^2$ is not the count: $B$ and $A$ are thin, not $r\times r$.`]] }],
+      ['ck', { k: 'num', q: R`Three layers have spectral norms $2, 3, 0.5$, with 1-Lipschitz activations between them. What Lipschitz bound does the product rule give for the whole network?`, a: 3,
+        hint: R`Multiply the $\sigma_1$'s.`,
+        sol: R`$2\cdot3\cdot0.5 = 3$.`,
+        miss: [[5.5, R`Lipschitz constants of compositions multiply.`]] }]
+    ]},
+    { id: 'l13', lv: 4, title: 'Orthogonal Procrustes: the nearest rotation', goal: 'Find the orthogonal matrix that best aligns two data sets, using one SVD.', b: [
+      ['p', R`Given two clouds of matched points, what rotation (or reflection) best lines one up with the other? The answer is one SVD away, and the same trick gives the nearest orthogonal matrix to any square matrix.`],
+      ['an', R`Laying a tracing of a constellation over a star map. You may turn and flip the tracing, but not stretch it. The best fit throws away the stretch part of the SVD and keeps only the turns.`],
+      ['rule', 'Procrustes and the nearest orthogonal matrix', R`$$\min_{R^{\mathsf T}R = I}\|RA - B\|_F:\quad \text{take } BA^{\mathsf T} = U\Sigma V^{\mathsf T},\ \ R^* = UV^{\mathsf T}.$$ Why: $\|RA - B\|_F^2 = \|A\|_F^2 + \|B\|_F^2 - 2\,\mathrm{tr}(R^{\mathsf T}BA^{\mathsf T})$, and $\mathrm{tr}(R^{\mathsf T}U\Sigma V^{\mathsf T}) = \mathrm{tr}(\Sigma\,V^{\mathsf T}R^{\mathsf T}U) \le \sum\sigma_i$, with equality when $V^{\mathsf T}R^{\mathsf T}U = I$. The <b>nearest orthogonal matrix</b> to $M = U\Sigma V^{\mathsf T}$ is $UV^{\mathsf T}$ (the polar factor). Uses: aligning 3D scans and molecules (Kabsch algorithm; force $\det R = +1$ if reflections are not allowed), aligning word embeddings across languages, re-orthogonalizing drifting rotation matrices.`],
+      ['ex', 'Nearest orthogonal matrix to [[3, 0], [4, 5]]', R`$U = \tfrac1{\sqrt{10}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}$, $V = \tfrac1{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$.`, [
+        R`$UV^{\mathsf T} = \tfrac{1}{\sqrt{20}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix} = \tfrac{1}{\sqrt{20}}\begin{bmatrix} 4 & -2 \\ 2 & 4 \end{bmatrix}$.`,
+        R`$= \tfrac1{\sqrt5}\begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}$: a rotation by $\arctan(1/2) \approx 26.6°$.`,
+        R`Check: columns are unit and perpendicular, determinant $(4 + 1)/5 = 1$ ✓.`]],
+      ['trap', R`Orthonormalizing $M$ with Gram–Schmidt instead. That gives an orthogonal matrix, but generally not the nearest one, and the result depends on the column order.`],
+      ['ck', { k: 'num', q: R`For that rotation, what is $\cos\theta$? (3 decimal places)`, a: 2 / Math.sqrt(5),
+        hint: R`Read the top-left entry of $UV^{\mathsf T}$.`,
+        sol: R`$2/\sqrt5 \approx 0.894$.`,
+        miss: [[1 / Math.sqrt(5), R`That is $\sin\theta$, the bottom-left entry.`]] }],
+      ['ck', { k: 'choice', q: R`What is the nearest orthogonal matrix to a symmetric positive definite matrix $M$?`, o: [
+        [R`The identity $I$`, true, R`$M = Q\Lambda Q^{\mathsf T}$ is its own SVD with $U = V = Q$, so $UV^{\mathsf T} = I$.`],
+        [R`$M$ normalized so its columns have length 1`, false, R`Its columns would still not be perpendicular in general.`],
+        [R`The matrix of eigenvectors $Q$`, false, R`$UV^{\mathsf T} = QQ^{\mathsf T} = I$, not $Q$.`]],
+        hint: R`For SPD $M$, an SVD has $U = V$.`,
+        sol: R`$UV^{\mathsf T} = I$: a pure stretch has no rotation part.` }]
+    ]}
+  ],
+  practice: [
+    [1, R`Write $A = \begin{bmatrix} 2 & 2 \\ 1 & -1 \end{bmatrix}$ as a sum of two rank-one layers.`, R`$\sigma_1 = 2\sqrt2$, $\mathbf u_1 = \mathbf e_1$, $\mathbf v_1 = (1,1)/\sqrt2$; $\sigma_2 = \sqrt2$, $\mathbf u_2 = \mathbf e_2$, $\mathbf v_2 = (1,-1)/\sqrt2$.`, R`$\sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} = \begin{bmatrix} 2 & 2 \\ 0 & 0 \end{bmatrix}$, $\sigma_2\mathbf u_2\mathbf v_2^{\mathsf T} = \begin{bmatrix} 0 & 0 \\ 1 & -1 \end{bmatrix}$. Sum $= A$ ✓.`],
+    [2, R`Find the best rank-1 approximation of $\begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$ and both of its errors.`, R`Layer 1 from lesson 1.`, R`$A_1 = \begin{bmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{bmatrix}$. $A - A_1 = \begin{bmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{bmatrix}$, whose only singular value is $\sigma_2 = \sqrt5$: both errors are $\sqrt5 \approx 2.24$. Check: $\sqrt{2.25 + 2.25 + 0.25 + 0.25} = \sqrt5$ ✓.`],
+    [2, R`Find $A^+$ for $A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \\ 0 & 0 \end{bmatrix}$.`, R`$\sigma_1 = 2$, $\mathbf u_1 = (1,1,0)/\sqrt2$, $\mathbf v_1 = (1,1)/\sqrt2$.`, R`$A^+ = \tfrac12\mathbf v_1\mathbf u_1^{\mathsf T} = \tfrac14\begin{bmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \end{bmatrix}$ ($2\times3$). Check: $AA^+A = A$, and $A^+A = \tfrac12\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$ projects onto $\mathrm{Row}(A)$.`],
+    [2, R`A $512\times512$ image is stored at rank 20. What fraction of the original storage is that, and what is the break-even rank?`, R`$k(m + n + 1)$ vs $mn$.`, R`$20\cdot1025 = 20500$ vs $262144$: about $7.8\%$. Break-even $k \lt 262144/1025 \approx 255.8$, so up to $k = 255$ saves space.`],
+    [3, R`Solve the line-fit problem of chapter 1 ($A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}$, $\mathbf b = (1, 2, 4)$) with $A^+ = (A^{\mathsf T}A)^{-1}A^{\mathsf T}$, and explain why that formula is valid here.`, R`Independent columns.`, R`The columns are independent, so $A^{\mathsf T}A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}$ is invertible and $A^+ = (A^{\mathsf T}A)^{-1}A^{\mathsf T} = \tfrac16\begin{bmatrix} 5 & 2 & -1 \\ -3 & 0 & 3 \end{bmatrix}$. Then $A^+\mathbf b = \tfrac16(5 + 4 - 4,\ -3 + 0 + 12) = (5/6, 3/2)$, matching chapter 1 ✓.`],
+    [3, R`Verify all four Penrose conditions for $A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$ and $A^+ = \tfrac14\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$.`, R`Let $J$ be the all-ones 2×2 matrix; $J^2 = 2J$.`, R`$A = J$, $A^+ = J/4$. $AA^+ = J^2/4 = J/2$, symmetric ✓. $A^+A = J/2$, symmetric ✓. $AA^+A = (J/2)J = J^2/2 = J = A$ ✓. $A^+AA^+ = (J/2)(J/4) = J^2/8 = J/4 = A^+$ ✓.`],
+    [3, R`Prove $\|A\|_2 \le \|A\|_F \le \sqrt r\,\|A\|_2$.`, R`Write both in terms of $\sigma_i$.`, R`$\|A\|_F^2 = \sum_{i\le r}\sigma_i^2 \ge \sigma_1^2 = \|A\|_2^2$. And each $\sigma_i \le \sigma_1$, so $\sum_{i\le r}\sigma_i^2 \le r\sigma_1^2$. Equality on the right exactly when all positive singular values are equal.`],
+    [4, R`Prove the Frobenius-norm half of Eckart–Young for the case $k = 1$ using Weyl's inequality for singular values: $\sigma_{i+j-1}(X + Y) \le \sigma_i(X) + \sigma_j(Y)$.`, R`Take $X = A - B$, $Y = B$ with $\mathrm{rank}\,B \le 1$, $j = 2$.`, R`With $\mathrm{rank}\,B \le 1$, $\sigma_2(B) = 0$. Weyl with $j = 2$: $\sigma_{i+1}(A) \le \sigma_i(A - B) + 0$. So $\|A - B\|_F^2 = \sum_i\sigma_i(A - B)^2 \ge \sum_{i\ge1}\sigma_{i+1}(A)^2 = \sum_{i\ge2}\sigma_i(A)^2 = \|A - A_1\|_F^2$. The same argument with $j = k + 1$ proves general $k$.`],
+    [4, R`Derive the ridge filter factors: show $(A^{\mathsf T}A + \lambda I)^{-1}A^{\mathsf T}\mathbf b = \sum_i\frac{\sigma_i}{\sigma_i^2 + \lambda}(\mathbf u_i^{\mathsf T}\mathbf b)\mathbf v_i$, and find the largest possible gain $\sigma/(\sigma^2 + \lambda)$.`, R`Substitute the SVD; $A^{\mathsf T}A + \lambda I = V(\Sigma^{\mathsf T}\Sigma + \lambda I)V^{\mathsf T}$.`, R`$(A^{\mathsf T}A + \lambda I)^{-1}A^{\mathsf T} = V(\Sigma^{\mathsf T}\Sigma + \lambda I)^{-1}V^{\mathsf T}V\Sigma^{\mathsf T}U^{\mathsf T} = V\,\mathrm{diag}\!\left(\tfrac{\sigma_i}{\sigma_i^2 + \lambda}\right)U^{\mathsf T}$. Applied to $\mathbf b$ this gives the sum. Maximize $g(\sigma) = \sigma/(\sigma^2 + \lambda)$: $g' = (\lambda - \sigma^2)/(\sigma^2 + \lambda)^2 = 0$ at $\sigma = \sqrt\lambda$, so the maximum gain is $1/(2\sqrt\lambda)$: noise can never be amplified more than that.`],
+    [4, R`Two point sets: $A$ has columns $(1, 0), (0, 2)$ and $B$ has columns $(0, 1), (-2, 0)$ (each point of $A$ rotated by $90°$). Recover the rotation with Procrustes.`, R`Compute $BA^{\mathsf T}$ and its SVD.`, R`$BA^{\mathsf T} = \begin{bmatrix} 0 & -2 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} 0 & -4 \\ 1 & 0 \end{bmatrix}$. SVD: $\sigma_1 = 4$ with $\mathbf v_1 = \mathbf e_2$, $\mathbf u_1 = (-1, 0)$; $\sigma_2 = 1$ with $\mathbf v_2 = \mathbf e_1$, $\mathbf u_2 = (0, 1)$. $R^* = \mathbf u_1\mathbf v_1^{\mathsf T} + \mathbf u_2\mathbf v_2^{\mathsf T} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$: rotation by $90°$ ✓, and $R^*A = B$ exactly.`],
+    [4, R`A ratings matrix $M$ is only partly observed. Explain why "fill missing with 0 and take a truncated SVD" is biased, and state the nuclear-norm formulation of matrix completion.`, R`What does a 0 mean to the SVD?`, R`The SVD fits every entry, so it treats each unobserved 0 as a real rating of 0, pulling all predictions toward "dislike" in proportion to how sparse the data is. Matrix completion fits only the observed set $\Omega$: minimize $\|X\|_* = \sum\sigma_i(X)$ subject to $X_{ij} = M_{ij}$ for $(i,j) \in \Omega$ (or a penalized least-squares version). The nuclear norm is the convex envelope of rank on the spectral-norm unit ball, just as $\|\cdot\|_1$ is for sparsity. Algorithms such as singular value thresholding repeatedly shrink singular values by a constant: soft-thresholding is the proximal map of $\|\cdot\|_*$.`]
+  ]
+});
+}
