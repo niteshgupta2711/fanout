@@ -17,6 +17,17 @@
         {"folder": "Multivariable Calculus Workbook", "slug": "multivariable-calculus", "title": "Multivariable Calculus", "notes": "9.1–9.8", "published": true},
         {"folder": "Probability Workbook", "slug": "probability", "title": "Probability", "notes": "", "published": false}
       ]
+    },
+    {
+      "folder": "AI Research",
+      "slug": "ai-research",
+      "title": "AI Research",
+      "lead": "The maths, core intuitions and PyTorch skills behind modern AI models.",
+      "chapters": [
+        {"folder": "01 Math Fundamentals Workbook", "slug": "math-fundamentals", "title": "Math Fundamentals", "notes": "01.01–01.15", "published": true},
+        {"folder": "02 Core AI Intuitions Workbook", "slug": "core-ai-intuitions", "title": "Core AI Intuitions", "notes": "02.01–02.04", "published": true},
+        {"folder": "03 PyTorch Fundamentals Workbook", "slug": "pytorch-fundamentals", "title": "PyTorch Fundamentals", "notes": "03.01–03.09", "published": true}
+      ]
     }
   ]
 }
