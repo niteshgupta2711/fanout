@@ -26,7 +26,8 @@
       "chapters": [
         {"folder": "01 Math Fundamentals Workbook", "slug": "math-fundamentals", "title": "Math Fundamentals", "notes": "01.01–01.15", "published": true},
         {"folder": "02 Core AI Intuitions Workbook", "slug": "core-ai-intuitions", "title": "Core AI Intuitions", "notes": "02.01–02.04", "published": true},
-        {"folder": "03 PyTorch Fundamentals Workbook", "slug": "pytorch-fundamentals", "title": "PyTorch Fundamentals", "notes": "03.01–03.09", "published": true}
+        {"folder": "03 PyTorch Fundamentals Workbook", "slug": "pytorch-fundamentals", "title": "PyTorch Fundamentals", "notes": "03.01–03.09", "published": true},
+        {"folder": "05 Neural Network from Scratch Workbook", "slug": "neural-network-from-scratch", "title": "Neural Network from Scratch", "notes": "05.01–05.07", "published": true}
       ]
     }
   ]
