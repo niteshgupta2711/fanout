@@ -28,7 +28,8 @@
         {"folder": "02 Core AI Intuitions Workbook", "slug": "core-ai-intuitions", "title": "Core AI Intuitions", "notes": "02.01–02.04", "published": true},
         {"folder": "03 PyTorch Fundamentals Workbook", "slug": "pytorch-fundamentals", "title": "PyTorch Fundamentals", "notes": "03.01–03.09", "published": true},
         {"folder": "05 Neural Network from Scratch Workbook", "slug": "neural-network-from-scratch", "title": "Neural Network from Scratch", "notes": "05.01–05.07", "published": true},
-        {"folder": "06 Transformers Workbook", "slug": "transformers", "title": "Transformers", "notes": "06.01–06.03", "published": true}
+        {"folder": "06 Transformers Workbook", "slug": "transformers", "title": "Transformers", "notes": "06.01–06.03", "published": true},
+        {"folder": "08 LLM From Scratch Workbook", "slug": "llm-from-scratch", "title": "LLM From Scratch Workbook", "notes": "08.01–08.04", "published": true}
       ]
     }
   ]
