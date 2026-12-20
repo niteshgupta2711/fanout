@@ -14,6 +14,7 @@ Source folders are never modified. Standard library only.
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
 import re
@@ -31,6 +32,7 @@ TEMPLATE_TITLES = {"", "course", "course title", "untitled"}
 FORBIDDEN_SUFFIXES = {".pdf", ".skill"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:end -->"
+READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-grove.webp", "fanout-focus.mp3")
 
 
 class BuildError(Exception):
@@ -132,6 +134,28 @@ def inject_before_body_end(doc: str, snippet: str) -> str:
     doc = re.sub(re.escape(NAV_START) + r".*?" + re.escape(NAV_END), "", doc, flags=re.S)
     idx = doc.lower().rfind("</body>")
     return doc + snippet if idx == -1 else doc[:idx] + snippet + "\n" + doc[idx:]
+
+
+def write_reading_page(page: Path, doc: str, *, missing_page: bool = False) -> None:
+    style, script, image, _ = READING_ASSETS
+    if missing_page:
+        # GitHub Pages can serve this document at any depth.
+        encoded = base64.b64encode((TEMPLATES / image).read_bytes()).decode("ascii")
+        css = (TEMPLATES / style).read_text(encoding="utf-8")
+        css = css.replace(f'url("{image}")', f'url("data:image/webp;base64,{encoded}")')
+        js = (TEMPLATES / script).read_text(encoding="utf-8")
+        head = f"<style>\n{css}</style>\n<script>\n{js}</script>\n"
+    else:
+        # Each generated chapter can load these assets from its own folder.
+        for asset in READING_ASSETS:
+            shutil.copyfile(TEMPLATES / asset, page.parent / asset)
+        head = f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
+    idx = doc.lower().rfind("</head>")
+    if idx == -1:
+        doc = head + doc
+    else:
+        doc = doc[:idx] + head + doc[idx:]
+    page.write_text(doc, encoding="utf-8")
 
 
 def localstorage_keys(course_dir: Path) -> set[str]:
@@ -266,26 +290,26 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             doc = page.read_text(encoding="utf-8")
             doc = set_title(doc, f'{c["title"]} · {subj["title"]}')
             doc = inject_before_body_end(doc, nav)
-            page.write_text(doc, encoding="utf-8")
+            write_reading_page(page, doc)
 
         cards = "\n".join(course_card.substitute(
             href=f'{c["slug"]}/', title=esc(c["title"]),
             headline=esc(c["headline"] or c["lead"]),
             notes=(f'<span class="notes">{esc(c["notes"])}</span>' if c["notes"] else ""),
         ) for c in courses)
-        (s_out / "index.html").write_text(load_template("topic.html").substitute(
+        write_reading_page(s_out / "index.html", load_template("topic.html").substitute(
             site_title=esc(site_title), title=esc(subj["title"]),
-            lead=esc(subj.get("lead", "")), cards=cards), encoding="utf-8")
+            lead=esc(subj.get("lead", "")), cards=cards))
         subjects_out.append((subj, courses))
 
     cards = "\n".join(subject_card.substitute(
         href=f'{s["slug"]}/', title=esc(s["title"]), lead=esc(s.get("lead", "")),
         count=f'{len(cs)} chapter{"s" if len(cs) != 1 else ""}',
     ) for s, cs in subjects_out if cs)
-    (out / "index.html").write_text(load_template("hub.html").substitute(
-        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards), encoding="utf-8")
-    (out / "404.html").write_text(load_template("404.html").substitute(site_title=esc(site_title)),
-                                  encoding="utf-8")
+    write_reading_page(out / "index.html", load_template("hub.html").substitute(
+        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards))
+    write_reading_page(out / "404.html", load_template("404.html").substitute(
+        site_title=esc(site_title)), missing_page=True)
     return warnings
 
 

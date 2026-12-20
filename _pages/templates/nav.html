@@ -6,12 +6,10 @@ $start
 </nav>
 <style>
   .fanout-pgnav{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:flex;gap:4px;
-    font:500 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;background:rgba(255,255,255,.94);
-    border:1px solid rgba(0,0,0,.12);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-  .fanout-pgnav a{color:#1f2937;text-decoration:none;padding:7px 11px;border-radius:999px}
-  .fanout-pgnav a:hover,.fanout-pgnav a:focus-visible{background:rgba(0,0,0,.07)}
-  @media (prefers-color-scheme:dark){.fanout-pgnav{background:rgba(24,24,27,.94);border-color:rgba(255,255,255,.15)}
-    .fanout-pgnav a{color:#e5e7eb}.fanout-pgnav a:hover{background:rgba(255,255,255,.1)}}
+    font:500 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--grove-paper);
+    border:1px solid var(--grove-line);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .fanout-pgnav a{color:var(--grove-ink);text-decoration:none;padding:7px 11px;border-radius:999px}
+  .fanout-pgnav a:hover,.fanout-pgnav a:focus-visible{background:var(--grove-base)}
   @media print{.fanout-pgnav{display:none}}
 </style>
 $end
