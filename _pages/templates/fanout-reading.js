@@ -8,7 +8,80 @@
   let breeze;
 
   function showBreeze() {
+    if (!document.body.classList.contains('fanout-home')) return;
     breeze.replaceChildren(...Array.from({ length: 4 }, () => document.createElement('span')));
+  }
+
+  function addReadingDots() {
+    const motion = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    canvas.className = 'fanout-dots';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.hidden = true;
+    document.body.prepend(canvas);
+
+    // Only redraw a small patch of the fixed grid around the pointer.
+    const step = 22;
+    const radius = step * 6;
+    const size = radius * 2 + step;
+    canvas.style.width = canvas.style.height = size + 'px';
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+    let frame = 0;
+
+    function hide() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      canvas.hidden = true;
+    }
+
+    function draw() {
+      frame = 0;
+      x += (targetX - x) * 0.27;
+      y += (targetY - y) * 0.27;
+      const left = Math.floor(x / step) * step - radius;
+      const top = Math.floor(y / step) * step - radius;
+      canvas.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+      const dark = root.dataset.theme === 'dark';
+      context.globalAlpha = 1;
+      context.fillStyle = dark ? '#111b21' : '#f5f8f7';
+      context.fillRect(0, 0, size, size);
+      context.fillStyle = dark ? '#9bc8bd' : '#486c63';
+      for (let row = step / 2; row < size; row += step) {
+        for (let col = step / 2; col < size; col += step) {
+          const dx = x - left - col;
+          const dy = y - top - row;
+          const pull = Math.max(0, 1 - Math.hypot(dx, dy) / radius) ** 2;
+          context.globalAlpha = 0.23 + 0.55 * pull;
+          context.beginPath();
+          context.arc(col + dx * pull * 0.6, row + dy * pull * 0.6,
+            1.1 + 1.25 * pull, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+      if (Math.hypot(targetX - x, targetY - y) > 0.2) frame = requestAnimationFrame(draw);
+    }
+
+    document.addEventListener('pointermove', event => {
+      if (!motion.matches || event.pointerType === 'touch') return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (canvas.hidden) {
+        x = targetX;
+        y = targetY;
+        const scale = Math.min(devicePixelRatio, 2);
+        canvas.width = canvas.height = Math.round(size * scale);
+        context.setTransform(scale, 0, 0, scale, 0, 0);
+        canvas.hidden = false;
+      }
+      if (!frame) frame = requestAnimationFrame(draw);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', hide);
+    window.addEventListener('blur', hide);
+    window.addEventListener('resize', hide);
+    motion.addEventListener('change', hide);
+    new MutationObserver(hide).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
   function applyTheme() {
@@ -108,6 +181,14 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (!document.body.classList.contains('fanout-home')) addReadingDots();
+    const jump = document.querySelector('.fanout-jump select');
+    if (jump) {
+      jump.addEventListener('change', () => location.assign(jump.value));
+      addEventListener('pageshow', () => {
+        jump.selectedIndex = Array.from(jump.options).findIndex(option => option.defaultSelected);
+      });
+    }
     breeze = document.createElement('div');
     breeze.className = 'fanout-breeze';
     breeze.setAttribute('aria-hidden', 'true');

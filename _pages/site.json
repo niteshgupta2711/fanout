@@ -32,6 +32,26 @@
         {"folder": "07 Reinforcement Learning Workbook", "slug": "reinforcement-learning", "title": "Reinforcement Learning Workbook", "notes": "07.01–07.05", "published": true},
         {"folder": "08 LLM From Scratch Workbook", "slug": "llm-from-scratch", "title": "LLM From Scratch Workbook", "notes": "08.01–08.04", "published": true}
       ]
+    },
+    {
+      "folder": "leadership",
+      "slug": "leadership",
+      "title": "Leadership",
+      "lead": "Practice leading change, managing conflict and developing people through eleven chapter workbooks based on Leadership on the Line.",
+      "chapters": [
+        {"folder": "00 Start Here", "slug": "start-here", "title": "Start Here · Daily Practice", "notes": "Course guide", "published": true},
+        {"folder": "01 The Heart of Danger", "slug": "heart-of-danger", "title": "The Heart of Danger", "notes": "Part 1 · The Challenge", "published": true},
+        {"folder": "02 The Faces of Danger", "slug": "faces-of-danger", "title": "The Faces of Danger", "notes": "Part 1 · The Challenge", "published": true},
+        {"folder": "03 Get on the Balcony", "slug": "balcony", "title": "Get on the Balcony", "notes": "Part 2 · The Response", "published": true},
+        {"folder": "04 Think Politically", "slug": "think-politically", "title": "Think Politically", "notes": "Part 2 · The Response", "published": true},
+        {"folder": "05 Orchestrate the Conflict", "slug": "orchestrate-conflict", "title": "Orchestrate the Conflict", "notes": "Part 2 · The Response", "published": true},
+        {"folder": "06 Give the Work Back", "slug": "give-work-back", "title": "Give the Work Back", "notes": "Part 2 · The Response", "published": true},
+        {"folder": "07 Hold Steady", "slug": "hold-steady", "title": "Hold Steady", "notes": "Part 2 · The Response", "published": true},
+        {"folder": "08 Manage Your Hungers", "slug": "manage-hungers", "title": "Manage Your Hungers", "notes": "Part 3 · Body and Soul", "published": true},
+        {"folder": "09 Anchor Yourself", "slug": "anchor-yourself", "title": "Anchor Yourself", "notes": "Part 3 · Body and Soul", "published": true},
+        {"folder": "10 What’s on the Line", "slug": "whats-on-the-line", "title": "What’s on the Line?", "notes": "Part 3 · Body and Soul", "published": true},
+        {"folder": "11 Sacred Heart", "slug": "sacred-heart", "title": "Sacred Heart", "notes": "Part 3 · Body and Soul", "published": true}
+      ]
     }
   ]
 }

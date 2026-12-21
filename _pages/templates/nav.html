@@ -1,6 +1,7 @@
 $start
 <nav class="fanout-pgnav" aria-label="Course navigation">
-  <a href="../" title="All $subject_title chapters">All chapters</a>
+  <a href="../" aria-label="All chapters" title="All $subject_title chapters"><span>All </span>chapters</a>
+  <label class="fanout-jump">Jump ▾<select aria-label="Jump to a chapter in $subject_title">$options</select></label>
   $prev
   $next
 </nav>
@@ -10,6 +11,23 @@ $start
     border:1px solid var(--grove-line);border-radius:999px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
   .fanout-pgnav a{color:var(--grove-ink);text-decoration:none;padding:7px 11px;border-radius:999px}
   .fanout-pgnav a:hover,.fanout-pgnav a:focus-visible{background:var(--grove-base)}
+  .fanout-jump{position:relative;padding:7px 9px;color:var(--grove-ink);border-radius:999px}
+  .fanout-jump select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  .fanout-jump:focus-within,.fanout-jump:hover{background:var(--grove-base);outline:1px solid var(--grove-accent)}
+  @media(max-width:740px){
+    .fanout-pgnav{right:0;bottom:0;left:0;justify-content:flex-end;gap:0;padding:4px 6px;
+      border-radius:0;border-width:1px 0 0;background:light-dark(#fbfdf8,#172623);z-index:45}
+    .fanout-pgnav a,.fanout-jump{padding:14px 7px}
+    .fanout-pgnav a:first-child{text-transform:capitalize}
+    .fanout-pgnav a:first-child span{display:none}
+  }
+  @media(max-width:410px){
+    .fanout-pgnav{font-size:12px;padding-right:3px}
+    .fanout-pgnav a,.fanout-jump{padding-inline:4px}
+  }
+  @media(max-width:345px){
+    .fanout-pgnav a,.fanout-jump{padding-inline:3px}
+  }
   @media print{.fanout-pgnav{display:none}}
 </style>
 $end

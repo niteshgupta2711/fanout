@@ -14,7 +14,6 @@ Source folders are never modified. Standard library only.
 from __future__ import annotations
 
 import argparse
-import base64
 import html
 import json
 import re
@@ -136,18 +135,18 @@ def inject_before_body_end(doc: str, snippet: str) -> str:
     return doc + snippet if idx == -1 else doc[:idx] + snippet + "\n" + doc[idx:]
 
 
-def write_reading_page(page: Path, doc: str, *, missing_page: bool = False) -> None:
+def write_reading_page(page: Path, doc: str, *, missing_page: bool = False, home: bool = False) -> None:
     style, script, image, _ = READING_ASSETS
     if missing_page:
         # GitHub Pages can serve this document at any depth.
-        encoded = base64.b64encode((TEMPLATES / image).read_bytes()).decode("ascii")
         css = (TEMPLATES / style).read_text(encoding="utf-8")
-        css = css.replace(f'url("{image}")', f'url("data:image/webp;base64,{encoded}")')
         js = (TEMPLATES / script).read_text(encoding="utf-8")
         head = f"<style>\n{css}</style>\n<script>\n{js}</script>\n"
     else:
         # Each generated chapter can load these assets from its own folder.
         for asset in READING_ASSETS:
+            if asset == image and not home:
+                continue
             shutil.copyfile(TEMPLATES / asset, page.parent / asset)
         head = f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
     idx = doc.lower().rfind("</head>")
@@ -281,6 +280,10 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             nav = nav_tpl.substitute(
                 start=NAV_START, end=NAV_END,
                 subject_title=esc(subj["title"]),
+                options="".join(
+                    f'<option value="../{item["slug"]}/"{" selected" if item is c else ""}>'
+                    f'{esc(item["title"])}</option>' for item in courses
+                ),
                 prev=(f'<a href="../{prev_c["slug"]}/" rel="prev" title="{esc(prev_c["title"])}">&larr; Prev</a>'
                       if prev_c else ""),
                 next=(f'<a href="../{next_c["slug"]}/" rel="next" title="{esc(next_c["title"])}">Next &rarr;</a>'
@@ -307,7 +310,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         count=f'{len(cs)} chapter{"s" if len(cs) != 1 else ""}',
     ) for s, cs in subjects_out if cs)
     write_reading_page(out / "index.html", load_template("hub.html").substitute(
-        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards))
+        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards), home=True)
     write_reading_page(out / "404.html", load_template("404.html").substitute(
         site_title=esc(site_title)), missing_page=True)
     return warnings
