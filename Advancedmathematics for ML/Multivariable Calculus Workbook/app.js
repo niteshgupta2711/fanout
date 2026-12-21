@@ -18,7 +18,12 @@ C.forEach((ch, ci) => {
     ls.key = ch.id + '-' + ls.id; ls.ch = ch; ls.ci = ci; ls.li = li;
     ALL.push(ls); BY[ls.key] = ls;
     let k = 0;
-    (ls.b || []).forEach(bl => { if (bl[0] === 'ck') { bl.id = ls.key + '-k' + (k++); CHECKS[bl.id] = { ck: bl[1], ls }; } });
+    // Named additions leave the saved answers and review entries of existing checks intact.
+    (ls.b || []).forEach(bl => {
+      if (bl[0] !== 'ck') return;
+      bl.id = ls.key + '-' + (bl[1].id || 'k' + k++);
+      CHECKS[bl.id] = { ck: bl[1], ls };
+    });
   });
 });
 const checkIds = ls => (ls.b || []).filter(b => b[0] === 'ck').map(b => b.id);

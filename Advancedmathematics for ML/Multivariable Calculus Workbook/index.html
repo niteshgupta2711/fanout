@@ -154,6 +154,8 @@ figcaption{font-size:15px;color:var(--muted);margin-top:10px}
 @media (max-width:959px){
 .shell{grid-template-columns:minmax(0,1fr)}
 .menu{display:inline-flex}
+.top .brand{overflow:hidden;text-overflow:ellipsis}
+.top .menu,.top .rqb{flex-shrink:0}
 #toc{position:fixed;top:58px;left:0;bottom:0;height:auto;width:min(340px,88vw);z-index:50;transform:translateX(-105%);transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 body.navopen #toc{transform:none}
 #pt{display:none}

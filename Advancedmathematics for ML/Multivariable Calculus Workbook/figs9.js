@@ -36,7 +36,8 @@ if (typeof document !== 'undefined' && !document.getElementById('mvc-css')) {
 .vz .jp.neg{stroke:var(--red)}
 .vz .cg{fill:none;stroke:var(--muted);stroke-opacity:.6;stroke-width:.025}
 .vz .cg0{fill:none;stroke:var(--blue);stroke-opacity:.8;stroke-width:.04}
-.vzr input[type=range]{width:100%}
+.vzr input[type=range]{width:100%;margin-inline:0}
+.vzr .sl input[type=checkbox]{vertical-align:middle;width:18px;height:18px;margin-left:8px}
 .vzr label{display:block;font-size:14px;color:var(--muted);margin-top:8px}
 .vz.rot{cursor:grab}`;
   document.head.appendChild(st);
@@ -153,6 +154,127 @@ const CON = {
   ellipse: c => ({ p: t => [c.a * Math.cos(t), c.b * Math.sin(t)], t: q => Math.atan2(q[1] / c.b, q[0] / c.a), g: q => [2 * q[0] / (c.a * c.a), 2 * q[1] / (c.b * c.b)], tx: `\\frac{x^2}{${N2(c.a * c.a)}}+\\frac{y^2}{${N2(c.b * c.b)}}=1`, rng: [-Math.PI, Math.PI] }),
   line: c => { const n2 = c.a * c.a + c.b * c.b, nn = Math.sqrt(n2), p0 = [c.c * c.a / n2, c.c * c.b / n2], d = [-c.b / nn, c.a / nn];
     return { p: t => [p0[0] + t * d[0], p0[1] + t * d[1]], t: q => (q[0] - p0[0]) * d[0] + (q[1] - p0[1]) * d[1], g: () => [c.a, c.b], tx: `${N2(c.a)}x+${N2(c.b)}y=${N2(c.c)}`.replace('+-', '-'), rng: [-9, 9] }; }
+};
+
+// Paths and bounds for the two-variable limit lesson.
+function limitSlider(panel, label, values, initial, update) {
+  const row = H('label', 'sl', label, panel);
+  const input = H('input', '', null, row);
+  Object.assign(input, {type:'range', min:0, max:values.length-1, step:1, value:initial});
+  function read() {
+    const value = values[+input.value];
+    input.setAttribute('aria-valuetext', String(value));
+    return value;
+  }
+  input.oninput = update;
+  return read;
+}
+
+function limitPlot(host, description) {
+  const svg = E('svg', {viewBox:'0 0 300 245', role:'img', 'aria-label':description, width:'100%'}, host);
+  const panel = H('div', 'vzr', null, host);
+  const line = (x1,y1,x2,y2,color='axis',width=1,dash='none') =>
+    E('line', {x1,y1,x2,y2,stroke:'var(--'+color+')','stroke-width':width,'stroke-dasharray':dash}, svg);
+  const label = (x,y,text,anchor='middle') => {
+    E('text', {x,y,fill:'var(--ink)','font-size':15,'text-anchor':anchor}, svg).textContent = text;
+  };
+  const dot = (x,y,color) => E('circle', {cx:x,cy:y,r:6,fill:'var(--'+color+')'}, svg);
+  const readout = H('div', '', '', panel);
+  readout.setAttribute('aria-live','polite');
+  return {svg,panel,line,label,dot,readout};
+}
+
+VIZ.limitWalk = host => {
+  const {panel,line,label,dot,readout} = limitPlot(host,'Horizontal and vertical approaches to (3, 2)');
+  for (let i=0;i<=4;i++) {
+    line(38+i*58,28,38+i*58,202,i?'grid':'axis');
+    label(38+i*58,224,i);
+  }
+  for (let i=0;i<=3;i++) {
+    line(38,202-i*58,276,202-i*58,i?'grid':'axis');
+    label(21,207-i*58,i);
+  }
+  label(283,206,'x'); label(38,19,'y');
+  const horizontal = line(38,86,212,86,'blue',3);
+  const vertical = line(212,202,212,86,'or',3,'6 4');
+  set(dot(212,86,'paper'), {stroke:'var(--ink)','stroke-width':2,r:8});
+  label(220,66,'(3, 2)');
+  const point = dot(0,0,'blue');
+  let across = true;
+  const buttons = H('div','pre','',panel);
+  const routes = ['Horizontal','Vertical'].map((name,i) => {
+    const btn = H('button','',name,buttons);
+    btn.type = 'button';
+    btn.onclick = () => { across = i === 0; draw(); };
+    return btn;
+  });
+  const progress = limitSlider(panel,'Move closer',[0,.25,.5,.75,.9,.95,.99,.999],2,draw);
+  function draw() {
+    const t = progress(), x = across ? 3*t : 3, y = across ? 2 : 2*t;
+    routes.forEach((btn,i) => {
+      const active = across === (i===0);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active ? '' : 'ghost';
+    });
+    set(horizontal,{opacity:across?1:.18});
+    set(vertical,{opacity:across ? .18 : 1});
+    set(point,{cx:38+58*x,cy:202-58*y,fill:across?'var(--blue)':'var(--or)'});
+    readout.innerHTML = '<b>Current position (' + (+x.toFixed(3)) + ', ' + (+y.toFixed(3)) + ')</b>' +
+      '<p>Fixed coordinate &nbsp; ' + (across?'y = 2':'x = 3') + '</p><p>Moving coordinate &nbsp; ' + (across?'x → 3':'y → 2') + '</p>';
+  }
+  draw();
+};
+
+VIZ.limitCompare = host => {
+  const {svg,panel,line,label,dot,readout} = limitPlot(host,'Two points approach the origin on the axis and diagonal');
+  line(48,17,48,205); line(48,205,265,205);
+  line(48,205,228,205,'blue',3);
+  line(48,205,228,25,'or',3,'7 4');
+  label(48,231,'(0, 0)'); label(265,225,'x'); label(30,20,'y');
+  label(113,73,'y = x'); label(211,183,'y = 0');
+  set(dot(48,205,'paper'),{stroke:'var(--ink)','stroke-width':2,r:8});
+  const axis = dot(0,205,'blue');
+  const diagonal = E('path',{d:'M0 -8L8 0L0 8L-8 0Z',fill:'var(--or)'},svg);
+  const xValue = limitSlider(panel,'Move closer',[1,.8,.6,.4,.2,.1,.05,.01,.001],1,draw);
+  function draw() {
+    const x = xValue(), offset = 180*x;
+    set(axis,{cx:48+offset});
+    set(diagonal,{transform:'translate('+(48+offset)+' '+(205-offset)+')'});
+    const rows = [['blue','● Horizontal',0],['or','◆ Diagonal',x]];
+    readout.innerHTML = rows.map(([color,title,y]) =>
+      '<p><b style="color:var(--'+color+')">'+title+'</b><br>('+x+', '+y+') gives <b>'+x*y/(x*x+y*y)+'</b></p>').join('');
+  }
+  draw();
+};
+
+VIZ.limitSqueeze = host => {
+  const {svg,panel,line,label,dot,readout} = limitPlot(host,'A shrinking interval around zero bounds the output A times y');
+  label(150,36,'Possible range from the bound');
+  const band = E('rect',{y:92,height:62,fill:'var(--blue)',opacity:.17},svg);
+  line(20,123,280,123);
+  for (const n of [-1,-.5,0,.5,1]) {
+    line(150+120*n,118,150+120*n,129);
+    label(150+120*n,180,n);
+  }
+  const left = line(0,87,0,159,'blue',2), right = line(0,87,0,159,'blue',2);
+  const point = dot(0,123,'or');
+  label(150,222,'● Output A × y');
+  const magnitude = limitSlider(panel,'Shrink |y|',[1,.8,.6,.5,.4,.3,.2,.1,.05,.01,.001],1,draw);
+  const factor = limitSlider(panel,'Factor A',[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1],6,draw);
+  const negative = H('input','',null,H('label','sl','Negative y',panel));
+  negative.type = 'checkbox';
+  negative.onchange = draw;
+  function draw() {
+    const r = magnitude(), a = factor(), y = negative.checked ? -r : r;
+    const f = +(a*y).toFixed(5);
+    set(band,{x:150-120*r,width:240*r});
+    set(left,{x1:150-120*r,x2:150-120*r});
+    set(right,{x1:150+120*r,x2:150+120*r});
+    set(point,{cx:150+120*f});
+    readout.innerHTML = '<p>y = '+y+' &nbsp; A = '+a+'</p><p><b>Output</b> &nbsp; '+a+' × ('+y+') = '+f+'</p>'+
+      '<p><b>Distance from zero</b><br>0 ≤ '+Math.abs(f)+' ≤ '+r+'</p>';
+  }
+  draw();
 };
 
 VIZ.field2d = (host, o = {}) => {
