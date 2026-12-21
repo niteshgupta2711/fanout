@@ -50,6 +50,13 @@ body::before {
   margin: 0 0 28px;
   color: var(--grove-muted);
 }
+.fanout-home .motto {
+  margin: 0 0 28px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--grove-accent);
+  font: italic 1.25rem/1.4 Georgia, serif;
+}
+.fanout-home .motto p { margin: 0; }
 .fanout-catalog .crumb { margin: 0 0 22px; font-size: 14px; }
 .fanout-catalog .crumb a { color: var(--grove-accent); }
 .fanout-catalog .grid { display: grid; gap: 9px; }
