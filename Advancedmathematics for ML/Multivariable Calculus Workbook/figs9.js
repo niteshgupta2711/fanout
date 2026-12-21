@@ -377,6 +377,56 @@ VIZ.field2d = (host, o = {}) => {
   setFn(key);
 };
 
+// Integrate the linear slopes P = 2x + y and Q = kx + 2y over the unit square.
+VIZ.mixedRoutes = host => {
+  const svg = E('svg', {viewBox:'0 0 310 260', width:'100%', role:'img',
+    'aria-label':'From A at (0,0) to D at (1,1), take the solid path via B or the dashed path via C.'}, host);
+  function label(x,y,value,colour='ink') {
+    const el = E('text',{x,y,'font-size':15,'text-anchor':'middle',fill:'var(--'+colour+')'},svg);
+    el.textContent = value;
+    return el;
+  }
+  for (const [path,arrows,colour,dash] of [
+    ['M65 220H245V40','M147 213L160 220L147 227Z M238 138L245 125L252 138Z','blue','none'],
+    ['M65 220V40H245','M58 138L65 125L72 138Z M147 33L160 40L147 47Z','pu','7 5']
+  ]) {
+    E('path',{d:path,fill:'none',stroke:'var(--'+colour+')','stroke-width':3,'stroke-dasharray':dash},svg);
+    E('path',{d:arrows,fill:'var(--'+colour+')'},svg);
+  }
+  for (const [x,y,name] of [[65,220,'A (0, 0)'],[245,220,'B (1, 0)'],[65,40,'C (0, 1)'],[245,40,'D (1, 1)']]) {
+    E('circle',{cx:x,cy:y,r:5,fill:'var(--ink)'},svg);
+    label(x,y===40?21:248,name);
+  }
+  label(155,201,'+1','blue');
+  label(155,66,'+2','pu');
+  label(34,135,'+1','pu');
+  const rightGain = label(276,135,'','blue');
+  label(155,121,'Net height');
+  label(155,142,'gain per edge');
+  const panel = H('div','vzr','',host);
+  H('b','','P = 2x + y',panel);
+  const q = H('p','big','',panel);
+  const control = H('label','','Coefficient k = <b></b>',panel);
+  const input = H('input','',null,control);
+  Object.assign(input,{type:'range',min:0,max:4,step:1,value:1});
+  input.setAttribute('aria-label','Coefficient k');
+  const results = H('div','','',panel);
+  results.setAttribute('aria-live','polite');
+  function draw() {
+    const k = Number(input.value);
+    control.querySelector('b').textContent = k;
+    q.textContent = 'Q = ' + (k === 0 ? '' : k === 1 ? 'x + ' : k + 'x + ') + '2y';
+    rightGain.textContent = '+' + (k+1);
+    results.innerHTML =
+      '<p><b style="color:var(--blue)">A → B → D · solid</b><br>1 + ' + (k+1) + ' = <b>' + (k+2) + '</b></p>' +
+      '<p><b style="color:var(--pu)">A → C → D · dashed</b><br>1 + 2 = <b>3</b></p>' +
+      '<p><b>Pᵧ = 1 &nbsp; Qₓ = ' + k + '</b><br>' +
+      (k === 1 ? 'Both routes gain 3 units.' : 'Different gains at D. These slopes cannot describe one smooth surface.') + '</p>';
+  }
+  input.oninput = draw;
+  draw();
+};
+
 // One update for L = 100 w1² + w2², starting from (1,1).
 VIZ.hessianStep = host => {
   const svg = E('svg', {viewBox:'0 0 324 230', width:'100%', role:'img',
