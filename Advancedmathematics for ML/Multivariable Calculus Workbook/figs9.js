@@ -377,9 +377,58 @@ VIZ.field2d = (host, o = {}) => {
   setFn(key);
 };
 
+// One update for L = 100 w1² + w2², starting from (1,1).
+VIZ.hessianStep = host => {
+  const svg = E('svg', {viewBox:'0 0 324 230', width:'100%', role:'img',
+    'aria-label':'Weight positions after one step, on the same scale from minus two to one.'},host);
+  const x = v => 208 + 92*v;
+  function textAt(u,v,title,anchor='middle') {
+    E('text',{x:u,y:v,fill:'var(--ink)','font-size':14,'text-anchor':anchor},svg).textContent = title;
+  }
+  const sections = ['First weight','Second weight','Newton · both weights'];
+  const dots = sections.map((title,i) => {
+    const y = 45 + 70*i;
+    textAt(24,y-18,title,'start');
+    E('line',{x1:x(-2),x2:x(1),y1:y,y2:y,stroke:'var(--axis)','stroke-width':1.5},svg);
+    E('circle',{cx:x(1),cy:y,r:6,stroke:'var(--muted)',fill:'var(--paper)','stroke-width':2},svg);
+    return E('circle',{cy:y,r:6,fill:i===2?'var(--green)':'var(--blue)'},svg);
+  });
+  for (const tick of [-2,-1,0,1]) {
+    E('line',{x1:x(tick),x2:x(tick),y1:36,y2:196,stroke:tick?'var(--axis)':'var(--green)',
+      'stroke-dasharray':'3 4',opacity:tick ? .4 : 1},svg);
+    textAt(x(tick),216,tick);
+  }
+  const panel = H('div','vzr','',host);
+  H('b','','One step from (1, 1)',panel);
+  const label = H('label','','Learning rate η = <b></b>',panel);
+  const rate = H('input','',null,label);
+  Object.assign(rate,{type:'range',min:1,max:15,step:1,value:5});
+  const output = H('div','','',panel);
+  output.setAttribute('aria-live','polite');
+  function draw() {
+    const eta = Number(rate.value)/1000;
+    label.querySelector('b').textContent = eta.toFixed(3);
+    rate.setAttribute('aria-valuetext',eta.toFixed(3));
+    const a = fx3(1-200*eta), b = fx3(1-2*eta);
+    [a,b,0].forEach((val,i) => set(dots[i],{cx:x(val)}));
+    const message = a===0 ? 'The first weight is at zero.' :
+      a>0 ? 'Both weights move toward zero.' :
+      a>-1 ? 'The first weight crosses zero but ends closer.' :
+      a===-1 ? 'The first weight switches signs without getting closer.' :
+      'The first weight ends farther from zero than it started.';
+    output.innerHTML = '<p><b>Gradient descent</b><br>First weight = '+a+'<br>Second weight = '+b+'</p>'+
+      '<p>'+message+'</p><p><b>Newton</b> reaches (0, 0).</p>';
+  }
+  rate.oninput = draw;
+  draw();
+};
+
 // ---------- 3D surfaces ----------
 const TAU = 2 * Math.PI;
 const SF = {
+  minH: { g: (x,y) => x*x+y*y, eq: 'z=x^2+y^2', R: 0.54, nm: 'Bowl', kind:'Minimum' },
+  maxH: { g: (x,y) => -x*x-y*y, eq: 'z=-x^2-y^2', R: 0.54, nm: 'Dome', kind:'Maximum' },
+  saddleH: { g: (x,y) => x*x-y*y, eq: 'z=x^2-y^2', R: 0.54, nm: 'Saddle', kind:'Saddle point' },
   bowl: { g: (x, y) => (x * x + y * y) / 2, eq: 'z=\\tfrac12(x^2+y^2)', R: 2.2, nm: 'Bowl', tr: k => k > 0 ? 'a circle of radius √(2k)' : k === 0 ? 'a single point' : 'empty' },
   saddle: { g: (x, y) => (x * x - y * y) / 2, eq: 'z=\\tfrac12(x^2-y^2)', R: 2.2, nm: 'Saddle', tr: k => k === 0 ? 'two crossing lines y = ±x' : 'a hyperbola' },
   hill: { g: (x, y) => 2 - (x * x + 2 * y * y) / 3, eq: 'z=2-\\tfrac13(x^2+2y^2)', R: 2.2, nm: 'Hill' },
@@ -413,6 +462,18 @@ VIZ.surf3d = (host, o = {}) => {
     gQ.textContent = ''; quads = [];
     meshes.forEach((pts, mi) => { for (let i = 0; i < NG; i++) for (let j = 0; j < NG; j++) { const c = [pts[i][j], pts[i + 1][j], pts[i + 1][j + 1], pts[i][j + 1]]; if (c.some(q => !q.every(isFinite))) continue; quads.push({ c, el: E('path', { style: `fill:var(${mi ? '--green' : '--blue'});stroke:var(${mi ? '--green' : '--blue'});stroke-opacity:.55;stroke-width:.018` }, gQ) }); } });
     tex(mE, cur.eq);
+    if (o.curvature) {
+      const xx = 2*cur.g(1,0), yy = 2*cur.g(0,1);
+      big.textContent = cur.kind + ' at (0, 0)';
+      big.setAttribute('aria-live','polite');
+      tex(mT, R`H=\begin{bmatrix}${xx} & 0 \\ 0 & ${yy}\end{bmatrix}`);
+      note.textContent = 'Both slopes are zero. The x slice bends ' + (xx>0?'up':'down') +
+        ' and the y slice bends ' + (yy>0?'up.':'down.');
+      side.querySelectorAll('button').forEach(btn => {
+        btn.className = btn.textContent === cur.nm ? '' : 'ghost';
+        btn.setAttribute('aria-pressed', String(btn.textContent === cur.nm));
+      });
+    }
     if (ksl) { const kr = cur.kr || [-cur.R, cur.R]; ksl.el.min = kr[0]; ksl.el.max = kr[1]; }
     draw();
   }
@@ -459,6 +520,12 @@ VIZ.surf3d = (host, o = {}) => {
     gTr.setAttribute('d', dTr);
     // graph extras
     gX.textContent = '';
+    if (o.curvature) {
+      const samples = Array.from({length:61}, (_,i) => cur.R*(i/30-1));
+      E('path',{d:pth(samples.map(t => [t,0,cur.g(t,0)])),class:'sx3'},gX);
+      E('path',{d:pth(samples.map(t => [0,t,cur.g(0,t)])),class:'sy3'},gX);
+      E('circle',{cx:0,cy:0,r:0.14,class:'pt3d'},gX);
+    }
     if (o.tan && cur.g) {
       const g = cur.g, z0 = g(a, b), gr = d1(g, a, b), R = cur.R, xs = [], ys = [];
       for (let i = 0; i <= 60; i++) { const t = -R + 2 * R * i / 60; xs.push([t, b, g(t, b)]); ys.push([a, t, g(a, t)]); }

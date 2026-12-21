@@ -216,16 +216,16 @@ COURSE.push({
         miss: [[4, R`The wall at $x=5$ is not touched; it exerts no push.`]] }]
     ]},
     { id: 'l12', lv: 3, title: 'Gradient descent: step size and speed', goal: 'Predict when gradient descent converges on a quadratic and how fast.', b: [
-      ['p', R`Gradient descent repeats $x\leftarrow x-\eta\nabla f(x)$. On a quadratic with Hessian $H$, the error along each eigenvector is multiplied by $1-\eta\lambda_i$ per step. If any factor has size at least $1$, that component never shrinks or blows up. The ratio $\kappa=\frac{\lambda_{\max}}{\lambda_{\min}}$ (the <b>condition number</b>) controls the speed: narrow valleys are slow.`],
+      ['p', R`Gradient descent repeats $x\leftarrow x-\eta\nabla f(x)$. On a positive definite quadratic with Hessian $H$, the error along each eigenvector is multiplied by $1-\eta\lambda_i$ per step. If any factor has size at least $1$, that component never shrinks or blows up. The ratio $\kappa=\frac{\lambda_{\max}}{\lambda_{\min}}$ (the <b>condition number</b>) controls the speed: narrow valleys are slow.`],
       ['an', R`Skiing down a narrow gully. Big steps make you bounce from wall to wall; small steps barely move you along the gentle floor.`],
-      ['rule', 'GD on a quadratic', R`$e_{k+1}=(I-\eta H)e_k$. Converges for every start iff $0\lt\eta\lt\frac{2}{\lambda_{\max}}$. Best fixed step $\eta^\ast=\frac{2}{\lambda_{\min}+\lambda_{\max}}$ gives rate $\frac{\kappa-1}{\kappa+1}$ per step.`],
+      ['rule', 'GD on a positive definite quadratic', R`$e_{k+1}=(I-\eta H)e_k$. Converges for every start iff $0\lt\eta\lt\frac{2}{\lambda_{\max}}$. Best fixed step $\eta^\ast=\frac{2}{\lambda_{\min}+\lambda_{\max}}$ gives rate $\frac{\kappa-1}{\kappa+1}$ per step.`],
       ['viz', 'field2d', 'Narrow valley ½x² + 9/2 y² (eigenvalues 1 and 9). Slide η: zig-zags grow near η = 2/9 ≈ 0.22 and blow up beyond it. Compare the round bowl, and the banana.', { fn: 'narrow', gd: { eta: 0.1, max: 0.3, n: 30 }, p: [2.5, 1.5], fns: ['narrow', 'round', 'rosen'] }],
       ['ex', 'The narrow valley', R`$f=\frac12x^2+\frac92y^2$, so $\lambda=1,9$ and $\kappa=9$.`, [
         R`Stable for $\eta\lt\frac29\approx0.222$.`,
         R`Best step $\eta^\ast=\frac2{10}=0.2$: factors $1-0.2=0.8$ and $1-1.8=-0.8$.`,
         R`Rate $0.8$ per step, so about $10$ steps per factor of $10$ in accuracy. A round bowl ($\kappa=1$) with $\eta=1$ converges in one step.`]],
       ['trap', R`Thinking a larger step is always faster. Past $\frac{2}{\lambda_{\max}}$ the steepest direction diverges, even though the shallow direction would like bigger steps.`],
-      ['ck', { k: 'num', q: R`For $f=\frac12x^2+\frac92y^2$, what is the largest step size $\eta$ for which gradient descent converges from every start? (decimal is fine)`, a: 2 / 9, l: 'η',
+      ['ck', { k: 'num', q: R`For $f=\frac12x^2+\frac92y^2$, convergence from every start requires $0\lt\eta\lt b$. What is the excluded upper bound $b$?`, a: 2 / 9, l: 'b',
         hint: R`$\frac{2}{\lambda_{\max}}$.`,
         sol: R`$\frac29\approx0.222$ (at exactly $\frac29$ the $y$-component oscillates without shrinking).`,
         miss: [[2, R`Use $\lambda_{\max}=9$, not $\lambda_{\min}=1$.`], [1 / 9, R`The bound is $\frac{2}{\lambda_{\max}}$.`]] }],
@@ -235,7 +235,7 @@ COURSE.push({
         miss: [[8 / 9, R`Use $\frac{\kappa-1}{\kappa+1}$, not $\frac{\kappa-1}{\kappa}$.`]] }]
     ]},
     { id: 'l13', lv: 4, title: 'Convexity, Newton steps and ML landscapes', goal: 'Use convexity to certify global optima, take a Newton step, and explain why deep nets train despite nonconvexity.', b: [
-      ['p', R`A function is <b>convex</b> if every chord lies above its graph; for twice-differentiable $f$, this means $H$ is positive semidefinite everywhere. Then every local min is global. <b>Newton's method</b> uses curvature: $x\leftarrow x-H^{-1}\nabla f$ jumps to the minimum of the local quadratic model, exact in one step for a quadratic and very fast near a nondegenerate minimum. Neural network losses are not convex, but in high dimensions most bad critical points are saddles, which noisy gradient descent escapes. Adaptive methods like Adam rescale each coordinate, a cheap stand-in for the Hessian.`],
+      ['p', R`A twice continuously differentiable function on an open convex domain is <b>convex</b> exactly when its Hessian is positive semidefinite everywhere. Then every local minimum is global. <b>Newton’s method</b> solves $Hs=\nabla f$ and updates $x$ to $x-s$. For a positive definite quadratic this reaches the minimum in one step, as in the two-weight example in <b>What the Hessian tells you</b>. On a nonconvex loss, a zero gradient can also occur at a saddle. Stochastic updates may move away from one, but there is no general guarantee.`],
       ['an', R`Gradient descent is a hiker who only feels the slope underfoot. Newton is a hiker with a map of the curvature who walks straight to the bottom of the local valley.`],
       ['rule', 'Convexity and Newton', R`$f$ convex $\iff H(x)\succeq0$ for all $x$ (for $C^2$ $f$). Convex $\implies$ local min $=$ global min; strictly convex $\implies$ at most one minimizer.<br>Newton step: $x_{k+1}=x_k-H(x_k)^{-1}\nabla f(x_k)$. Cost $O(n^3)$ per step: too expensive for millions of parameters, hence diagonal or low-rank approximations.`],
       ['ex', 'One Newton step', R`$f=x^2-xy+2y^2-x-3y$ from $(0,0)$.`, [
