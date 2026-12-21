@@ -12,7 +12,9 @@ const cases = [
       "Only the actions of the most senior participants."
     ],
     "correct": 0,
-    "prompt": "Pause during a meeting. What pattern becomes visible when you include your own part in it?"
+    "prompt": "Pause during a meeting. What pattern becomes visible when you include your own part in it?",
+    "concept": "Participation gives you information an observer cannot get. It also narrows your field of vision.",
+    "explanation": "From the floor, a collision may look like one dancer’s carelessness. A wider view may show how everyone is moving and where the floor is crowded. The discipline is to form a provisional explanation, return to the action and watch what happens. An unexpected response supplies evidence that the first interpretation needs revising."
   },
   {
     "title": "Amanda and Brian",
@@ -26,7 +28,9 @@ const cases = [
       "Similar contributions drew different responses."
     ],
     "correct": 1,
-    "prompt": "Whose point drew a response only after someone else repeated it? What explanations remain possible?"
+    "prompt": "Whose point drew a response only after someone else repeated it? What explanations remain possible?",
+    "concept": "Two people can participate in the same exchange and come away with quite different explanations of it.",
+    "explanation": "Amanda might attend to gender or rank. Brian might credit the force of his argument. Another observer might hear a difference in delivery or notice that the group needed to hear the point twice. The authors also look at the group’s reluctance to discuss unequal contributions. Settling too quickly on a personal explanation would leave that shared reluctance unexplored."
   },
   {
     "title": "Ken’s fifteen minutes",
@@ -40,7 +44,9 @@ const cases = [
       "Proof that the vice president had already rejected the larger issue."
     ],
     "correct": 0,
-    "prompt": "Which point are you saving until last? What makes you reluctant to lead with it?"
+    "prompt": "Which point are you saving until last? What makes you reluctant to lead with it?",
+    "concept": "Observing yourself can reveal how a group manages to avoid a subject without anyone explicitly forbidding it.",
+    "explanation": "Ken controlled how to use his opening minutes. Starting with a matter he could explain confidently reduced his anxiety and invited the vice president into a comfortable discussion. As the clock ran down, the lack of time supplied an innocent explanation for his silence. From the balcony he could see his own choices helping produce the outcome he feared."
   },
   {
     "title": "When expertise falls short",
@@ -54,7 +60,9 @@ const cases = [
       "The entire problem could be settled by producing new course documents."
     ],
     "correct": 0,
-    "prompt": "Which remedy have you already tried? Which belief has it left untouched?"
+    "prompt": "Which remedy have you already tried? Which belief has it left untouched?",
+    "concept": "Repeated failure of competent technical efforts is evidence that the definition of the problem may be incomplete.",
+    "explanation": "The transition changed what students brought to class and what an education could mean for their futures. Faculty had to examine assumptions embedded in established teaching practices. The authors identify other clues to adaptive work, including persistent conflict over losses and crises that expose difficulties people have been able to defer."
   },
   {
     "title": "Where the audience starts",
@@ -68,7 +76,9 @@ const cases = [
       "The speaker offered more detailed answers before hearing their concerns."
     ],
     "correct": 0,
-    "prompt": "Ask what people most want to discuss, then listen for how their agenda differs from yours."
+    "prompt": "Ask what people most want to discuss, then listen for how their agenda differs from yours.",
+    "concept": "A group’s readiness begins with the questions its members already feel, even when those questions differ from the speaker’s agenda.",
+    "explanation": "In the second discussion, the officials’ accounts supplied the material through which the subject could be explored. The Jesuit could hear what was at stake for particular people before deciding how to contribute. This shift also changed the participants’ role. They were now responsible for defining the concerns on which they wanted help."
   },
   {
     "title": "The condition inside the answer",
@@ -82,7 +92,9 @@ const cases = [
       "Support was conditional on containing the political cost quickly."
     ],
     "correct": 1,
-    "prompt": "Recall an apparent yes. Which qualification or shift in emphasis deserves a second hearing?"
+    "prompt": "Recall an apparent yes. Which qualification or shift in emphasis deserves a second hearing?",
+    "concept": "The authors describe listening for a second message carried by emphasis, qualification and the distribution of responsibility.",
+    "explanation": "Mahoney wanted authorization. That desire made the favorable part of the answer easy to retain. The emphasis on acting quickly suggested a narrow window of support. The emphasis on who would do it suggested who might be left carrying the consequences. Either clue could have led him to check the extent of his protection before acting."
   },
   {
     "title": "What the governor’s distance signaled",
@@ -96,7 +108,9 @@ const cases = [
       "His initial endorsement guaranteed the same backing throughout."
     ],
     "correct": 0,
-    "prompt": "Whose behavior reflects pressure from several groups? What change have you noticed?"
+    "prompt": "Whose behavior reflects pressure from several groups? What change have you noticed?",
+    "concept": "People in senior positions often register pressure coming from several parts of an organization before anyone else can see the whole pattern.",
+    "explanation": "A reformer might interpret a sponsor’s withdrawal as a personal betrayal. The authors also treat it as information about how much disruption is reaching the sponsor and how costly continued support has become. In Paula’s case the later press story made her exposure unmistakable. The changing relationship had offered an earlier warning."
   },
   {
     "title": "A budget that hid a choice",
@@ -110,7 +124,9 @@ const cases = [
       "What competing directions is management trying to pursue simultaneously?"
     ],
     "correct": 1,
-    "prompt": "What important choice would still be unresolved if the proposed fix succeeded tomorrow?"
+    "prompt": "What important choice would still be unresolved if the proposed fix succeeded tomorrow?",
+    "concept": "Agreement on a procedure can conceal disagreement about the purpose it is meant to serve.",
+    "explanation": "Petrey could ask each group to contain costs and receive technically sound proposals. Those proposals could still pull the company in incompatible directions. Protecting the original business and investing in new products each had committed supporters. Until the assumptions behind those commitments were discussed, budget arithmetic would keep reproducing a strategic compromise nobody found compelling."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

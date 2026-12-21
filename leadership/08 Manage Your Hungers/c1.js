@@ -12,7 +12,9 @@ const cases = [
       "The worker himself through counting his hours."
     ],
     "correct": 0,
-    "prompt": "Who sees changes in your effectiveness before you do? What have they noticed lately?"
+    "prompt": "Who sees changes in your effectiveness before you do? What have they noticed lately?",
+    "concept": "A person immersed in demanding work can lose the ability to judge the quality of their own contribution.",
+    "explanation": "More effort seemed like the loyal response to campaign pressure. Exhaustion was already affecting the very work that loyalty was supposed to protect. The adviser could compare present performance with what the worker was ordinarily capable of. That outside judgment was especially valuable because the worker’s own standard had shifted gradually along with the fatigue."
   },
   {
     "title": "Your particular sensitivities",
@@ -26,7 +28,9 @@ const cases = [
       "It may provide early information and also distort the response."
     ],
     "correct": 1,
-    "prompt": "Which situation reliably gets a strong response from you? What do you notice first and what do you miss?"
+    "prompt": "Which situation reliably gets a strong response from you? What do you notice first and what do you miss?",
+    "concept": "The authors use the harp to explain why the same pressure can produce a strong response in one person and barely register with another.",
+    "explanation": "A history of being excluded might make someone quick to recognize exclusion. The intensity of that response can also make an ambiguous event feel conclusive. Knowing which experiences strike a particularly sensitive string helps separate a useful early warning from a judgment about what is actually happening in the group."
   },
   {
     "title": "Control as a service",
@@ -40,7 +44,9 @@ const cases = [
       "When people regain enough stability to examine the challenge."
     ],
     "correct": 1,
-    "prompt": "Did your last attempt to settle a dispute help people return to the question?"
+    "prompt": "Did your last attempt to settle a dispute help people return to the question?",
+    "concept": "Order can be a real service when people are too overwhelmed to think. The temptation is to keep providing it after the group can tolerate uncertainty again.",
+    "explanation": "Rhonda’s skill brings immediate relief to everyone in the room, including Rhonda. That shared relief can make it hard to notice whose discomfort she is regulating. If every emerging disagreement is organized away, the group loses the chance to discover how to manage conflicting claims without depending on her."
   },
   {
     "title": "The cost of holding a problem alone",
@@ -54,7 +60,9 @@ const cases = [
       "Keeping the overrun entirely outside the project’s responsibilities."
     ],
     "correct": 0,
-    "prompt": "Which problem are you keeping to yourself until you can present a complete answer? Who could help face it?"
+    "prompt": "Which problem are you keeping to yourself until you can present a complete answer? Who could help face it?",
+    "concept": "A reputation for getting difficult things done can make disclosure of an unsolved problem feel like a loss of identity.",
+    "explanation": "The longer a cost overrun remained inside the project, the longer outsiders lacked the information to consider their own choices. Solving the financial problem and preserving confidence in the people running the project then became separate challenges. An effort to retain control over the first made the second more difficult."
   },
   {
     "title": "The appeal of being needed",
@@ -68,7 +76,9 @@ const cases = [
       "The group’s growing ability to make independent judgments."
     ],
     "correct": 0,
-    "prompt": "Where does being needed feel especially rewarding? What work stays with you as a result?"
+    "prompt": "Where does being needed feel especially rewarding? What work stays with you as a result?",
+    "concept": "Recognition creates a powerful bargain between a group that wants rescue and a person who likes being indispensable.",
+    "explanation": "The audience offering the most enthusiastic encouragement may represent only one faction. Its approval can make a risky pace feel like evidence of success. The authors connect this hunger to giving the work back. Asking supporters to carry more responsibility may cost a leader precisely the admiration that made taking the responsibility so attractive."
   },
   {
     "title": "Olsen and Gates",
@@ -82,7 +92,9 @@ const cases = [
       "Whether the executive ever made a poor prediction."
     ],
     "correct": 0,
-    "prompt": "When did a colleague last change your mind? What made it possible for them to challenge you?"
+    "prompt": "When did a colleague last change your mind? What made it possible for them to challenge you?",
+    "concept": "The authors compare how two organizations handled evidence that a highly respected founder had read a market incorrectly.",
+    "explanation": "If loyalty means waiting for the founder to change his mind, information can remain scattered among people who see the threat but hesitate to press it. Microsoft’s response to the internet illustrates the value of a reversal. A powerful figure’s willingness to revisit an earlier position helps other people commit their energy to a different direction."
   },
   {
     "title": "When recognition is never enough",
@@ -96,7 +108,9 @@ const cases = [
       "Satisfying each invitation could displace commitments he also valued."
     ],
     "correct": 1,
-    "prompt": "Which valued commitment has been crowded out by requests that feel gratifying to accept?"
+    "prompt": "Which valued commitment has been crowded out by requests that feel gratifying to accept?",
+    "concept": "Professional acclaim can keep offering one more reason to defer commitments that receive little public recognition.",
+    "explanation": "Each engagement made sense in light of the decade spent producing the book. Together the engagements shifted responsibility for family life and constrained his wife’s work. Her intervention made visible a cost absent from the invitations. The people paying most for the author’s recognition were outside the circle that kept offering it."
   },
   {
     "title": "Power, intimacy and transition",
@@ -110,7 +124,9 @@ const cases = [
       "A pause can reveal loneliness while the relationships that sustain intimacy still need care."
     ],
     "correct": 1,
-    "prompt": "What marks the end of your public role today? Which personal connection deserves your attention after that?"
+    "prompt": "What marks the end of your public role today? Which personal connection deserves your attention after that?",
+    "concept": "Authority can attract attention that feels intensely personal. The difference in power matters even when the person in authority feels lonely or vulnerable.",
+    "explanation": "The chapter connects that danger with the difficulty of coming home emotionally after a demanding day. A deliberate transition out of work can make space for relationships in which a person can give and receive affection apart from an office. The responsibility for maintaining boundaries at work remains with the person who holds power."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

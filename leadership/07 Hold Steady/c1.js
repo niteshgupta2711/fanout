@@ -12,7 +12,9 @@ const cases = [
       "Demonstrate that your tolerance always exceeds everyone else’s."
     ],
     "correct": 0,
-    "prompt": "When criticism arrives, what important issue are you tempted to drop?"
+    "prompt": "When criticism arrives, what important issue are you tempted to drop?",
+    "concept": "People who expected relief from someone in authority can feel let down when that person asks them to stay with a painful decision.",
+    "explanation": "In the jury room the dissenter becomes a convenient focus for frustration. Responding to every slight would give the group a fresh argument about his conduct. Yielding immediately would end deliberation. His willingness to bear some hostility preserves the opportunity for jurors to raise doubts that were difficult to voice at the first vote."
   },
   {
     "title": "A public abstention",
@@ -26,7 +28,9 @@ const cases = [
       "Immediate approval from both sides of the dispute."
     ],
     "correct": 0,
-    "prompt": "Which two relationships place incompatible expectations on you?"
+    "prompt": "Which two relationships place incompatible expectations on you?",
+    "concept": "In a polarized decision, taking a public position can determine who will still talk to you after the vote.",
+    "explanation": "The dispute involved both the public health system’s ability to track infections and fears about confidentiality. Selecky had to consider what the next stage would require from people on both sides. Abstaining carried a present political cost in exchange for the possibility of remaining useful to both groups as the controversy continued."
   },
   {
     "title": "Pressure from friends",
@@ -40,7 +44,9 @@ const cases = [
       "Allies have no legitimate interests of their own."
     ],
     "correct": 0,
-    "prompt": "Whose disappointment would make you most likely to retreat? What do you fear losing?"
+    "prompt": "Whose disappointment would make you most likely to retreat? What do you fear losing?",
+    "concept": "A public decision can hurt most through the private relationships attached to it.",
+    "explanation": "An accusation from a stranger and a disappointed call from an old colleague can exert quite different pressure. Explaining away the decision to each friend might have relieved Selecky’s discomfort while undermining the position she had taken publicly. Bearing the reaction meant allowing people to remain unhappy with her without cutting off their access to her."
   },
   {
     "title": "When is an issue ripe?",
@@ -54,7 +60,9 @@ const cases = [
       "Whether you personally have spent enough hours on the issue."
     ],
     "correct": 0,
-    "prompt": "What already has the people whose help you need fully occupied?"
+    "prompt": "What already has the people whose help you need fully occupied?",
+    "concept": "Ripeness describes the willingness of the people involved to give a problem sustained attention. It varies across groups and over time.",
+    "explanation": "The chapter offers four clues. Consider what else is competing for attention, how directly people experience the consequences, how much learning the issue requires and what those in authority are doing about it. Each can explain a different kind of delay. An issue can already be urgent for one faction while another has barely encountered it."
   },
   {
     "title": "The effect of direct experience",
@@ -68,7 +76,9 @@ const cases = [
       "The strike was originally organized to demand the reorganization plan."
     ],
     "correct": 0,
-    "prompt": "What direct experience has changed how people understand your issue?"
+    "prompt": "What direct experience has changed how people understand your issue?",
+    "concept": "Direct experience can change the political importance of facts people have known for a long time.",
+    "explanation": "The disruption made dependence on postal workers visible to people who had taken reliable delivery for granted. A pay dispute and a proposal to reorganize the service were different issues. Once ordinary routines broke down, however, people had a reason to examine the operation of the service itself. The opening extended beyond the original demand."
   },
   {
     "title": "How much learning is required?",
@@ -82,7 +92,9 @@ const cases = [
       "The volunteers could mandate immediate company-wide adoption."
     ],
     "correct": 0,
-    "prompt": "What do people still need to understand before they can judge the choice themselves?"
+    "prompt": "What do people still need to understand before they can judge the choice themselves?",
+    "concept": "Readiness can develop through repeated encounters with an idea that initially seems peripheral to the main business.",
+    "explanation": "IBM employees could understand a demonstration long before they could imagine reorganizing a profitable business around it. Each new participant had to relate the technology to customers, revenue and established commitments. Progress over five years depended on many such decisions. An early failure to win the attention of the whole company told only part of the story."
   },
   {
     "title": "Creating the opportunity",
@@ -96,7 +108,9 @@ const cases = [
       "Organizers generated urgency in Selma, while postal reformers used an opening from a pay dispute."
     ],
     "correct": 1,
-    "prompt": "Is the opening you need likely to arise on its own? Who would bear the costs of trying to create it?"
+    "prompt": "Is the opening you need likely to arise on its own? Who would bear the costs of trying to create it?",
+    "concept": "The judgment that a political opportunity has yet to arrive is itself open to intervention.",
+    "explanation": "Johnson was judging the demands already placed on Congress. Organizers were working on another part of the situation, the public’s understanding of what happened to Black citizens who tried to vote. Events in Selma altered the pressures reaching Washington. A judgment about timing that made sense under one set of conditions could change when people helped create new ones."
   },
   {
     "title": "Focus attention without losing the issue",
@@ -110,7 +124,9 @@ const cases = [
       "By the amount of attention the person attracts, whatever its focus."
     ],
     "correct": 0,
-    "prompt": "Which specific issue should others remember after your intervention? What might distract them from it?"
+    "prompt": "Which specific issue should others remember after your intervention? What might distract them from it?",
+    "concept": "A break with routine can signal that ordinary ways of dealing with a problem have failed. Its value depends on where attention goes next.",
+    "explanation": "A different meeting place can interrupt managerial habits. A theatrical gesture can make a familiar budget item newsworthy. But a performance can become the whole story, just as an angry outburst can leave people discussing the speaker’s temper. Holding attention requires watching which issue people are talking about once the surprise has passed."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

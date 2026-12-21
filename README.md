@@ -135,6 +135,18 @@ It **warns** about chapter folders not in `site.json`, top-level folders that lo
 aren't in `site.json`, and two chapters sharing a `localStorage` key (every chapter shares one
 origin on github.io, so their saved progress would mix).
 
+## Leadership reader
+
+Use the built site to open the reader. Choose **Read the full PDF** on the Leadership
+page and select your 281-page copy of *Leadership on the Line, With a New Preface*.
+**Remember PDF** stores a copy in IndexedDB for this browser and site. **Forget PDF**
+removes the stored copy and the page bookmark. The original file stays on your device.
+The chapter notes and exercises work without the PDF.
+
+For topics with `book_reader` enabled, the build copies the reader and Mozilla PDF.js
+into the topic and each chapter. The renderer in `_pages/templates/pdfjs/` comes from
+`pdfjs-dist` 5.6.205 (legacy build, Apache 2.0). The book is never part of the build.
+
 ## First-time setup
 
 ```bash

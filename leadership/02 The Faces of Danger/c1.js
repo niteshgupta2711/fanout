@@ -12,7 +12,9 @@ const cases = [
       "They require an organized effort to remove someone from office."
     ],
     "correct": 0,
-    "prompt": "When a difficult issue disappeared from discussion, where did attention go?"
+    "prompt": "When a difficult issue disappeared from discussion, where did attention go?",
+    "concept": "The four dangers are easiest to distinguish by tracing what happens to attention.",
+    "explanation": "Marginalization confines a person’s voice to a narrow territory. Diversion gives that person something else to do. Attack makes the person’s fitness or motives the urgent question. Seduction offers a reward for serving someone else’s expectations. The immediate relief can be real even though the original difficulty remains. A group can move between these responses as pressure builds."
   },
   {
     "title": "Marginalization through a special role",
@@ -26,7 +28,9 @@ const cases = [
       "Everyone must now take equal responsibility for change."
     ],
     "correct": 0,
-    "prompt": "Who has become synonymous with one concern? Who else has work to do on it?"
+    "prompt": "Who has become synonymous with one concern? Who else has work to do on it?",
+    "concept": "Being recognized as the expert on a neglected issue can transfer responsibility for it away from everyone else.",
+    "explanation": "Once colleagues can predict who will speak and what she will say, they can hear her contribution as the position of a particular interest. When she speaks about other subjects, they may wonder why she is straying outside her field. The organization has both a visible champion for change and a way of keeping the issue out of its ordinary decisions."
   },
   {
     "title": "The Aquarium’s growing program",
@@ -40,7 +44,9 @@ const cases = [
       "Access across the institution still required cooperation and change elsewhere."
     ],
     "correct": 1,
-    "prompt": "Where is an initiative thriving in isolation? What has changed outside it?"
+    "prompt": "Where is an initiative thriving in isolation? What has changed outside it?",
+    "concept": "An organization can enlarge a special program while keeping its central practices intact.",
+    "explanation": "The second summer brought thirty interns. Space was scarce, and some volunteers resented doing similar work without pay. Those tensions exposed questions about who could afford to volunteer and how the institution allocated opportunities. Treating them solely as difficulties for the program director would spare the rest of the Aquarium from examining its own arrangements."
   },
   {
     "title": "Helping others sideline you",
@@ -54,7 +60,9 @@ const cases = [
       "The congregation’s attachment to the old leadership arrangement."
     ],
     "correct": 1,
-    "prompt": "Which change are you helping others postpone because the present arrangement is familiar?"
+    "prompt": "Which change are you helping others postpone because the present arrangement is familiar?",
+    "concept": "Marginalization is particularly hard to detect when cooperation feels generous and respectful.",
+    "explanation": "The departing rabbi embodied continuity for people accustomed to turning to him for guidance. By accommodating the delay, the incoming rabbi helped everyone postpone the experience of turning to someone new. Each concession could seem considerate in isolation. Together they prevented the successor from establishing the relationships through which he could actually do the job."
   },
   {
     "title": "Diversion through promotion",
@@ -68,7 +76,9 @@ const cases = [
       "The new responsibilities reduced the pressure created in the earlier roles."
     ],
     "correct": 1,
-    "prompt": "What would a new assignment take you away from?"
+    "prompt": "What would a new assignment take you away from?",
+    "concept": "Diversion often arrives as an attractive opportunity to exercise more influence.",
+    "explanation": "An editor can affect many stories but may lose the public voice of a columnist. A consultant can visit many schools but no longer demonstrates, day after day, what a different school can achieve. The authors follow each person’s original purpose through the promotion. A broader jurisdiction can leave someone with fewer practical means of advancing that purpose."
   },
   {
     "title": "Diversion at the top",
@@ -82,7 +92,9 @@ const cases = [
       "What filled her calendar versus what she set out to accomplish."
     ],
     "correct": 1,
-    "prompt": "Compare your calendar with the issue you hoped to advance. Whose priorities occupied the time?"
+    "prompt": "Compare your calendar with the issue you hoped to advance. Whose priorities occupied the time?",
+    "concept": "People with extensive formal power can surrender control of their attention one reasonable appointment at a time.",
+    "explanation": "The requests came from people entitled to a response. Each meeting had a reason to be on Elizabeth’s calendar. What disappeared was time for the work she had come to do. The six-month conversation made visible something that was hard to see from inside any single busy day. Her agency had effectively set her agenda for her."
   },
   {
     "title": "Attack and the contested label",
@@ -96,7 +108,9 @@ const cases = [
       "Agreement that every criticism of her scholarship was malicious."
     ],
     "correct": 0,
-    "prompt": "If a personal label dominates a discussion, which underlying question has disappeared?"
+    "prompt": "If a personal label dominates a discussion, which underlying question has disappeared?",
+    "concept": "A personal attack can replace a public disagreement with a contest over who deserves to be heard.",
+    "explanation": "A proposal about how minorities might secure effective representation became a test of the nominee’s acceptability. The label was brief enough to repeat. Explaining the underlying argument required time and attention that were rapidly vanishing. Defending her reputation and exploring the strengths and weaknesses of the proposal had become two different tasks."
   },
   {
     "title": "Seduction by your own side",
@@ -110,7 +124,9 @@ const cases = [
       "Their opposition to your underlying purpose is always stronger than outsiders’ opposition."
     ],
     "correct": 0,
-    "prompt": "What might your closest supporters need to hear that could cost you their approval?"
+    "prompt": "What might your closest supporters need to hear that could cost you their approval?",
+    "concept": "Seduction works through a need the person already feels, including the wish to be valued by people whose cause matters deeply to them.",
+    "explanation": "In the governor’s office, Linsky enjoyed being the advocates’ indispensable connection to power. Their dependence gave him standing with them while making his contributions to colleagues sound increasingly predictable. The alternative would have involved disappointing his friends by asking them to build a wider base of support. His need for their approval made that harder to do."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

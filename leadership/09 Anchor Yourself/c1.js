@@ -12,7 +12,9 @@ const cases = [
       "Examining a reaction to the role without making it a verdict on your whole identity."
     ],
     "correct": 1,
-    "prompt": "What do people expect from your position? Which part of you do they rarely encounter in that role?"
+    "prompt": "What do people expect from your position? Which part of you do they rarely encounter in that role?",
+    "concept": "A role is partly made of other people’s expectations. Those expectations can follow the position from one occupant to the next.",
+    "explanation": "People may speak carefully to someone who controls assignments, laugh at that person’s jokes or blame them for a decision made elsewhere. Taking all of this personally makes praise intoxicating and dissent threatening. Separating person from position creates room to examine what the response reveals about the responsibilities of the office."
   },
   {
     "title": "Stanton and former allies",
@@ -26,7 +28,9 @@ const cases = [
       "She sustained a commitment through rejection and shifts in allegiance."
     ],
     "correct": 1,
-    "prompt": "Which commitment would still matter if a former ally stopped approving of your role?"
+    "prompt": "Which commitment would still matter if a former ally stopped approving of your role?",
+    "concept": "Former allies can oppose a new demand even when the relationships formed in an earlier struggle were genuine.",
+    "explanation": "Stanton’s long campaign made immediate acceptance an unreliable measure of the worth of her work. People who had shared one cause differed over what should come next. Sustaining a commitment through repeated defeats required a source of judgment that could survive both the withdrawal of support and the absence of a victory within her lifetime."
   },
   {
     "title": "The risk belongs to a role too",
@@ -40,7 +44,9 @@ const cases = [
       "What other people have entrusted to the role."
     ],
     "correct": 1,
-    "prompt": "Who else depends on your capacity to continue in your role?"
+    "prompt": "Who else depends on your capacity to continue in your role?",
+    "concept": "The distinction between self and role also limits the risks someone is entitled to take on behalf of others.",
+    "explanation": "A person can decide that a danger is personally bearable. The people who depend on that person’s public role may stand to lose a great deal more. In discussing Rabin, the authors ask readers to include the value of his continuing presence to the peace process in assessing what protection the role required."
   },
   {
     "title": "Heifetz at home",
@@ -54,7 +60,9 @@ const cases = [
       "He could infer the entire cause of the behavior immediately."
     ],
     "correct": 0,
-    "prompt": "When did the need to defend yourself last crowd out curiosity about the other person?"
+    "prompt": "When did the need to defend yourself last crowd out curiosity about the other person?",
+    "concept": "A parent can be deeply involved in a child’s life and still misread resistance to a limit as a verdict on the relationship.",
+    "explanation": "Once Heifetz felt personally insulted, the children had to deal with his anger as well as the original issue. Remaining in the parental role allowed him to hold a boundary and stay available long enough to hear what had prompted the behavior. The distinction changed what the children had to pay attention to."
   },
   {
     "title": "Ferraro and the public question",
@@ -68,7 +76,9 @@ const cases = [
       "The questions about family finances and the challenge represented by her candidacy."
     ],
     "correct": 1,
-    "prompt": "What larger issue might be represented by the role you occupy in a dispute?"
+    "prompt": "What larger issue might be represented by the role you occupy in a dispute?",
+    "concept": "A public figure can answer a factual accusation thoroughly and still leave unresolved the larger question the audience associates with that person.",
+    "explanation": "The authors see a wider struggle about women’s choices, family responsibilities and public power behind the scrutiny of Ferraro’s marriage. An exhaustive account of financial details could address the stated allegations. It gave voters little help with the changed expectations her candidacy represented. She could speak to that issue from a position few others occupied."
   },
   {
     "title": "What an ally can give",
@@ -82,7 +92,9 @@ const cases = [
       "It guarantees that every personal disclosure is free of competing interests."
     ],
     "correct": 0,
-    "prompt": "Who can explain another faction’s concerns? Who can be candid with you about your own conduct?"
+    "prompt": "Who can explain another faction’s concerns? Who can be candid with you about your own conduct?",
+    "concept": "An ally and a confidant each offer a form of honesty. The difference lies in what each person must protect when interests diverge.",
+    "explanation": "An ally may have obligations to colleagues that limit what can be held in confidence. A confidant can listen to doubts, anger or discouragement with the speaker’s well-being foremost in mind. The authors suggest making that need explicit. An old friend outside the immediate contest may be able to hear what a partner inside it cannot."
   },
   {
     "title": "Sara and Don",
@@ -96,7 +108,9 @@ const cases = [
       "Shared commitment to the issue implied personal backing under pressure."
     ],
     "correct": 1,
-    "prompt": "Are you expecting the same relationship to supply political support and private reassurance? Where could those interests diverge?"
+    "prompt": "Are you expecting the same relationship to supply political support and private reassurance? Where could those interests diverge?",
+    "concept": "The more isolated someone feels at work, the easier it is to turn a promising professional alliance into the only available place for personal support.",
+    "explanation": "Sara and Don had reasons to trust one another about design. That shared purpose did not settle what either would do if their opportunities diverged. The chapter separates the value of their collaboration from the wisdom of relying on it for personal safety. Trust about one undertaking need not settle every question of trust."
   },
   {
     "title": "Sanctuary every day",
@@ -110,7 +124,9 @@ const cases = [
       "It restored a part of his identity outside professional demands."
     ],
     "correct": 1,
-    "prompt": "What place or practice restores you outside your working role? Protect time for it today."
+    "prompt": "What place or practice restores you outside your working role? Protect time for it today.",
+    "concept": "The balcony and the sanctuary serve different purposes. On the balcony you remain occupied with the group. In sanctuary you can recover parts of yourself that the group rarely sees.",
+    "explanation": "School pickup worked because the children had their own urgent interests and expected their father to join them. The transition happened gradually as he listened. Protecting that time involved real decisions about travel and committees. The authors emphasize daily renewal because the pull of a demanding role is itself renewed every day."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

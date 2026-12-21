@@ -12,7 +12,9 @@ const cases = [
       "Cynicism replacing innocence."
     ],
     "correct": 0,
-    "prompt": "Which of those respectable explanations have you used for closing yourself off?"
+    "prompt": "Which of those respectable explanations have you used for closing yourself off?",
+    "concept": "Three defenses can quietly change what someone in authority is able to perceive.",
+    "explanation": "The table on PDF page 255 pairs each loss with its respectable explanation. Cynicism passes for realism, arrogance for knowledge and callousness for experience. Each provides short-term protection. Each also removes a source of information, whether a possibility nobody has tried, an objection the expert missed or a cost borne by someone with little power."
   },
   {
     "title": "Realism and cynicism",
@@ -26,7 +28,9 @@ const cases = [
       "It guarantees a more complete account of what could happen."
     ],
     "correct": 0,
-    "prompt": "What possibility have you ruled out partly because hoping for it feels costly?"
+    "prompt": "What possibility have you ruled out partly because hoping for it feels costly?",
+    "concept": "Cynicism settles the question of what people are capable of before they have a chance to show it.",
+    "explanation": "A person who assumes that every offer conceals self-interest may sometimes be proved right. The protection becomes costly when the same explanation is applied to every act of generosity or courage. The person can stop inviting others to attempt anything demanding. Low expectations then help produce the very behavior that seems to justify them."
   },
   {
     "title": "The open heart as a way of listening",
@@ -40,7 +44,9 @@ const cases = [
       "It keeps you from experiencing conflicting feelings."
     ],
     "correct": 0,
-    "prompt": "What might you learn about someone’s loss if you stopped evaluating their usefulness to your plan?"
+    "prompt": "What might you learn about someone’s loss if you stopped evaluating their usefulness to your plan?",
+    "concept": "The chapter’s image of an open heart concerns how much of another person’s experience someone is willing to hear.",
+    "explanation": "Heifetz describes sitting in a church on a Jewish holy day, conscious of a history of persecution. Reflecting on suffering in that unfamiliar setting led him to consider what it means to accompany someone through danger. A leader who cannot promise relief may still be able to stay present and understand what the other person is enduring."
   },
   {
     "title": "Innocence and the unusual idea",
@@ -54,7 +60,9 @@ const cases = [
       "A history of disagreement makes every future suggestion reliable."
     ],
     "correct": 0,
-    "prompt": "Which idea did you dismiss because it sounded strange? What possibility did it contain?"
+    "prompt": "Which idea did you dismiss because it sounded strange? What possibility did it contain?",
+    "concept": "Innocence here is the ability to entertain a possibility before familiarity has ruled it out.",
+    "explanation": "An idea borrowed from another setting can sound absurd to people who know every constraint of the present one. Playfulness gives them time to explore what might transfer and what would have to change. This connects the final chapter to the preface. Adapting an inheritance requires enough respect to preserve what matters and enough imagination to vary the rest."
   },
   {
     "title": "Limits without callousness",
@@ -68,7 +76,9 @@ const cases = [
       "A person can act on a difficult judgment and still feel its human cost."
     ],
     "correct": 1,
-    "prompt": "Where do you need a pause to recover your capacity to feel another person’s loss?"
+    "prompt": "Where do you need a pause to recover your capacity to feel another person’s loss?",
+    "concept": "Compassion leaves a decision maker able to feel the loss a decision causes. It also extends to people who would be hurt by continued inaction.",
+    "explanation": "Keeping a person in a job can impose costs on coworkers and the people they serve. Dismissal concentrates an immediate loss on one individual. The speaker in the chapter continues to feel that pain. Acknowledging the need for recovery after such decisions offers a way to remain responsive the next time a different person’s future is at stake."
   },
   {
     "title": "Curiosity after success",
@@ -82,7 +92,9 @@ const cases = [
       "Success can shelter assumptions from challenge."
     ],
     "correct": 1,
-    "prompt": "Which belief have you stopped treating as open to question?"
+    "prompt": "Which belief have you stopped treating as open to question?",
+    "concept": "Expertise becomes a liability when the experience of winning an argument takes the place of testing an explanation.",
+    "explanation": "The account of McNamara raises the question of when doubt becomes available. Later reflection may reveal assumptions that seemed like facts while decisions were being made. Curiosity has particular value while there is still time to revise a course of action. A person with authority may have to make room for questions others are reluctant to raise."
   },
   {
     "title": "The physicians Medtronic avoided",
@@ -96,7 +108,9 @@ const cases = [
       "Learning from people who saw weaknesses that supporters might overlook."
     ],
     "correct": 1,
-    "prompt": "What do your sharpest critics know that supporters may miss? What is at stake for those critics?"
+    "prompt": "What do your sharpest critics know that supporters may miss? What is at stake for those critics?",
+    "concept": "A label can end an inquiry before the people with the most useful objections have been heard.",
+    "explanation": "Calling critics by their connection to a competitor explained away their dissatisfaction. Removing the label and inviting those physicians in changed what engineers could learn about their products. The example connects curiosity with the political advice in chapter 4. Staying close to opponents gives their experience a chance to change your understanding of the work."
   },
   {
     "title": "A final act of leadership",
@@ -110,7 +124,9 @@ const cases = [
       "It shows attention to others’ loss and the possibility of contribution without an official position."
     ],
     "correct": 1,
-    "prompt": "Whose experience of a difficult change have you yet to ask about? How could you make room to listen?"
+    "prompt": "Whose experience of a difficult change have you yet to ask about? How could you make room to listen?",
+    "concept": "The closing story returns leadership to a family relationship in which the central loss cannot be prevented.",
+    "explanation": "By speaking with each grandchild separately, Linsky’s father made room for each to describe what mattered in a life that would continue after his death. He could pass on experience and listen at the same time. The family still had to face the loss. His remaining influence lay in helping them do so with a clearer connection to one another and to what he valued."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

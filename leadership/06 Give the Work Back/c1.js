@@ -12,7 +12,9 @@ const cases = [
       "The values and factions represented by the individuals."
     ],
     "correct": 1,
-    "prompt": "What choice between priorities might be hiding inside a complaint about personality?"
+    "prompt": "What choice between priorities might be hiding inside a complaint about personality?",
+    "concept": "A dispute between two officials can represent a conflict between the purposes their offices serve.",
+    "explanation": "A settlement that restores courtesy between the officials may satisfy a superior worried about bad publicity. Their departments still have to reconcile the competing values behind their positions. Treating the disagreement as a personality problem relieves everyone else of responsibility for deciding what should take priority when those values collide again."
   },
   {
     "title": "The last play",
@@ -26,7 +28,9 @@ const cases = [
       "Who would pass the ball for that play."
     ],
     "correct": 0,
-    "prompt": "After an immediate success, what tension between people remains unresolved?"
+    "prompt": "After an immediate success, what tension between people remains unresolved?",
+    "concept": "The Bulls faced two problems on different clocks. Only one of them had to be solved in the remaining seconds of the game.",
+    "explanation": "Jackson had the authority and tactical knowledge to substitute a player. Waiting for a team discussion would have wasted the chance to score. The successful shot then created an opportunity to overlook the injury to the team. Winning settled the result of the game while leaving the players’ ability to rely on one another in doubt."
   },
   {
     "title": "The dressing room",
@@ -40,7 +44,9 @@ const cases = [
       "An outside arbitrator was best placed to rebuild the players’ relationships for them."
     ],
     "correct": 0,
-    "prompt": "Who needs to speak directly to whom for a conflict to be worked through?"
+    "prompt": "Who needs to speak directly to whom for a conflict to be worked through?",
+    "concept": "After the game the coach used his authority to locate the problem among the people whose relationship had been damaged.",
+    "explanation": "A reprimand from Jackson could have turned the incident into a dispute between player and coach. The silence he allowed made room for Cartwright to describe what the refusal meant to a teammate. That testimony carried a kind of authority the coach could not supply. The players heard the cost of the decision from someone who shared it."
   },
   {
     "title": "Macael and the terms of help",
@@ -54,7 +60,9 @@ const cases = [
       "Local authorship and agreement across the parties."
     ],
     "correct": 1,
-    "prompt": "What help could you offer while leaving the central choice with the people affected?"
+    "prompt": "What help could you offer while leaving the central choice with the people affected?",
+    "concept": "The terms on which help is offered can change what people have to learn in order to receive it.",
+    "explanation": "Sanchez required unanimous agreement to begin and on each element of the plan. Employers and unions could no longer settle for winning the agency to their side. Each needed the others’ consent. His agency could provide coordination and access to resources while the community had to build its own capacity to reach agreements."
   },
   {
     "title": "Observation",
@@ -68,7 +76,9 @@ const cases = [
       "The tension rose after Bob spoke."
     ],
     "correct": 1,
-    "prompt": "Describe a change in a conversation using only what participants could have seen or heard."
+    "prompt": "Describe a change in a conversation using only what participants could have seen or heard.",
+    "concept": "An observation brings a piece of shared experience into view while leaving its explanation open.",
+    "explanation": "Identifying the sequence gives participants something they can verify or correct. People may agree that the room grew tense after Bob spoke and still disagree about whether his words, his position or an older dispute mattered most. That separation gives the group a starting point for inquiry without requiring it to accept anyone’s theory."
   },
   {
     "title": "Question",
@@ -82,7 +92,9 @@ const cases = [
       "It asks others to begin by accepting the speaker’s hidden assumption."
     ],
     "correct": 1,
-    "prompt": "Which of your questions contains a conclusion you have yet to state openly?"
+    "prompt": "Which of your questions contains a conclusion you have yet to state openly?",
+    "concept": "A genuine question leaves the answer in doubt for the person asking it.",
+    "explanation": "If the speaker has already decided that Bob was offensive, a question that assumes offense invites people to defend or condemn him. Asking what changed in the room leaves open the possibility that the speaker missed something. The group’s willingness to answer depends in part on whether its account could actually change the questioner’s mind."
   },
   {
     "title": "Interpretation",
@@ -96,7 +108,9 @@ const cases = [
       "Treat any strong reaction as confirmation that you were right."
     ],
     "correct": 0,
-    "prompt": "What meaning are you adding to the sequence you observed? What response would make you reconsider?"
+    "prompt": "What meaning are you adding to the sequence you observed? What response would make you reconsider?",
+    "concept": "Offering an interpretation adds a proposed explanation to the evidence. It also increases the speaker’s exposure.",
+    "explanation": "Naming a long-running dispute may help people connect episodes they have been treating as separate. It can also make them feel accused of concealing their motives. Presenting the connection as a possibility gives others room to refine it. Their response becomes another observation from which the speaker can reassess the situation."
   },
   {
     "title": "Action and unintended messages",
@@ -110,7 +124,9 @@ const cases = [
       "The intended message determines how every audience will respond."
     ],
     "correct": 0,
-    "prompt": "What did you mean your last intervention to convey? What did other people appear to hear?"
+    "prompt": "What did you mean your last intervention to convey? What did other people appear to hear?",
+    "concept": "An action communicates through what other people see and experience, including effects its author did not intend.",
+    "explanation": "Different audiences could see opposition to the war, a threat to public order or both in the same events. The chapter ends by returning to the balcony. Once an intervention has been made, its author has to stop advocating long enough to see what people are actually responding to and where responsibility for the issue now rests."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

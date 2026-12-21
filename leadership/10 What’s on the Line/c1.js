@@ -12,7 +12,9 @@ const cases = [
       "How can survival become the sole purpose of leading?"
     ],
     "correct": 0,
-    "prompt": "What difference would make a particular risk worthwhile to you?"
+    "prompt": "What difference would make a particular risk worthwhile to you?",
+    "concept": "Surviving a difficult undertaking matters partly because it keeps open the possibility of serving a purpose.",
+    "explanation": "The strategies in earlier chapters can help a person remain influential. They cannot decide what that influence is for. Awareness that time is limited changes the measure of a successful career. Preserving a position at every cost could consume the years in which holding it might have made a difference to someone else."
   },
   {
     "title": "Who matters in the moment?",
@@ -26,7 +28,9 @@ const cases = [
       "They had the same formal mandate and the same kind of technical problem."
     ],
     "correct": 0,
-    "prompt": "Whose future are you concerned about when you speak up?"
+    "prompt": "Whose future are you concerned about when you speak up?",
+    "concept": "Attachment helps explain why people take risks that look unreasonable when evaluated solely in terms of their own safety or advancement.",
+    "explanation": "Maggie’s neighbors were also people with whom she shared a history. IBM’s internal critics cared about the future of an institution whose habits they were challenging. In both accounts, concern about what might happen to others supplied a reason to risk disapproval from those very people. Opposition and attachment could coexist."
   },
   {
     "title": "Love in organizational life",
@@ -40,7 +44,9 @@ const cases = [
       "It shows that financial results can fully measure personal meaning."
     ],
     "correct": 0,
-    "prompt": "Who benefits from the work behind a result you are proud of?"
+    "prompt": "Who benefits from the work behind a result you are proud of?",
+    "concept": "The authors use love to describe the satisfaction of contributing to lives beyond one’s own, including lives encountered indirectly through work.",
+    "explanation": "A device maker can describe its work through sales, efficiency and returns to investors. It can also trace a device to someone able to live differently because of it. Bill George keeps that person in view. This account of purpose gives engineers, managers and others a way to understand what their separate tasks contribute to together."
   },
   {
     "title": "The myth of measurement",
@@ -54,7 +60,9 @@ const cases = [
       "Using relevant measurements to inform practical decisions."
     ],
     "correct": 0,
-    "prompt": "Choose a number you rely on. What decision can it inform, and what human significance lies beyond it?"
+    "prompt": "Choose a number you rely on. What decision can it inform, and what human significance lies beyond it?",
+    "concept": "Measurement helps allocate scarce resources. The difficulty begins when the same measures are used to decide how much a life or contribution means.",
+    "explanation": "Comparing the reach or cost of two programs can guide a funding decision. It cannot establish the full significance of an encounter to the people who took part. The authors trace a consequence for people leaving prominent roles. If only comparable scale will count, many available ways to serve can become invisible."
   },
   {
     "title": "A gesture at first base",
@@ -68,7 +76,9 @@ const cases = [
       "It gave his public gesture credibility among players and fans."
     ],
     "correct": 1,
-    "prompt": "What small action would carry extra meaning because of the place you occupy in a group?"
+    "prompt": "What small action would carry extra meaning because of the place you occupy in a group?",
+    "concept": "A moment that barely registers in the record of a career can matter profoundly because of who witnessed it and when it happened.",
+    "explanation": "Greenberg’s move from Detroit to a struggling Pittsburgh team looked like a disappointing end to a distinguished career. It also put him at first base opposite Robinson in the year baseball’s color barrier was broken. Public concern from a respected opposing player carried a message that a private expression of goodwill could not have conveyed in the same way."
   },
   {
     "title": "The grandchildren’s signatures",
@@ -82,7 +92,9 @@ const cases = [
       "It questions whether the scale of an earlier career sets the standard for future meaning."
     ],
     "correct": 1,
-    "prompt": "Which contribution would you value even if it looked small beside your previous achievements?"
+    "prompt": "Which contribution would you value even if it looked small beside your previous achievements?",
+    "concept": "An accomplishment can mean something different to the people it connects than it means to a professional audience.",
+    "explanation": "The visitor wanted the grandchildren’s signatures in the book dedicated to them. The request changed who occupied the center of the occasion. A published work that might have been another credential became a record of a relationship across generations. The value of sharing a fascination with the stars required no comparison with a surgeon’s earlier work."
   },
   {
     "title": "Form and substance",
@@ -96,7 +108,9 @@ const cases = [
       "Securing a desired title settles what makes a life worthwhile."
     ],
     "correct": 0,
-    "prompt": "Which role has become part of your identity? What purpose does it let you serve?"
+    "prompt": "Which role has become part of your identity? What purpose does it let you serve?",
+    "concept": "The form of a contribution is the particular office, activity or gesture through which it is expressed. Its meaning can survive the loss of that form.",
+    "explanation": "Lear wanted love expressed in a form he could recognize and compare. The display he demanded interfered with his ability to recognize affection. Something similar happens when a person comes to identify usefulness with holding a particular office. Losing the office can then feel like losing the capacity to matter to others."
   },
   {
     "title": "Another form of contribution",
@@ -110,7 +124,9 @@ const cases = [
       "How the commitment might find another form."
     ],
     "correct": 1,
-    "prompt": "If your current position ended, what other form could your contribution take?"
+    "prompt": "If your current position ended, what other form could your contribution take?",
+    "concept": "A change of role can make some kinds of service impossible while opening others that would have been difficult within the old position.",
+    "explanation": "A former president can work alongside volunteers on a house or enter a dispute in a different capacity from a sitting head of state. Carter’s example returns the chapter to its opening problem. A person can care intensely about a particular role and still locate the purpose worth protecting in the people the work reaches."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

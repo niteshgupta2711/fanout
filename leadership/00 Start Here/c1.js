@@ -12,7 +12,9 @@ const cases = [
       "She lacks an estimate of the size of the acquisition."
     ],
     "correct": 0,
-    "prompt": "Which assumption is everyone counting on today? What question would bring it into the room?"
+    "prompt": "Which assumption is everyone counting on today? What question would bring it into the room?",
+    "concept": "The numbers in a merger can look persuasive long before the people who must deliver the promised results have learned to work together.",
+    "explanation": "In the introduction the deal is worth a hundred billion dollars. With so much invested in finishing it, the banker can expect a warmer reception for helping close the deal than for testing its premise. The very moment when her question could still affect the decision is the moment when her colleagues have most to lose by listening."
   },
   {
     "title": "A pattern close to home",
@@ -26,7 +28,9 @@ const cases = [
       "He brings neighboring parents together to support another family."
     ],
     "correct": 0,
-    "prompt": "Recall a conversation you keep having. How do you help it repeat?"
+    "prompt": "Recall a conversation you keep having. How do you help it repeat?",
+    "concept": "Leadership can start by changing your own part in a familiar exchange.",
+    "explanation": "The dinner argument has become predictable. Each participant can tell a story about what the others do wrong. By seeking help, the father makes his own participation open to examination. The neighbor’s weekly coffee gathering works differently. It gives parents a continuing relationship through which they can notice and respond to the needs of a widowed father and his children."
   },
   {
     "title": "What people ask of authority",
@@ -40,7 +44,9 @@ const cases = [
       "Both parties have reasons to avoid confronting the trade-offs."
     ],
     "correct": 1,
-    "prompt": "What answer are people asking you to supply? What choice would they still have to make?"
+    "prompt": "What answer are people asking you to supply? What choice would they still have to make?",
+    "concept": "Authority rests on an exchange. People grant someone influence in return for services they value, especially direction and protection in uncertain times.",
+    "explanation": "The preface uses climate change to show how the bargain can go wrong. A citizen can want action while depending on a job or a pattern of consumption the action would threaten. A politician can win support by leaving this tension unspoken. Both can then blame the other when the problem persists."
   },
   {
     "title": "What survives a transformation",
@@ -54,7 +60,9 @@ const cases = [
       "Its success elsewhere means it needs to be introduced at full scale."
     ],
     "correct": 0,
-    "prompt": "Name a practice under pressure. What value inside it deserves to survive?"
+    "prompt": "Name a practice under pressure. What value inside it deserves to survive?",
+    "concept": "For Heifetz and Linsky, conservation is central to adaptation. An organism survives a changed environment because much of what it already has still works.",
+    "explanation": "The preface applies that reasoning to cultures. A practice developed elsewhere may depend on relationships that took years to build. Transplanting its visible procedures can strip existing arrangements of their value before anything can take their place. The resulting rejection can make a good idea look unworkable. Understanding what people already rely on is part of designing the change."
   },
   {
     "title": "Build the conditions for negotiation",
@@ -68,7 +76,9 @@ const cases = [
       "Their previous positions made them neutral by definition."
     ],
     "correct": 0,
-    "prompt": "Whose relationship with an opposing group might help people stay in conversation?"
+    "prompt": "Whose relationship with an opposing group might help people stay in conversation?",
+    "concept": "A negotiation begins well before adversaries sit down together. Each side needs reasons to believe the other will stay engaged when painful concessions come up.",
+    "explanation": "Santos’s history of fighting the guerrillas gave him standing with people who might otherwise have doubted his intentions. Other governments could reach people he could barely approach. The parties could put different kinds of trust to work in the same process even while they remained divided over the terms of peace."
   },
   {
     "title": "Who has done the learning?",
@@ -82,7 +92,9 @@ const cases = [
       "The negotiating parties had never reached an agreement."
     ],
     "correct": 0,
-    "prompt": "Who will live with a decision but has had little part in reaching it?"
+    "prompt": "Who will live with a decision but has had little part in reaching it?",
+    "concept": "People who spend years wrestling with a compromise can forget what it looked like to them at the beginning.",
+    "explanation": "At the negotiating table, people repeatedly encounter their adversaries’ fears, limits and accounts of injury. A voter encounters a finished proposal that may require accepting losses or forgiving past violence. The difference helps explain why presenting the details of a hard-won agreement cannot, by itself, reproduce the experience through which negotiators came to accept it."
   },
   {
     "title": "Adaptation in your own life",
@@ -96,7 +108,9 @@ const cases = [
       "The activity carries part of his identity."
     ],
     "correct": 1,
-    "prompt": "What activity feels inseparable from who you are? What underlying value makes it precious?"
+    "prompt": "What activity feels inseparable from who you are? What underlying value makes it precious?",
+    "concept": "The preface brings the argument down to the scale of one person growing older. Even when the facts are plain, the meaning of a change can take time to absorb.",
+    "explanation": "Running carries a history of discipline and self-respect. A substitute form of exercise might meet a physical need while leaving that history untouched. Linsky describes having to decide which claims on his time and energy still deserve priority. Some losses can be accommodated, some can be repaired and some must be grieved."
   },
   {
     "title": "How the authors revised their advice",
@@ -110,7 +124,9 @@ const cases = [
       "Find partners once and give all of them the same task and message."
     ],
     "correct": 0,
-    "prompt": "For the issue you chose, whose loyalties need to be understood before you make a request?"
+    "prompt": "For the issue you chose, whose loyalties need to be understood before you make a request?",
+    "concept": "In the new preface the authors revisit three chapters together. The political work of chapter 4 affects how much conflict people can sustain in chapter 5 and what they can take on in chapter 6.",
+    "explanation": "A colleague who agrees in private may have to answer to a profession, a team or a family. Those ties shape the size and timing of a request. Strengthening the relationships first can help the group bear disagreement later. Each response to an initial request supplies information for deciding what to try next."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

@@ -3,7 +3,7 @@
 const dailyKey = 'fanout-leadership-daily-v1';
 const lessons = COURSE[0].lessons.filter(lesson => !lesson.practice);
 const tasks = [
-  ['study', 'Read the passage', 'Recall the case before opening the interpretation.'],
+  ['study', 'Read the passage', 'Read the source pages or chapter notes, then recall the case in your own words.'],
   ['observe', 'Get on the balcony', 'Observe one exchange, including your own part in it. What did you actually see or hear?'],
   ['try', 'Return to the conversation', 'Use the selected question to guide what you ask, say or do. Notice how others respond.'],
   ['reflect', 'Reassess', 'What changed your interpretation? What remains for the people involved to work through?'],
@@ -76,7 +76,7 @@ function showWeek(section, now) {
 
 function mountPracticeDay() {
   const main = document.getElementById('main');
-  const lesson = lessons.find(item => '#' + item.key === location.hash);
+  const lesson = lessons.find(item => '#' + item.key === location.hash.replace(/-check$/, ''));
   if (lesson) {
     const block = main.querySelector('.rule');
     if (!block || block.querySelector('.choose-practice')) return;
@@ -92,8 +92,7 @@ function mountPracticeDay() {
     return;
   }
   const daily = location.hash === '#daily';
-  const onGuide = COURSE[0].num === '00' && (!location.hash || location.hash === '#home');
-  if (!daily && !onGuide) return;
+  if (!daily) return;
   const hero = main.querySelector('.hero');
   if (!hero) return;
   if (available) loadDays();
@@ -122,7 +121,7 @@ function mountPracticeDay() {
     <ol class="practice-week"></ol><p class="fmt" role="status"></p>
     <details class="practice-history"><summary>Revisit earlier questions</summary></details>
     <p class="fmt">Practice prompts apply the chapter to your experience. For observation and reassessment, see PDF pages 80–83 and 168. For daily sanctuary, see pages 233–235.</p>
-    <p><a href="#review">Review this workbook</a> · <a href="#home">Lesson list</a></p>`;
+    <p><a href="#review">Review this workbook</a> · <a href="#home">Chapter notes</a></p>`;
   const time = section.querySelector('time');
   time.dateTime = date;
   time.textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -130,6 +129,9 @@ function mountPracticeDay() {
   section.querySelector('.daily-focus p').textContent = focus.prompt;
   const jump = section.querySelector('.daily-focus a');
   jump.textContent = focus.chapter + ' · PDF ' + focus.pages;
+  if (window.bookReader && typeof focus.pages === 'string' && /\d/.test(focus.pages)) {
+    jump.insertAdjacentHTML('afterend', window.bookReader.links(focus.pages));
+  }
   if (focus.chapter === META.title && lessons.some(item => item.key === focus.key)) {
     jump.href = '#' + focus.key;
   } else {

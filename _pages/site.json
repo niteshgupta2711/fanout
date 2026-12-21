@@ -37,7 +37,8 @@
       "folder": "leadership",
       "slug": "leadership",
       "title": "Leadership",
-      "lead": "Practice leading change, managing conflict and developing people through eleven chapter workbooks based on Leadership on the Line.",
+      "book_reader": true,
+      "lead": "Read your copy of Leadership on the Line here. Each chapter pairs study notes and cases from the book with practice for your own work.",
       "chapters": [
         {"folder": "00 Start Here", "slug": "start-here", "title": "Start Here · Daily Practice", "notes": "Course guide", "published": true},
         {"folder": "01 The Heart of Danger", "slug": "heart-of-danger", "title": "The Heart of Danger", "notes": "Part 1 · The Challenge", "published": true},

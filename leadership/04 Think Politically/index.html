@@ -164,20 +164,6 @@ body.navopen #toc{transform:none}
   .top .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .top .menu, .top .rqb { flex-shrink: 0; }
 }
-.reading-list { display: grid; list-style: none; margin: 0; }
-.sheet .reading-list { padding: 0; }
-.reading-list a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 3px 12px;
-  text-decoration: none;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.reading-list a:hover b { text-decoration: underline; }
-.reading-list small { color: var(--muted); font-variant-numeric: tabular-nums; }
-.reading-list .lv { grid-column: 2; grid-row: 1 / span 2; }
 #daily-practice { margin: 30px 0; border-block: 1px solid var(--line); padding: 24px 0 10px; }
 #daily-practice h2 { margin: 0; }
 #daily-practice time { color: var(--muted); font-size: 15px; }
@@ -192,16 +178,8 @@ body.navopen #toc{transform:none}
 .practice-week progress { display: block; width: 100%; height: 12px; accent-color: var(--green); }
 .choose-practice { margin-top: 14px; }
 .sheet .goal { font-size: 15px; margin-bottom: 18px; }
-.sheet .ex ol { margin-bottom: 0; }
-.sheet .ex .pr { font-style: italic; }
 .sheet .ck { border: 1px solid var(--line); }
 .sheet .rule { border: none; }
-.sheet .fmt + .big2 { margin-top: 16px; }
-@media (max-width: 520px) {
-  .reading-list a { display: block; }
-  .reading-list small { display: block; }
-  .reading-list .lv { margin-top: 6px; }
-}
 .book-passage {
   margin: 20px 0;
   border-left: 3px solid var(--green);
@@ -209,8 +187,6 @@ body.navopen #toc{transform:none}
   font: 600 21px/1.38 var(--serif);
 }
 .book-passage footer { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 8px; }
-.sheet .ex > .tg { font-size: 16px; }
-.sheet .ex ol:has(li[hidden]:first-child) { margin: 0; }
 #daily-practice .fmt { margin-bottom: 16px; }
 #daily-practice .daily-renewal { margin-top: 18px; color: var(--muted); }
 .practice-history { margin-bottom: 14px; }
@@ -218,6 +194,15 @@ body.navopen #toc{transform:none}
 .practice-history summary::before { content: "▸"; }
 .practice-history[open] summary::before { content: "▾"; }
 .practice-history p { font-size: 16px; }
+.study-section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.study-section h2 { margin: 6px 0 14px; font-size: clamp(26px,3vw,32px); }
+.note-number { font: 700 14px/1.5 var(--sans); color: var(--green); letter-spacing: .02em; }
+.study-prose { font: 400 clamp(18px,1.6vw,20px)/1.65 Georgia,serif; overflow-wrap: break-word; }
+.study-prose p { margin: 0 0 1em; }
+.chapter-actions { margin-top: 14px; }
+.check-link, .chapter-actions { font: 700 16px/1.6 var(--sans); }
+.daily-focus .book-links { margin: 10px 0 0; }
+@media print { .book-links, .chapter-actions, .check-link { display:none; } }
 </style>
 </head>
 <body>

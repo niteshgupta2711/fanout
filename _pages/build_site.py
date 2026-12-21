@@ -135,7 +135,8 @@ def inject_before_body_end(doc: str, snippet: str) -> str:
     return doc + snippet if idx == -1 else doc[:idx] + snippet + "\n" + doc[idx:]
 
 
-def write_reading_page(page: Path, doc: str, *, missing_page: bool = False, home: bool = False) -> None:
+def write_reading_page(page: Path, doc: str, *, missing_page: bool = False,
+                       home: bool = False, book_reader: bool = False) -> None:
     style, script, image, _ = READING_ASSETS
     if missing_page:
         # GitHub Pages can serve this document at any depth.
@@ -149,6 +150,14 @@ def write_reading_page(page: Path, doc: str, *, missing_page: bool = False, home
                 continue
             shutil.copyfile(TEMPLATES / asset, page.parent / asset)
         head = f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
+    if book_reader:
+        # Each chapter gets a local PDF.js renderer. The book stays on the reader's device.
+        for asset in ("book-reader.css", "book-reader.js", "pdfjs/LICENSE",
+                      "pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs"):
+            target = page.parent / asset
+            target.parent.mkdir(exist_ok=True)
+            shutil.copyfile(TEMPLATES / asset, target)
+        head += '<link rel="stylesheet" href="book-reader.css">\n<script src="book-reader.js"></script>\n'
     idx = doc.lower().rfind("</head>")
     if idx == -1:
         doc = head + doc
@@ -293,7 +302,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             doc = page.read_text(encoding="utf-8")
             doc = set_title(doc, f'{c["title"]} · {subj["title"]}')
             doc = inject_before_body_end(doc, nav)
-            write_reading_page(page, doc)
+            write_reading_page(page, doc, book_reader=subj.get("book_reader", False))
 
         cards = "\n".join(course_card.substitute(
             href=f'{c["slug"]}/', title=esc(c["title"]),
@@ -302,7 +311,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         ) for c in courses)
         write_reading_page(s_out / "index.html", load_template("topic.html").substitute(
             site_title=esc(site_title), title=esc(subj["title"]),
-            lead=esc(subj.get("lead", "")), cards=cards))
+            lead=esc(subj.get("lead", "")), cards=cards), book_reader=subj.get("book_reader", False))
         subjects_out.append((subj, courses))
 
     cards = "\n".join(subject_card.substitute(

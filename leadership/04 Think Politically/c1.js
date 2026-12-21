@@ -12,7 +12,9 @@ const cases = [
       "Support and understanding across important constituencies."
     ],
     "correct": 1,
-    "prompt": "Whose help would give you access to a view your own group rarely hears?"
+    "prompt": "Whose help would give you access to a view your own group rarely hears?",
+    "concept": "Political isolation can grow quietly as a person’s formal authority increases.",
+    "explanation": "Hard work had given Ivester command of the business. It could also keep him occupied with matters he could master alone. A board member with reservations or a colleague who senses gathering opposition offers a different kind of knowledge. A chief executive needs relationships strong enough for people to deliver that news while there is still time to respond."
   },
   {
     "title": "Sara’s allies in the newsroom",
@@ -26,7 +28,9 @@ const cases = [
       "The editor had supported the initial hire."
     ],
     "correct": 0,
-    "prompt": "Who could continue your work if your role ended? What do they already own?"
+    "prompt": "Who could continue your work if your role ended? What do they already own?",
+    "concept": "A sponsor can authorize a redesign. People involved in daily editorial decisions determine how far it reaches.",
+    "explanation": "Design affected the space available for reporting and the relative standing of those who wrote and those who presented the news. Sara needed partners who could speak credibly about journalistic quality inside groups where her own expertise might be discounted. A partner brings both a perspective on the work and access to other relationships."
   },
   {
     "title": "An ally’s other obligations",
@@ -40,7 +44,9 @@ const cases = [
       "He now had time and reason to act for a constituency that could lose jobs."
     ],
     "correct": 1,
-    "prompt": "Which competing obligation might make a partner hesitate to support you?"
+    "prompt": "Which competing obligation might make a partner hesitate to support you?",
+    "concept": "An ally represents people who are absent from the meeting. What looks like a private conversation between friends can therefore have consequences for an entire department.",
+    "explanation": "Tom treated advance notice as an act of trust. Bill understood it as time in which to act on an obligation to his staff. Their friendship could survive precisely because Bill made the conflict explicit. Loyalty to a colleague could coexist with organized opposition to one of that colleague’s proposals."
   },
   {
     "title": "The neighbors Pete avoided",
@@ -54,7 +60,9 @@ const cases = [
       "Spending too much time listening to the neighborhood before the first hearing."
     ],
     "correct": 0,
-    "prompt": "Which conversation do you keep postponing because you expect it to be uncomfortable?"
+    "prompt": "Which conversation do you keep postponing because you expect it to be uncomfortable?",
+    "concept": "Opponents can identify the losses that enthusiastic supporters have the least reason to notice.",
+    "explanation": "The first two residents offered Pete an early indication of what the neighborhood might resist. By the time roughly forty people were organized, residents had formed relationships and commitments around stopping the project. Earlier contact offered no guarantee of consent. It would have allowed specific concerns to enter the design while choices were still open."
   },
   {
     "title": "The uncommitted middle",
@@ -68,7 +76,9 @@ const cases = [
       "Proof that the people in the middle have already chosen a side."
     ],
     "correct": 0,
-    "prompt": "Retell a conflict with yourself in it. Where did one of your actions make the pattern easier to repeat?"
+    "prompt": "Retell a conflict with yourself in it. Where did one of your actions make the pattern easier to repeat?",
+    "concept": "People who have yet to choose sides watch how fairly the costs of change are distributed.",
+    "explanation": "A leader’s account often begins with what other people must learn. Those listening may know exactly how the leader helped produce current conditions. Naming that contribution gives them a reason to believe their own shortcomings can be discussed without making them bear all the blame. It also identifies a change the leader has the power to begin."
   },
   {
     "title": "The founder’s own adjustment",
@@ -82,7 +92,9 @@ const cases = [
       "Practices tied to Wexner’s success and identity were now in question."
     ],
     "correct": 1,
-    "prompt": "Which habit that earned you trust earlier might constrain you now?"
+    "prompt": "Which habit that earned you trust earlier might constrain you now?",
+    "concept": "A founder’s strengths can become part of the problem as a business grows beyond the conditions in which those strengths developed.",
+    "explanation": "Wexner’s sporting comparison captures the extent of the loss. Someone who has spent years mastering baseball is being asked to play football. The consultant’s findings called into question practices associated with almost thirty years of growth. Accepting the diagnosis meant becoming a learner again in the very enterprise that testified to his expertise."
   },
   {
     "title": "Model the cost",
@@ -96,7 +108,9 @@ const cases = [
       "Both relied on an explanation from a position of authority to restore confidence."
     ],
     "correct": 0,
-    "prompt": "What cost of a change are you asking others to bear? Where does the same standard apply to you?"
+    "prompt": "What cost of a change are you asking others to bear? Where does the same standard apply to you?",
+    "concept": "People assess a proposed standard by seeing whether it applies to those with the power to make exceptions.",
+    "explanation": "Avram put himself close to the working conditions employees feared. Patterson faced the embarrassment of having his own drunk-driving arrest covered by the newspaper. Both actions made a claim credible through personal exposure. Readers and employees could see how the person exercising authority behaved when the standard became costly to him."
   },
   {
     "title": "When someone cannot come along",
@@ -110,7 +124,9 @@ const cases = [
       "A requirement to remove everyone who expressed reluctance."
     ],
     "correct": 0,
-    "prompt": "What loss would you most want to deny when describing the cost of a change?"
+    "prompt": "What loss would you most want to deny when describing the cost of a change?",
+    "concept": "A transition can close off roles in which valued colleagues have made real contributions.",
+    "explanation": "The departing executive’s silence interrupted the prospect of an easy declaration of unity. His resignation made the cost of the new direction visible. The chapter asks leaders to acknowledge both the person’s past contribution and the limits of the accommodation now possible. People who remain will remember how the organization treated someone whose service once mattered."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,

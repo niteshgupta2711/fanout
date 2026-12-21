@@ -81,7 +81,7 @@ function updateTop() {
   document.getElementById('rq').textContent = q ? 'Review (' + q + ')' : 'Review';
 }
 function drawToc(cur) {
-  let h = '<a class="tm' + (cur === 'home' ? ' on' : '') + '" href="#home">Lesson list</a>';
+  let h = '<a class="tm' + (cur === 'home' ? ' on' : '') + '" href="#home">Chapter notes</a>';
   C.forEach(ch => {
     const open = C.length === 1 || (cur && cur.indexOf(ch.id + '-') === 0);
     h += '<details class="tc"' + (open ? ' open' : '') + '><summary><span class="tn">' + ch.num + '</span><span class="tt">' + ch.title + '</span><span class="tk">' + ch.lessons.filter(isDone).length + '/' + ch.lessons.length + '</span></summary><ol>';
@@ -115,23 +115,10 @@ function blockHtml(bl, i) {
     case 'rule': return '<div class="rule"><b class="tg">' + bl[1] + '</b><div>' + bl[2] + '</div></div>';
     case 'trap': return '<aside class="trap"><b class="tg">Watch out</b><div>' + bl[1] + '</div></aside>';
     case 'viz': return '<figure class="fig"><div class="vzh" data-b="' + i + '"></div>' + (bl[2] ? '<figcaption>' + bl[2] + '</figcaption>' : '') + '</figure>';
-    case 'ex': return '<section class="ex" data-b="' + i + '"><b class="tg">' + bl[1] + '</b><div>' + bl[2] + '</div><ol>' + bl[3].map(s => '<li hidden>' + s + '</li>').join('') + '</ol><p class="pr">Pause to consider what happened and why it mattered.</p><div class="bt"><button type="button" class="b1"></button><button type="button" class="ghost b2">Read both parts</button></div></section>';
     case 'ck': return '<section class="ck" data-b="' + i + '" id="' + bl.id + '"></section>';
     default: return '';
   }
 }
-function mountEx(el) {
-  const li = [...el.querySelectorAll('li')], b1 = el.querySelector('.b1'), b2 = el.querySelector('.b2'), pr = el.querySelector('.pr');
-  let k = 0;
-  const lab = () => {
-    if (k >= li.length) { b1.hidden = true; b2.hidden = true; pr.hidden = true; return; }
-    b1.textContent = 'Read part ' + (k + 1) + ' of ' + li.length;
-  };
-  b1.addEventListener('click', () => { if (li[k]) li[k].hidden = false; k++; lab(); });
-  b2.addEventListener('click', () => { li.forEach(x => { x.hidden = false; }); k = li.length; lab(); });
-  lab();
-}
-
 function mountCheck(el, ck, id, ctx) {
   ctx = ctx || {};
   const prev = st.c[id] || {};
@@ -212,17 +199,26 @@ function markDone(ls) {
   const dn = document.getElementById('dn'); if (dn) dn.hidden = false;
   updateTop(); drawToc(ls.key);
 }
+function bookLinks(pages, chapter = false) {
+  return window.bookReader ? window.bookReader.links(pages, chapter) : '';
+}
+
 function viewLesson(ls) {
   st.last = ls.key; save();
   const ch = ls.ch, i = ALL.indexOf(ls), prev = ALL[i - 1], next = ALL[i + 1];
   const nLessons = ch.lessons.filter(x => !x.practice).length;
   let h = '<article class="sheet">';
-  h += '<p class="crumb"><a href="#home">Lesson list</a><span>›</span>' + ch.num + ' ' + ch.title + '<span>›</span>' + (ls.practice ? 'Practice set' : 'Lesson ' + (ls.li + 1) + ' of ' + nLessons) + '</p>';
+  h += '<p class="crumb"><a href="#home">Chapter notes</a><span>›</span>' + ch.num + ' ' + ch.title + '<span>›</span>' + (ls.practice ? 'Practice set' : 'Lesson ' + (ls.li + 1) + ' of ' + nLessons) + '</p>';
   h += '<span class="lv L' + ls.lv + '">' + LV[ls.lv] + '</span><h1>' + ls.title + '</h1>';
-  if (ls.goal) h += '<p class="goal">' + ls.goal + '</p>';
-  h += ls.practice ? practiceHtml(ls) : (ls.b || []).map(blockHtml).join('');
+  if (ls.goal && (ls.practice || !window.bookReader)) h += '<p class="goal">' + ls.goal + '</p>';
+  if (ls.practice) h += practiceHtml(ls);
+  else {
+    h += bookLinks(ls.pages, true);
+    h += '<div class="study-prose">' + ls.notes.map(blockHtml).join('') + '</div>';
+    h += ls.b.map((block, index) => index < ls.notes.length ? '' : blockHtml(block, index)).join('');
+  }
   h += '<div class="done" id="dn"' + (isDone(ls) ? '' : ' hidden') + '>' + (ls.practice ? 'Practice set complete ✓' : 'Lesson complete ✓') + '</div>';
-  h += '<nav class="pn" aria-label="Lesson navigation">' + (prev ? '<a class="bk" href="#' + prev.key + '">← Back</a>' : '<a class="bk" href="#home">← Lesson list</a>');
+  h += '<nav class="pn" aria-label="Lesson navigation">' + (prev ? '<a class="bk" href="#' + prev.key + '">← Back</a>' : '<a class="bk" href="#home">← Chapter notes</a>');
   h += next ? '<a class="nx" id="nx" href="#' + next.key + '">' + (next.ch !== ch ? 'Next chapter: ' + next.ch.num + ' ' + next.ch.title : 'Next: ' + next.title) + ' →</a>' : '<a class="nx" id="nx" href="#review">Finish: open your review queue →</a>';
   h += '</nav></article>';
   main.innerHTML = h;
@@ -231,7 +227,6 @@ function viewLesson(ls) {
   main.querySelectorAll('[data-b]').forEach(el => {
     const bl = ls.b[+el.dataset.b];
     if (bl[0] === 'viz' && VIZ[bl[1]]) { try { VIZ[bl[1]](el, bl[3] || {}); } catch (e) { el.textContent = 'This picture could not be drawn.'; } }
-    else if (bl[0] === 'ex') mountEx(el);
     else if (bl[0] === 'ck') mountCheck(el, bl[1], bl.id, { done: resolve });
   });
   if (ls.practice) {
@@ -246,35 +241,27 @@ function viewHome() {
   const n = ALL.length, d = ALL.filter(isDone).length;
   const firstOpen = ALL.find(x => !isDone(x)) || ALL[0];
   const cont = BY[st.last] && !isDone(BY[st.last]) ? BY[st.last] : firstOpen;
-  let h = '<article class="sheet">';
-  const heading = isDone(cont) ? 'Revisit' : st.last ? 'Continue with' : 'Start with';
-  const rows = ALL.map(lesson => {
-    const pages = lesson.pages ? 'PDF ' + lesson.pages : lesson.practice.length + ' questions';
-    const check = isDone(lesson) ? ' ✓' : '';
-    return '<li><a href="#' + lesson.key + '"><b>' + lesson.title + check + '</b>' +
-      '<small>' + pages + '</small><span class="lv L' + lesson.lv + '">' +
-      LV[lesson.lv] + '</span></a></li>';
-  });
-  h += `<div class="hero solo">
-    <h1>${TITLE}</h1>
-    <p class="lead">${META.lead}</p>
-    <blockquote class="book-passage">“${META.passage.text}”
-      <footer>Heifetz and Linsky · PDF p. ${META.passage.page}</footer>
-    </blockquote>
-    <p class="fmt">${META.source}</p>
-    <p class="big2">${d} of ${n} sections complete</p>
-    <div class="pbar"><i style="width:${100 * d / n}%"></i></div>
-    <p><a href="#${cont.key}">${heading} ${cont.title}</a> · <a href="#daily">Daily practice</a></p>
-  </div>
-  <h2>Lessons and practice</h2>
-  <ol class="reading-list">${rows.join('')}</ol>
-  <p class="fmt">Progress and review items are saved in this browser for this workbook.</p></article>`;
-  main.innerHTML = h;
+  const sections = ALL.filter(ls => ls.notes).map((ls, i) =>
+    '<section class="study-section"><span class="note-number">Lesson ' + (i + 1) + (window.bookReader ? '' : ' · PDF ' + ls.pages) + '</span>' +
+    '<h2>' + ls.title + '</h2>' + bookLinks(ls.pages) +
+    '<div class="study-prose">' + ls.notes.map(blockHtml).join('') + '</div>' +
+    '<a class="check-link" href="#' + ls.key + '-check">' +
+    (isDone(ls) ? 'Revisit practice ✓' : 'Practice this lesson →') + '</a></section>');
+  main.innerHTML = '<article class="sheet"><div class="hero solo">' +
+    '<span class="note-number">Leadership on the Line · ' + (C[0].num === '00' ? 'Preface and introduction' : 'Chapter ' + C[0].num) + '</span>' +
+    '<h1>' + TITLE + '</h1>' + bookLinks(META.pages, true) +
+    '<div class="study-prose"><p>' + META.intro + '</p></div>' +
+    '<blockquote class="book-passage">“' + META.passage.text + '”<footer>Heifetz and Linsky · PDF p. ' + META.passage.page + '</footer></blockquote>' +
+    '<p class="fmt">' + META.source + '</p>' +
+    '<p class="chapter-actions"><a href="#' + cont.key + '">' + (d === n ? 'Revisit ' : st.last ? 'Continue with ' : 'Open lesson · ') +
+    cont.title + '</a> · <a href="#daily">Daily practice</a></p></div>' +
+    sections.join('') +
+    '<nav class="pn"><a class="bk" href="#daily">Daily practice</a><a class="nx" href="#c1-practice">Chapter practice →</a></nav></article>';
 }
 
 function viewReview() {
   const items = reviewItems();
-  let h = '<article class="sheet"><p class="crumb"><a href="#home">Lesson list</a><span>›</span>Review</p><h1>Review queue</h1>';
+  let h = '<article class="sheet"><p class="crumb"><a href="#home">Chapter notes</a><span>›</span>Review</p><h1>Review queue</h1>';
   h += '<p class="goal">Try the questions you missed or revealed again from memory. A check you now answer correctly leaves the queue.</p>';
   if (!items.length) h += '<p class="empty">Nothing to review yet. Every question you miss, or open the solution for, lands here.</p>';
   h += '<div id="rv"></div><h2>Mixed quiz</h2><p>Eight random check questions from lessons you have finished (or from the whole course if you have finished fewer than eight). Mixing topics is what makes recall stick.</p><div class="bt"><button type="button" id="mq">Start a mixed quiz</button></div><div id="mx"></div></article>';
@@ -311,7 +298,8 @@ function viewReview() {
 }
 
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+  const hash = location.hash.slice(1);
+  const h = hash.replace(/-check$/, '') || 'home';
   toggleMenu(false);
   if (h === 'daily') {
     main.innerHTML = '<article class="sheet"><div class="hero solo"></div></article>';
@@ -321,7 +309,13 @@ function route() {
   else if (BY[h]) { viewLesson(BY[h]); drawToc(h); document.title = BY[h].title + ' · ' + TITLE; }
   else { viewHome(); drawToc('home'); document.title = TITLE; }
   updateTop();
-  window.scrollTo(0, 0);
+  window.bookReader?.updateResume();
+  const check = hash.endsWith('-check') && main.querySelector('.ck');
+  if (check) {
+    check.tabIndex = -1;
+    check.focus({ preventScroll: true });
+    check.scrollIntoView({ block: 'start' });
+  } else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 document.querySelectorAll('.brand').forEach(b => { b.textContent = TITLE; });

@@ -12,7 +12,9 @@ const cases = [
       "The community filled the room before Lois committed to weekly meetings."
     ],
     "correct": 0,
-    "prompt": "What might early attendance or silence conceal about the difficulty of the work?"
+    "prompt": "What might early attendance or silence conceal about the difficulty of the work?",
+    "concept": "Lois makes a meeting possible long before anyone is willing to be seen attending it.",
+    "explanation": "Each week Lois arranged the chairs and stayed for two hours. When Maggie described her as alone, Lois understood the circle differently. Her ancestors were present to her. This connection to the community’s past helped sustain a change that some of its living members found threatening. The story already contains a central tension of the chapter, between belonging to a group and challenging its ways."
   },
   {
     "title": "Technical work",
@@ -26,7 +28,9 @@ const cases = [
       "Revising deeply held beliefs about how fast to enter a market."
     ],
     "correct": 0,
-    "prompt": "Which part of your problem can someone already solve with existing expertise?"
+    "prompt": "Which part of your problem can someone already solve with existing expertise?",
+    "concept": "The test for technical work is whether someone already has the know-how and authority to carry it out. Difficulty, expense and urgency tell us little about that distinction.",
+    "explanation": "The legal remedy solved a genuine problem for IBM. It also offered a tempting stopping point. Once the unauthorized display disappeared, the evidence that a competitor understood a new means of reaching customers could disappear from management’s attention with it. A successful technical response can make the need for further work harder to see."
   },
   {
     "title": "Adaptive work",
@@ -40,7 +44,9 @@ const cases = [
       "Sending a formal demand about the Olympic results."
     ],
     "correct": 0,
-    "prompt": "Whose habits or beliefs would have to change even after the immediate fix?"
+    "prompt": "Whose habits or beliefs would have to change even after the immediate fix?",
+    "concept": "An adaptive challenge changes who has to do the work. Specialists may identify a threat years before the people whose decisions sustain the old pattern are ready to act.",
+    "explanation": "An engineer could demonstrate an internet service. Business units still had to decide whether to risk existing sources of revenue, move at a different speed and collaborate across familiar boundaries. IBM’s previous success gave people good reasons to trust the old routines. Their very competence made the new lesson harder to learn."
   },
   {
     "title": "Why authority gets trapped",
@@ -54,7 +60,9 @@ const cases = [
       "It could delay engagement with the deeper public conflict."
     ],
     "correct": 1,
-    "prompt": "Where are you expected to offer relief? Which difficult question might that relief postpone?"
+    "prompt": "Where are you expected to offer relief? Which difficult question might that relief postpone?",
+    "concept": "A person in authority earns trust by bringing order to a crisis. That success can deepen the expectation that the same person will absorb every future difficulty.",
+    "explanation": "Mahuad’s government faced immediate decisions about banks, currency and public spending. Even an excellent program would take time and impose unequal costs. People would still have to confront who would bear those costs and how opportunity was distributed. Every hour devoted to an emergency measure was an hour the president could scarcely spend engaging competing groups in those choices."
   },
   {
     "title": "Leading beyond a job description",
@@ -68,7 +76,9 @@ const cases = [
       "People outside the top office mobilized others around a change in business assumptions."
     ],
     "correct": 1,
-    "prompt": "What question in your area reaches beyond the way people usually define your role?"
+    "prompt": "What question in your area reaches beyond the way people usually define your role?",
+    "concept": "Formal authority defines a set of permissions. Leadership can begin when someone notices an important problem outside those permissions and finds a way for others to see it.",
+    "explanation": "Grossman brought a computer into an executive setting so people could see the internet in operation. Patrick’s decision about exhibition space created a deadline and a place where scattered efforts could come together. Together they turned private conviction into something colleagues could inspect, join and eventually carry into their own parts of IBM."
   },
   {
     "title": "When crossing a boundary counts",
@@ -82,7 +92,9 @@ const cases = [
       "Whether the action violated an expectation, regardless of its effect."
     ],
     "correct": 0,
-    "prompt": "Would your intended move put the hard choice before those responsible for it?"
+    "prompt": "Would your intended move put the hard choice before those responsible for it?",
+    "concept": "The chapter judges an act of defiance by what it enables other people to confront.",
+    "explanation": "North’s covert activity let a contested policy proceed outside the public process for resolving it. Parks’s act and the organizing around it brought an established practice into public dispute. In both instances someone broke with expectations. In one, the broader community could remain outside a consequential decision. In the other, more people had to decide what they would tolerate and what they would change."
   },
   {
     "title": "Resistance and loss",
@@ -96,7 +108,9 @@ const cases = [
       "The certainty that everyone values the gain equally."
     ],
     "correct": 0,
-    "prompt": "Listen for one thing a person would lose if the change you favor succeeded."
+    "prompt": "Listen for one thing a person would lose if the change you favor succeeded.",
+    "concept": "A proposed improvement has two different time horizons. The loss can be immediate and certain while the benefit lies in an uncertain future.",
+    "explanation": "Return to the opening account of alcoholism. Giving up drinking could also mean giving up a source of consolation and changing friendships organized around it. The community had already experienced changes imposed from outside. The authors use that history to explain why even a promise of better health could awaken fears of yet another loss."
   },
   {
     "title": "Loyalty to the source",
@@ -110,7 +124,9 @@ const cases = [
       "It may stand for a valued relationship or identity."
     ],
     "correct": 1,
-    "prompt": "Whose teaching is tied to a practice you are reconsidering? What would you want to carry forward?"
+    "prompt": "Whose teaching is tied to a practice you are reconsidering? What would you want to carry forward?",
+    "concept": "A habit can carry a relationship inside it. Reconsidering the habit then feels like passing judgment on the person who taught it.",
+    "explanation": "One woman had learned from her father to associate working under another person with surrendering her dignity. That inheritance seemed to leave her a choice between independence and humiliation. Once she could distinguish his concern for her self-respect from his prescription for protecting it, another possibility appeared. She could accept supervision while retaining her own judgment and pride."
   }
 ];
 
@@ -119,7 +135,13 @@ const lessons = cases.map((item, index) => {
     const correct = position === item.correct;
     return [answer, correct, correct ? item.reading : item.development];
   });
+  const notes = [
+    ['p', item.concept],
+    ['p', item.opening + ' ' + item.development],
+    ['p', item.explanation]
+  ];
   return {
+    notes,
     id: 'l' + (index + 1),
     lv: Math.floor(index / 2) + 1,
     title: item.title,
@@ -127,7 +149,8 @@ const lessons = cases.map((item, index) => {
     goal: 'Leadership on the Line · PDF ' + item.pages,
     prompt: item.prompt,
     b: [
-      ['ex', 'The case', item.opening, [item.development, item.reading]],
+      ...notes,
+      ['h', 'Practice'],
       ['ck', {
         k: 'choice',
         q: item.question,
