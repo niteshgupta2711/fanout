@@ -211,7 +211,7 @@ COURSE.push({
         [R`$P=\begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix}$, $D=\operatorname{diag}(2,5)$`, false, R`Columns kept, diagonal swapped: mismatched.`],
         [R`$P=\begin{bmatrix} 1 & 2 \\ 1 & 2 \end{bmatrix}$, $D=\operatorname{diag}(5,5)$`, false, R`$P$ is singular and $5$ is not a double eigenvalue.`]],
         hint: R`Rescaling columns is allowed; mismatching is not.`,
-        sol: R`Only the first: a rescaled eigenvector with the correct eigenvalue.` }],
+        sol: R`The one with columns $(2,2)$ and $(1,-2)$: a rescaled eigenvector, still paired with the correct eigenvalue.` }],
       ['ck', { k: 'num', q: R`A $3\times3$ matrix has distinct eigenvalues $1,2,3$. How many different diagonal matrices $D$ can appear in its diagonalizations?`, a: 6, l: 'count',
         hint: R`$D$ is fixed up to the order of its diagonal.`,
         sol: R`Any ordering of $1,2,3$: $3!=6$.`,
