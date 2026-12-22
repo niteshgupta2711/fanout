@@ -106,7 +106,7 @@ COURSE.push({
         [R`$0.2X_1 + 0.3X_2 + 0.5X_3$`, true, R`Weights add to 1, so the expectation is $\mu$.`],
         [R`$0.5X_1 + 0.5X_2 + 0.5X_3$`, false, R`Weights add to 1.5, giving $1.5\mu$.`],
         [R`$X_1X_2$`, false, R`For independent $X_i$, $E[X_1X_2] = \mu^2$, not $\mu$.`]],
-        hint: R`Add the weights.`, sol: R`Only the first has weights summing to 1.` }]
+        hint: R`Add the weights.`, sol: R`The weights must add up to 1. Only $0.2 + 0.3 + 0.5$ does.` }]
     ]},
     { id: 'l7', lv: 2, title: 'Changing units', goal: 'Transform a mean and its standard error under a change of units.', b: [
       ['p', R`If every observation is converted by the same linear rule $Y_i = aX_i + b$ (Celsius to Fahrenheit, dollars to euros), the sample mean converts by the same rule. Spreads (standard deviations and standard errors) scale by $|a|$, and the shift $b$ has no effect on them.`],
