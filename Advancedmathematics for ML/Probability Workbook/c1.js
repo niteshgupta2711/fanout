@@ -200,7 +200,7 @@ COURSE.push({
       ['p', R`Axiom 3 allows <b>countably many</b> disjoint pieces: a list $A_1, A_2, A_3, \dots$. Then $P\big(\bigcup A_i\big)$ is the limit of the partial sums. These partial sums only increase and never pass 1, so the limit always exists.`],
       ['an', R`Pouring a litre of water into an endless row of cups: a half-litre, then a quarter, then an eighth. No single cup is full, but the cups together hold the whole litre.`],
       ['rule', 'Countable additivity and continuity', R`For disjoint $A_1, A_2, \dots$: $$P\Big(\bigcup_{i=1}^\infty A_i\Big) = \lim_{n\to\infty}\sum_{i=1}^n P(A_i).$$ For any countable partition $\{H_i\}$ of $\Omega$: $P(A) = \lim_{n\to\infty}\sum_{i=1}^n P(A\cap H_i)$. Consequence (continuity): if $B_1\subseteq B_2\subseteq\cdots$ then $P(\bigcup B_n) = \lim P(B_n)$.`],
-      ['ex', 'First head on an even toss', R`Toss a fair coin until the first head. Find $P(\text{the first head comes on an even-numbered toss})$.`, [
+      ['ex', 'First head on an even toss', R`Toss a fair coin until the first head. How likely is it that the first head comes on an even-numbered toss?`, [
         R`$P(\text{first head on toss } k) = (1/2)^{k-1}\cdot\frac12 = (1/2)^k$. These events are disjoint.`,
         R`Even tosses: $k = 2, 4, 6, \dots$, so the sum is $\frac14 + \frac1{16} + \frac1{64} + \cdots$.`,
         R`Geometric series with first term $1/4$ and ratio $1/4$: $\dfrac{1/4}{1-1/4} = \dfrac13$.`,
