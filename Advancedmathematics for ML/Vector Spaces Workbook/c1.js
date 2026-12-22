@@ -115,7 +115,7 @@ COURSE.push({
    [R`$\{(1,1),\ (1,-1)\}$`, false, R`Not parallel, so independent.`],
    [R`$\{(2,-4),\ (-3,6)\}$`, true, R`Right: $(-3,6) = -1.5\,(2,-4)$, so $1.5(2,-4) + (-3,6) = \mathbf 0$.`],
    [R`$\{(1,2)\}$`, false, R`A single nonzero vector is independent: $c(1,2) = \mathbf 0$ forces $c = 0$.`]],
-   hint: R`Two vectors are dependent exactly when one is a multiple of the other.`, sol: R`$(-3,6) = -\tfrac32(2,-4)$, so the third set is dependent. The others are independent.` }]
+   hint: R`Two vectors are dependent exactly when one is a multiple of the other.`, sol: R`$(-3,6) = -\tfrac32(2,-4)$, so $\{(2,-4),(-3,6)\}$ is dependent. The other three sets are independent.` }]
 ]},
 { id: 'l8', lv: 2, title: 'The pivot test for independence', goal: 'Test independence by row reducing the matrix whose columns are the vectors.', b: [
  ['p', R`Put the vectors as the columns of $A$ and solve $A\mathbf c = \mathbf 0$ (a <b>homogeneous</b> system: the right side is zero). After row reduction, a column with a <b>pivot</b> (the leading nonzero entry of a row) has its coefficient pinned down. A column without a pivot gives a <b>free variable</b>, which can be set to anything, so nontrivial solutions exist.`],
