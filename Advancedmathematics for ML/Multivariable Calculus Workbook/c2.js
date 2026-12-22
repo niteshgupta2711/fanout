@@ -341,7 +341,7 @@ COURSE.push({
         [R`Continuous partials near $p$ imply $f$ is differentiable at $p$`, true, R`This is the sufficient test.`],
         [R`If both partials exist at $p$, $f$ is continuous at $p$`, false, R`$\frac{xy}{x^2+y^2}$ is a counterexample.`],
         [R`If $f$ is differentiable at $p$, its partials are continuous at $p$`, false, R`The test is sufficient, not necessary; Lesson 14 has a differentiable function with discontinuous partials.`]],
-        hint: R`Which direction does the sufficient test go?`, sol: R`Only the first is a theorem. The other two fail for standard counterexamples.` }]
+        hint: R`Which direction does the sufficient test go?`, sol: R`Continuous partials imply differentiability: that is a theorem. The other two statements fail for standard counterexamples.` }]
     ]},
     { id: 'l11', lv: 3, title: 'Tangent planes and linearization', goal: 'Write the tangent plane to a graph and use it to estimate nearby values.', b: [
       ['p', R`At a point where $f$ is differentiable, the graph has a <b>tangent plane</b>. It contains both coordinate tangent lines. The plane, viewed as a function, is the <b>linearization</b> $L$: the best affine guess for $f$ near the base point.`],
