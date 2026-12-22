@@ -170,12 +170,14 @@ body.navopen #toc{transform:none}
 .sheet table.t th,.sheet table.t td{border:1px solid var(--grid);padding:6px 10px;text-align:left;vertical-align:top}
 .sheet ul,.sheet ol{padding-left:22px}
 </style>
+<link rel="stylesheet" href="kit.css">
 </head>
 <body>
 <header class="top">
 <button type="button" id="menu" class="menu" aria-label="Open the list of lessons">☰ Lessons</button>
 <a class="brand" href="#home">Course</a>
 <div class="prog"><div class="pb"><i id="pf"></i></div><span id="pt"></span></div>
+<a class="rqb ktr" href="#train">Practice</a>
 <a id="rq" class="rqb" href="#review">Review</a>
 </header>
 <div class="shell">
@@ -185,6 +187,7 @@ body.navopen #toc{transform:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script src="viz.js"></script>
+<script src="kit.js"></script>
 <!-- COURSE FILES: meta.js, then figs.js if the course has its own figures, then one file per chapter in order. app.js stays last. -->
 <script src="meta.js"></script>
 <script src="figs11.js"></script>
@@ -194,6 +197,8 @@ body.navopen #toc{transform:none}
 <script src="c4.js"></script>
 <script src="c5.js"></script>
 <script src="c6.js"></script>
+<script src="extra.js"></script>
+<script src="drills.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
