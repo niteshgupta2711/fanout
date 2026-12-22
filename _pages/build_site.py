@@ -31,7 +31,9 @@ TEMPLATE_TITLES = {"", "course", "course title", "untitled"}
 FORBIDDEN_SUFFIXES = {".pdf", ".skill"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:end -->"
-READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-grove.webp", "fanout-focus.mp3")
+READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-focus.mp3")
+HOME_ASSETS = ("fanout-home.css", "fanout-home.js", "fanout-scene-day.webp",
+               "fanout-scene-night.webp", "fanout-scene-map.webp")
 
 
 class BuildError(Exception):
@@ -137,7 +139,7 @@ def inject_before_body_end(doc: str, snippet: str) -> str:
 
 def write_reading_page(page: Path, doc: str, *, missing_page: bool = False,
                        home: bool = False, book_reader: bool = False) -> None:
-    style, script, image, _ = READING_ASSETS
+    style, script, _ = READING_ASSETS
     if missing_page:
         # GitHub Pages can serve this document at any depth.
         css = (TEMPLATES / style).read_text(encoding="utf-8")
@@ -145,11 +147,12 @@ def write_reading_page(page: Path, doc: str, *, missing_page: bool = False,
         head = f"<style>\n{css}</style>\n<script>\n{js}</script>\n"
     else:
         # Each generated chapter can load these assets from its own folder.
-        for asset in READING_ASSETS:
-            if asset == image and not home:
-                continue
+        for asset in READING_ASSETS + (HOME_ASSETS if home else ()):
             shutil.copyfile(TEMPLATES / asset, page.parent / asset)
         head = f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
+        if home:
+            style, script, *_ = HOME_ASSETS
+            head += f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
     if book_reader:
         # Each chapter gets a local PDF.js renderer. The book stays on the reader's device.
         for asset in ("book-reader.css", "book-reader.js", "pdfjs/LICENSE",

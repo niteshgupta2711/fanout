@@ -1,0 +1,136 @@
+/* The landing page: a reader under a tree, at golden hour in light mode and by lantern in dark mode.
+   This file is the still picture, the page's warm colours and the layout. fanout-home.js draws the
+   same painting in motion on top, and reads where it sits from .fanout-home::before. */
+
+.fanout-home {
+  --grove-ink: light-dark(#3b2c21, #f7ecda);
+  --grove-muted: light-dark(#5a4737, #dccdc0);
+  --grove-paper: light-dark(#fffaf0de, #231e2ed1);
+  --grove-line: light-dark(#8f6b4538, #f0c38a38);
+  --grove-accent: light-dark(#7f4d26, #f2c78f);
+  --grove-base: light-dark(#f0e5cc, #211f38);
+  --scene: url("fanout-scene-day.webp");
+  --scene-height: 100vh;
+}
+:root[data-theme="dark"] .fanout-home { --scene: url("fanout-scene-night.webp"); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .fanout-home { --scene: url("fanout-scene-night.webp"); }
+}
+
+/* Plain sky, for the moment before the painting loads and for the space above it on tall screens. */
+.fanout-home::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background: linear-gradient(
+    light-dark(#e6e0cd, #191c32),
+    light-dark(#f0e5cc, #282745) calc(100% - var(--scene-height) * .75));
+}
+.fanout-home::before {
+  content: "";
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  pointer-events: none;
+  width: max(100%, var(--scene-height) * 1.5);
+  aspect-ratio: 3 / 2;
+  background: var(--scene) 0 0 / 100% 100% no-repeat;
+}
+.fanout-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.fanout-scene.is-awake { opacity: 1; transition-duration: 1.4s; }
+
+.fanout-home main { padding-top: clamp(72px, 22vh, 220px); }
+/* A little haze, so leaves and glowing sky fall back behind the words. */
+.fanout-home :is(h1, .lead, .motto) { position: relative; width: fit-content; }
+.fanout-home :is(h1, .lead, .motto)::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+  z-index: -1;
+  background: light-dark(#efe5cdc4, #2a2745a6);
+  filter: blur(18px);
+}
+.fanout-home :is(.lead, .motto)::before { opacity: .7; }
+.fanout-home .lead { text-wrap: balance; }
+.fanout-home .grid { max-width: min(41vw, 580px); }  /* leaves the tea and notebook in view */
+.fanout-home .motto {
+  margin: 0 0 28px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--grove-accent);
+  font: italic 1.25rem/1.4 Georgia, serif;
+}
+.fanout-home .motto p { margin: 0; }
+.fanout-home .card {
+  box-shadow: 0 6px 22px light-dark(#7a552b1c, #0d0a1a52);
+  backdrop-filter: blur(9px);
+  transition: border-color .3s ease, box-shadow .3s ease, translate .3s ease;
+}
+.fanout-home .card:hover,
+.fanout-home .card:focus-visible {
+  translate: 0 -2px;
+  box-shadow: 0 10px 30px light-dark(#a868283b, #ffb76526);
+}
+.fanout-home .fanout-music-toggle[aria-pressed="true"] .fanout-music-icon { color: light-dark(#fffaf0, #2a2130); }
+
+.fanout-home .fanout-study-controls button { background: light-dark(#fffaf0f0, #231e2ef0); }
+
+/* When the scene is moving, the page's colours wait for the sky behind them to turn. */
+.fanout-scene.is-awake ~ main :is(h1, .lead, .motto, .card-title, .card-text, .notes),
+.fanout-scene.is-awake ~ main :is(h1, .lead, .motto)::before,
+.fanout-scene.is-awake ~ .fanout-study-controls button { transition: color .8s ease-in-out 1.2s, background-color .8s ease-in-out 1.2s, border-color .8s ease-in-out 1.2s; }
+.fanout-scene.is-awake ~ main .card {
+  transition: background-color .8s ease-in-out 1.2s, border-color .3s ease, box-shadow .3s ease, translate .3s ease;
+}
+
+.fanout-study-controls .fanout-scene-toggle { width: 44px; padding: 0; justify-content: center; }
+.fanout-study-controls .fanout-scene-toggle[hidden] { display: none; }
+.fanout-scene-toggle span {
+  width: 11px;
+  height: 13px;
+  background: linear-gradient(90deg, var(--grove-accent) 4px, transparent 4px 7px, var(--grove-accent) 7px);
+}
+.fanout-scene-toggle[data-state="paused"] span {
+  margin-inline-start: 2px;
+  background: var(--grove-accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* Tall screens: the painting keeps to the lower part and melts into the sky above it. */
+@media (max-width: 640px), (max-aspect-ratio: 1/1) {
+  .fanout-home { --scene-height: 50vh; }
+  .fanout-home::before { mask-image: linear-gradient(transparent, #000 32%); }
+  .fanout-home main {
+    width: auto;
+    max-width: 620px;
+    margin-inline: clamp(18px, 7vw, 72px);
+    padding-block: 76px calc(var(--scene-height) * .6);
+  }
+  .fanout-home h1 { margin-bottom: 10px; }
+  .fanout-home .lead, .fanout-home .motto { margin-bottom: 18px; }
+  .fanout-home .grid { max-width: none; }
+  .fanout-home .card { padding-block: 10px; }
+}
+@media (max-width: 345px) {
+  .fanout-home .fanout-study-controls { right: 8px; gap: 4px; }
+  .fanout-home .fanout-study-controls button { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fanout-home .card { transition: none; }
+  .fanout-home .card:hover, .fanout-home .card:focus-visible { translate: none; }
+}
+@media print {
+  :root[data-theme] { color-scheme: light; }
+  .fanout-home::after, .fanout-home :is(h1, .lead, .motto)::before, .fanout-scene { display: none; }
+}

@@ -5,12 +5,6 @@
   const scriptUrl = document.currentScript.src;
   let preference;
   let themeSwitch;
-  let breeze;
-
-  function showBreeze() {
-    if (!document.body.classList.contains('fanout-home')) return;
-    breeze.replaceChildren(...Array.from({ length: 4 }, () => document.createElement('span')));
-  }
 
   function addReadingDots() {
     const motion = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
@@ -86,12 +80,8 @@
 
   function applyTheme() {
     const theme = preference || (systemTheme.matches ? 'dark' : 'light');
-    const changed = root.dataset.theme !== theme;
     root.dataset.theme = theme;
-    if (themeSwitch) {
-      themeSwitch.setAttribute('aria-checked', String(theme === 'dark'));
-      if (changed) showBreeze();
-    }
+    if (themeSwitch) themeSwitch.setAttribute('aria-checked', String(theme === 'dark'));
   }
 
   function restoreTheme() {
@@ -189,10 +179,6 @@
         jump.selectedIndex = Array.from(jump.options).findIndex(option => option.defaultSelected);
       });
     }
-    breeze = document.createElement('div');
-    breeze.className = 'fanout-breeze';
-    breeze.setAttribute('aria-hidden', 'true');
-
     themeSwitch = document.createElement('button');
     themeSwitch.type = 'button';
     themeSwitch.className = 'fanout-theme-switch';
@@ -228,8 +214,7 @@
       bot.setAttribute('aria-pressed', String(bot.getAttribute('aria-pressed') !== 'true'));
     });
 
-    document.body.append(breeze, controls, bot);
+    document.body.append(controls, bot);
     applyTheme();
-    showBreeze();
   });
 })();
