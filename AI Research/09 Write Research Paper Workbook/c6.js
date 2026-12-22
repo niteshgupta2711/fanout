@@ -16,7 +16,7 @@ COURSE.push({
    [R`Next, we discuss the ablation study.`, false, R`It announces a topic but makes no point.`],
    [R`Removing the warmup phase accounts for most of the gain.`, true, R`The reader has the result at once.`],
    [R`Ablation studies are common in machine learning.`, false, R`True and useless here.`]],
-   hint: R`Which one could stand alone in a summary?`, sol: R`The second is a statement with content.` }]
+   hint: R`Which one could stand alone in a summary?`, sol: R`“Removing the warmup phase accounts for most of the gain” is a statement with content.` }]
 ]},
 { id: 'l2', lv: 2, title: 'Old before new', goal: 'Order the words in a sentence so that sentences connect.', b: [
  ['p', R`Readers understand a sentence best when it <b>starts</b> with something they already know and <b>ends</b> with what is new. The new thing at the end of one sentence can then open the next one.`],

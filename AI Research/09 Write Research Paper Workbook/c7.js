@@ -95,7 +95,7 @@ COURSE.push({
    [R`The experiments are weak.`, false, R`The authors cannot act on this.`],
    [R`The baseline in Table 1 uses a default learning rate; please tune it with the same 8 trials as the proposed method.`, true, R`It gives the place, the problem and the remedy.`],
    [R`I do not like this topic.`, false, R`Personal taste is not an argument.`]],
-   hint: R`Which one tells the authors what to do?`, sol: R`The second is specific and can be acted on.` }]
+   hint: R`Which one tells the authors what to do?`, sol: R`The comment about the baseline in Table 1 is specific and can be acted on.` }]
 ]},
 { id: 'l6', lv: 3, title: 'Write a rebuttal', goal: 'Answer criticism with evidence, calmly and within the limit.', b: [
  ['p', R`Many venues let you reply to the reviews before the decision. This reply is the <b>rebuttal</b>. Your real audience includes the area chair, who decides and who may read only the summary.`],

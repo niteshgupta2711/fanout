@@ -66,7 +66,7 @@ COURSE.push({
    [R`Loss curves.`, false, R`This names the plot but gives no message.`],
    [R`Our amazing method dominates all baselines.`, false, R`This is praise. It gives no conditions and probably claims too much.`],
    [R`Warmup reduces the final loss at batch sizes above 1,024 and has no visible effect below.`, true, R`It states the finding together with its range.`]],
-   hint: R`Which one tells you what to see?`, sol: R`The third gives the message and its boundary in one sentence.` }]
+   hint: R`Which one tells you what to see?`, sol: R`The caption about warmup and batch sizes gives the message and its boundary in one sentence.` }]
 ]},
 { id: 'l5', lv: 2, title: 'The results paragraph', goal: 'Report an observation with its limits in two sentences.', b: [
  ['p', R`Results describes <b>what happened</b>. It does not explain why (that is Discussion) or how you did it (that is Method). Lead with the answer, then the numbers, then the uncertainty.`],
@@ -83,7 +83,7 @@ COURSE.push({
    [R`B probably wins because its updates explore more directions.`, false, R`This is an explanation. It belongs in Discussion, marked as a hypothesis.`],
    [R`B reached 82.1% (SD 0.4, 5 seeds) and A 80.9% (SD 0.5) after 10 epochs.`, true, R`Observed numbers with their conditions.`],
    [R`We trained with batch size 64 on one GPU.`, false, R`That is Method.`]],
-   hint: R`Results = what was observed.`, sol: R`Only the second reports an observation.` }]
+   hint: R`Results = what was observed.`, sol: R`Only the sentence with the two measured accuracies reports an observation.` }]
 ]},
 { id: 'l6', lv: 2, title: 'A method section that can be repeated', goal: 'Describe an experiment so that someone else could rebuild it.', b: [
  ['p', R`The test for this section: a competent stranger rebuilds your experiment without emailing you.`],
@@ -134,7 +134,7 @@ COURSE.push({
    [R`Smith et al. propose a method for tuning.`, false, R`It describes them but says nothing about you.`],
    [R`Unlike Smith et al., who tune at one model size, we test whether the chosen settings transfer across four sizes.`, true, R`It gives their scope and your difference in one sentence.`],
    [R`Smith et al. fail to consider important issues.`, false, R`Vague and unfriendly. Which issues?`]],
-   hint: R`Look for both “they” and “we”.`, sol: R`The second states precisely what they did and what is new here.` }]
+   hint: R`Look for both “they” and “we”.`, sol: R`“Unlike Smith et al. …” states precisely what they did and what is new here.` }]
 ]},
 { id: 'l9', lv: 2, title: 'The abstract in five sentences', goal: 'Compress the paper into one honest paragraph.', b: [
  ['p', R`Far more people read the abstract than the paper. It must stand on its own: no citations, no undefined abbreviations, and at least one number.`],
@@ -152,7 +152,7 @@ COURSE.push({
    [R`Our method significantly outperforms strong baselines.`, false, R`No number, no task, and “significantly” is undefined.`],
    [R`Across four datasets, our filter lowered validation loss by 0.8–1.4% at equal token budgets (5 seeds each).`, true, R`The size, range, budget and repeats are all there.`],
    [R`Results are presented in Section 4.`, false, R`This wastes the most-read sentence of the paper.`]],
-   hint: R`Which one could you quote to a colleague?`, sol: R`The second gives the effect and its conditions in a single sentence.` }]
+   hint: R`Which one could you quote to a colleague?`, sol: R`The sentence with “0.8–1.4%” gives the effect and its conditions together.` }]
 ]},
 { id: 'l10', lv: 3, title: 'Discussion and limitations', goal: 'Interpret results carefully and state limits that help the reader.', b: [
  ['p', R`Discussion answers: what might explain this, how does it fit with other work, and what should people do differently? Limitations answers: <b>when should the reader not rely on this?</b>`],
@@ -169,7 +169,7 @@ COURSE.push({
    [R`Our study has some limitations that future work may address.`, false, R`This says nothing.`],
    [R`We tested only English text, so languages with richer word forms may behave differently; a multilingual test would show this.`, true, R`It names the limit, its possible effect and a way to resolve it.`],
    [R`Our compute was limited.`, false, R`How could this change the conclusion? That part is missing.`]],
-   hint: R`Look for what, how and resolve.`, sol: R`The second has all three parts.` }]
+   hint: R`Look for what, how and resolve.`, sol: R`The sentence about English text has all three parts.` }]
 ]},
 { id: 'l11', lv: 2, title: 'Titles and conclusions', goal: 'Write a title that can be found and a conclusion that does not just repeat.', b: [
  ['p', R`The title decides who opens the paper. The conclusion decides what they remember.`],
@@ -185,7 +185,7 @@ COURSE.push({
    [R`Pruning Is Harmful`, false, R`Far wider than two models and one kind of harm.`],
    [R`Pruning Hurts Low-Resource Languages More: Evidence from Two Translation Models`, true, R`The finding, the topic words and the scope are all there.`],
    [R`On Some Properties of Neural Networks`, false, R`It hides both the topic and the result.`]],
-   hint: R`Check topic, finding and scope.`, sol: R`The second states the finding and limits it to the evidence.` }]
+   hint: R`Check topic, finding and scope.`, sol: R`The title about low-resource languages states the finding and limits it to the evidence.` }]
 ]}
   ],
   practice: [

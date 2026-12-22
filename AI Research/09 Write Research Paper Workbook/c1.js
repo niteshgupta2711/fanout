@@ -17,7 +17,7 @@ COURSE.push({
    [R`Optimizers are a fascinating area of modern AI.`, false, R`This is an opinion about interest. No experiment could show it to be false.`],
    [R`On this task, method B reached the same loss in 20% fewer steps than method A.`, true, R`It names the task, the methods and the measured amount, so another person can test it.`],
    [R`We worked hard to build a clean and modular codebase.`, false, R`This describes effort. It is not a finding.`]],
-   hint: R`Which one could turn out to be false after an experiment?`, sol: R`Only the second sentence names something measurable. The others cannot be checked by running anything.` }]
+   hint: R`Which one could turn out to be false after an experiment?`, sol: R`The sentence with “20% fewer steps” names something measurable. The others cannot be checked by running anything.` }]
 ]},
 { id: 'l2', lv: 1, title: 'The words you need first', goal: 'Read an experiment description without getting stuck on vocabulary.', b: [
  ['p', R`The running example in this workbook compares two ways of training a small network. Here is every term you need, in the order they depend on each other.`],
@@ -93,7 +93,7 @@ COURSE.push({
    [R`Larger models may sometimes behave differently.`, false, R`“May sometimes” is satisfied by any result.`],
    [R`Doubling the width from 256 to 512 lowers validation loss at 1 billion tokens.`, true, R`If the loss does not fall, the hypothesis fails.`],
    [R`Attention is an interesting mechanism.`, false, R`This is an opinion, not a prediction.`]],
-   hint: R`Imagine the opposite result. Which sentence would it contradict?`, sol: R`Only the second predicts a direction for a named number at a named budget.` }]
+   hint: R`Imagine the opposite result. Which sentence would it contradict?`, sol: R`The sentence about the width from 256 to 512 predicts a direction, for a named number, at a named budget.` }]
 ]},
 { id: 'l6', lv: 2, title: 'New, true and worth knowing', goal: 'Judge an idea by three separate tests.', b: [
  ['p', R`Reviewers ask three questions, and each one can sink a paper on its own.`],
@@ -127,7 +127,7 @@ COURSE.push({
    [R`B is better for language modelling.`, false, R`This covers every language, dataset and size. You tested a small corner of that.`],
    [R`B had lower loss on all three English datasets we tested, at sizes up to 50M parameters.`, true, R`Language, number of datasets and size range all match the experiment.`],
    [R`B will scale to larger models.`, false, R`Nothing above 50M parameters was tested, so this is a guess about the future.`]],
-   hint: R`Underline each condition in the claim. Did you test it?`, sol: R`The second option states only conditions that were part of the experiment.` }]
+   hint: R`Underline each condition in the claim. Did you test it?`, sol: R`The sentence that names three English datasets and 50M parameters only states conditions that were part of the experiment.` }]
 ]},
 { id: 'l8', lv: 3, title: 'The life of a project', goal: 'Plan a project in stages, each with a rule for stopping.', b: [
  ['p', R`Projects fail slowly when nobody decides in advance what failure looks like. Split the work into stages and give each one an exit test.`],
