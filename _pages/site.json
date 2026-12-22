@@ -6,7 +6,7 @@
       "folder": "Advancedmathematics for ML",
       "slug": "maths-for-ml",
       "title": "Advanced Mathematics for ML",
-      "lead": "Linear algebra, calculus and probability for machine learning.",
+      "lead": "Linear algebra, calculus, probability and statistical inference for machine learning.",
       "chapters": [
         {"folder": "Linear Algebra Workbook", "slug": "linear-algebra", "title": "Linear Algebra", "notes": "", "published": true},
         {"folder": "Vector Spaces Workbook", "slug": "vector-spaces", "title": "Vector Spaces", "notes": "4.1–4.4", "published": true},
@@ -15,7 +15,9 @@
         {"folder": "Quadratic Forms and SVD Workbook", "slug": "quadratic-forms-svd", "title": "Quadratic Forms and SVD", "notes": "7.1–7.2", "published": true},
         {"folder": "Least Squares, Regression and PCA Workbook", "slug": "least-squares-pca", "title": "Least Squares, Regression and PCA", "notes": "8.1–8.3", "published": true},
         {"folder": "Multivariable Calculus Workbook", "slug": "multivariable-calculus", "title": "Multivariable Calculus", "notes": "9.1–9.8", "published": true},
-        {"folder": "Probability Workbook", "slug": "probability", "title": "Probability", "notes": "", "published": false}
+        {"folder": "Probability Workbook", "slug": "probability", "title": "Probability", "notes": "10.1–10.6", "published": true},
+        {"folder": "Joint Random Variables Workbook", "slug": "joint-random-variables", "title": "Joint Random Variables", "notes": "11.1–11.5", "published": true},
+        {"folder": "Statistical Inference Workbook", "slug": "statistical-inference", "title": "Statistical Inference", "notes": "12.1–12.3", "published": true}
       ]
     },
     {
