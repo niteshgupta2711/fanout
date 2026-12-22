@@ -127,7 +127,7 @@ $$|\lambda| = 1.$$
         [R`Every real eigenvalue is $1$ or $-1$`, true, R`$|\lambda| = 1$ and $\lambda$ real.`],
         [R`Every eigenvalue is real`, false, R`A $90^\circ$ rotation has eigenvalues $\pm i$.`],
         [R`If all eigenvalues have size 1, the matrix is orthogonal`, false, R`The shear above is a counterexample.`]],
-        hint: R`Lengths are preserved.`, sol: R`Only the first is always true.` }]
+        hint: R`Lengths are preserved.`, sol: R`Only this is always true: every <b>real</b> eigenvalue is $1$ or $-1$.` }]
     ]},
     { id: 'l9', lv: 3, title: 'Recover dot products from lengths', goal: 'Use the polarization identity to compute a dot product from three lengths.', b: [
       ['p', R`Lengths alone determine dot products. Expand $\|\mathbf x + \mathbf y\|^2$ and solve for the cross term. This is why "preserves lengths" is as strong as "preserves dot products" for linear maps.`],

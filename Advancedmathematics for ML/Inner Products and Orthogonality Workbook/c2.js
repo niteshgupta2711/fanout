@@ -113,7 +113,7 @@ is an inner product exactly when $M$ is <b>symmetric</b> ($M^{\mathsf T} = M$) a
         [R`$\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$`, true, R`$4 > 0$ and $8 - 4 = 4 > 0$.`],
         [R`$\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$`, false, R`$1 - 4 \lt 0$: not positive definite.`],
         [R`$\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$`, false, R`Not symmetric, so $\langle \mathbf x, \mathbf y\rangle \ne \langle \mathbf y, \mathbf x\rangle$ in general.`]],
-        hint: R`Symmetric, $a > 0$, and $ac - b^2 > 0$.`, sol: R`Only the first passes all checks.` }]
+        hint: R`Symmetric, $a > 0$, and $ac - b^2 > 0$.`, sol: R`Only $\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}$ passes all checks: it is symmetric, and its diagonal and determinant are positive.` }]
     ]},
     { id: 'l8', lv: 2, title: 'Polynomials: inner product by sampling', goal: 'Compute a sample-point inner product on a polynomial space and explain why k+1 points are needed.', b: [
       ['p', R`To compare two polynomials, evaluate both at some fixed points and take the dot product of the two lists of values. On $\mathbb P_k$ (degree at most $k$) this is an inner product when you use $k + 1$ <b>distinct</b> points.`],
