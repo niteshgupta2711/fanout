@@ -203,7 +203,7 @@ CMD ["uvicorn", "app.main:app", \
    [R`The final image contains only what you copy into the last stage`, true, R`Build tools stay behind.`],
    [R`The program runs in several containers`, false, R`The result is one image.`],
    [R`The cache is switched off`, false, R`Each stage uses the cache.`]],
-   hint: R`Which stage becomes the image?`, sol: R`Only the last.` }]
+   hint: R`Which stage becomes the image?`, sol: R`Only the last stage: the final image contains what you copy into it, and nothing else.` }]
 ]},
 { id: 'l11', lv: 4, title: 'Response time under load', goal: 'Predict when a service becomes slow, and use batching.', b: [
  ['p', R`A prediction takes 50 ms. Does every user wait 50 ms? Only if nobody else is there. Otherwise people queue.`],

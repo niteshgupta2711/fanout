@@ -233,7 +233,7 @@ kubectl --context CTX -n NAMESPACE get pods</code></pre> <code>update-kubeconfig
    [R`At the route from outside: load balancer, firewall rules, DNS`, true, R`Everything inside the cluster is proven to be fine.`],
    [R`At the readiness probe`, false, R`It passes.`],
    [R`At the labels`, false, R`They match, because the address is listed.`]],
-   hint: R`Which link of the chain is not proven yet?`, sol: R`The last one: from outside to the Service.` }]
+   hint: R`Which link of the chain is not proven yet?`, sol: R`The route from outside to the Service: load balancer, firewall rules, DNS.` }]
 ]},
 { id: 'l14', lv: 4, title: 'Shutting down cleanly, and planned disruption', goal: 'Avoid lost requests when Pods are removed.', b: [
  ['p', R`Pods are removed often: releases, scaling, node maintenance. Every time, requests can be lost, even if everything is “healthy”.`],
