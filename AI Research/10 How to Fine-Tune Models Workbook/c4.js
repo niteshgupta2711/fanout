@@ -37,7 +37,7 @@ COURSE.push({
 ]},
 { id: 'l3', lv: 3, title: 'NF4: levels where the weights are', goal: 'Explain why unevenly spaced levels lose less.', b: [
  ['p', R`Trained weights are not spread evenly. Most lie close to zero, few are large, roughly like a bell curve. Evenly spaced levels waste places in the empty outer regions.`],
- ['rule', '4-bit NormalFloat', R`<b>NF4</b> places its 16 levels so that a bell curve would fill them about equally. Scaled to a maximum of 1:<br>$-1, -0.696, -0.525, -0.395, -0.284, -0.185, -0.091, 0,$<br>$0.080, 0.161, 0.246, 0.338, 0.441, 0.563, 0.723, 1$<br>Near zero the steps are about $0.08$, at the edges about $0.28$. Zero itself is exact.`],
+ ['rule', '4-bit NormalFloat', R`<b>NF4</b> places its 16 levels so that a bell curve would fill them about equally. Scaled to a maximum of 1:<br>$-1$, $-0.696$, $-0.525$, $-0.395$, $-0.284$, $-0.185$, $-0.091$, $0$, $0.080$, $0.161$, $0.246$, $0.338$, $0.441$, $0.563$, $0.723$, $1$<br>Near zero the steps are about $0.08$, at the edges about $0.28$. Zero itself is exact.`],
  ['viz', 'quant', 'Move the weight and switch between the three sets of levels. Compare the error near zero and near 1.'],
  ['ex', 'Compare on random bell-curve numbers', R`The lab rounds 65,536 random normal numbers and measures the mean squared error.`, [
    R`Blocks of 64: even levels $0.0099$, NF4 $0.0084$. NF4 is about $16\%$ better.`,
