@@ -34,7 +34,8 @@
         {"folder": "07 Reinforcement Learning Workbook", "slug": "reinforcement-learning", "title": "Reinforcement Learning Workbook", "notes": "07.01–07.05", "published": true},
         {"folder": "08 LLM From Scratch Workbook", "slug": "llm-from-scratch", "title": "LLM From Scratch Workbook", "notes": "08.01–08.04", "published": true},
         {"folder": "09 Write Research Paper Workbook", "slug": "write-research-paper", "title": "Write a Research Paper Workbook", "notes": "09.01", "published": true},
-        {"folder": "10 How to Fine-Tune Models Workbook", "slug": "fine-tune-models", "title": "Fine-Tuning Workbook", "notes": "10.01–10.05", "published": true}
+        {"folder": "10 How to Fine-Tune Models Workbook", "slug": "fine-tune-models", "title": "Fine-Tuning Workbook", "notes": "10.01–10.05", "published": true},
+        {"folder": "11 Machine Learning Operations (MLOps) Workbook", "slug": "mlops", "title": "MLOps Workbook", "notes": "11.01–11.25", "published": true}
       ]
     },
     {
