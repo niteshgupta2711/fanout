@@ -59,6 +59,15 @@
         {"folder": "10 What’s on the Line", "slug": "whats-on-the-line", "title": "What’s on the Line?", "notes": "Part 3 · Body and Soul", "published": true},
         {"folder": "11 Sacred Heart", "slug": "sacred-heart", "title": "Sacred Heart", "notes": "Part 3 · Body and Soul", "published": true}
       ]
+    },
+    {
+      "folder": "System Design",
+      "slug": "system-design",
+      "title": "System Design",
+      "lead": "From one small server to systems used by millions: the parts, the numbers and the failures, from beginner to extreme.",
+      "chapters": [
+        {"folder": "01 Foundations Workbook", "slug": "foundations", "title": "Foundations", "notes": "01.01–01.13", "published": true}
+      ]
     }
   ]
 }
