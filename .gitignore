@@ -12,6 +12,7 @@
 !/AI Research/
 !/leadership/
 !/System Design/
+!/MCTS/
 
 # Never commit these, even inside tracked folders
 .DS_Store

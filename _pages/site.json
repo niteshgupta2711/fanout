@@ -72,6 +72,15 @@
         {"folder": "04 NoSQL, Partitioning and IDs Workbook", "slug": "nosql-partitioning-ids", "title": "NoSQL, Partitioning and IDs", "notes": "04.01–04.14", "published": true},
         {"folder": "05 Caching and Fast Reads Workbook", "slug": "caching", "title": "Caching and Fast Reads", "notes": "05.01–05.06", "published": true}
       ]
+    },
+    {
+      "folder": "MCTS",
+      "slug": "mcts",
+      "title": "Monte Carlo Tree Search",
+      "lead": "How a search with no map finds good answers in a space of 10^60, exactly what has been proved about it, and where it still breaks.",
+      "chapters": [
+        {"folder": "01 Monte Carlo Tree Search Workbook", "slug": "monte-carlo-tree-search", "title": "Monte Carlo Tree Search", "notes": "", "published": true}
+      ]
     }
   ]
 }
