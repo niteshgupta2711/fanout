@@ -68,7 +68,8 @@
       "chapters": [
         {"folder": "01 Foundations Workbook", "slug": "foundations", "title": "Foundations", "notes": "01.01–01.13", "published": true},
         {"folder": "02 APIs, Services and Protocols Workbook", "slug": "apis-protocols", "title": "APIs, Services and Protocols", "notes": "02.01–02.13", "published": true},
-        {"folder": "03 Data Modeling and SQL Workbook", "slug": "data-modeling-sql", "title": "Data Modeling and SQL", "notes": "03.01–03.13", "published": true}
+        {"folder": "03 Data Modeling and SQL Workbook", "slug": "data-modeling-sql", "title": "Data Modeling and SQL", "notes": "03.01–03.13", "published": true},
+        {"folder": "04 NoSQL, Partitioning and IDs Workbook", "slug": "nosql-partitioning-ids", "title": "NoSQL, Partitioning and IDs", "notes": "04.01–04.14", "published": true}
       ]
     }
   ]
