@@ -73,7 +73,8 @@
         {"folder": "05 Caching and Fast Reads Workbook", "slug": "caching", "title": "Caching and Fast Reads", "notes": "05.01–05.06", "published": true},
         {"folder": "06 Distributed Coordination Workbook", "slug": "distributed-coordination", "title": "Distributed Coordination", "notes": "06.01–06.13", "published": true},
         {"folder": "07 Storage Engines Workbook", "slug": "storage-engines", "title": "Storage Engines", "notes": "07.01–07.20", "published": true},
-        {"folder": "08 Async Work and Streams Workbook", "slug": "async-streams", "title": "Async Work and Streams", "notes": "08.01–08.10", "published": true}
+        {"folder": "08 Async Work and Streams Workbook", "slug": "async-streams", "title": "Async Work and Streams", "notes": "08.01–08.10", "published": true},
+        {"folder": "09 Search and Retrieval Workbook", "slug": "search-retrieval", "title": "Search and Retrieval", "notes": "09.01–09.17", "published": true}
       ]
     },
     {
