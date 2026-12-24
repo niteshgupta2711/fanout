@@ -1,0 +1,80 @@
+{
+COURSE.push({id:'c2',num:'2',title:'Which move gets another try?',blurb:'Rebuild the selection rule from evidence and uncertainty.',lessons:[
+unit(1,1,'A score needs a denominator',
+  R`Your notebook contains wins and visits. A move tested more often has more chances to collect wins. How can you compare two moves fairly?`,
+  R`A goalkeeper who saves 12 shots might be less reliable than one who saves 8. You need to know how many shots each faced.`,
+  R`The sample mean Q = W / N measures the average reward per visit. With a 1 for a win and 0 for a loss, that is the observed fraction of games you won.`,
+  R`Move A has 12 wins from 20 visits. B has 8 from 10.`,[
+    R`A averages 12 / 20 = 0.60.`,R`B averages 8 / 10 = 0.80.`,R`B has the higher observed rate even though A has more wins. A has also been tested more often.`],
+  R`The observed average is a summary of the games sampled so far. It can differ from the value with perfect play.`,
+  R`A wins 4 of 5. B wins 6 of 10. Which has the higher observed rate?`,R`A`,R`A has 80%. B has 60%.`,R`B`,R`Six is the larger total. Divide by ten before comparing.`,R`Convert both counts to fractions.`,12),
+unit(2,1,'Why greed can get stuck',
+  R`Exploitation means trying what currently looks best. Exploration means spending trials where you still lack evidence. Good search needs a way to balance them.`,
+  R`If a new restaurant burns your first meal, you might never go back. You would never find out whether the rest of the menu was excellent.`,
+  R`A greedy rule always picks the largest current average after initial trials. Without another mechanism, an unlucky low estimate may never be revised.`,
+  R`Turn exploration off after the default first two games.`,[
+    R`Taking one has 0 wins from 1. Taking two has 1 from 1.`,R`The greedy rule picks two again. Even if every new game loses, that branch keeps its first win.`,R`One divided by any finite positive visit count is still above zero. The other opening stays frozen at zero.`],
+  R`More time alone cannot fix a branch the policy never tries again.`,
+  R`With exploration off in this example, what makes the discarded move improve?`,R`Nothing in the current rule`,R`An estimate changes only when a new result reaches it.`,R`A growing root visit count`,R`That helps only if a bonus depends on it. The greedy rule ignores it.`,R`Which counters actually change on the other path?`,9),
+unit(3,2,'A bonus for the unknown',
+  R`A single win can be luck. If you have one trial of one move and a hundred of another, another trial of the first can tell you more.`,
+  R`Imagine you are sampling soup from two pots. The pot you tasted once deserves another spoonful before you decide.`,
+  R`UCT stands for Upper Confidence Bounds applied to Trees. This lab uses <b>score = Q + c × √(ln P / N)</b>. P counts visits to the parent, N counts visits to this child, ln is the natural logarithm, and c controls exploration. √ means square root.`,
+  R`Start simulation three. Both moves have been tested once.`,[
+    R`The root has P = 2 visits. Both moves have N = 1. The natural log of 2 is about 0.693.`,R`Both get the same bonus, 1.4 × √0.693 ≈ 1.166.`,R`Add the rates 0 and 1. The scores are about 1.166 and 2.166. Selection takes two.`],
+  R`A score above one is fine. It ranks experiments. Only the 0-to-1 win rate describes a fraction of games.`,
+  R`Equal win rates, same parent, positive c. Which tried move has the larger bonus?`,R`The less visited one`,R`Its smaller denominator increases the square root.`,R`The more visited one`,R`More visits give a better-tested estimate, which reduces the bonus.`,R`Look at N below the division line.`,9),
+unit(4,2,'The surprising fifth game',
+  R`Now predict the fifth choice. Taking one has lost its only trial. Taking two has won two of three. Why would selection ever prefer one?`,
+  R`The most uncertain estimate can deserve the next measurement even when you would hesitate to bet on it.`,
+  R`A move with a worse mean wins selection when its extra exploration bonus exceeds the gap in means.`,
+  R`Use c = 1.4 and P = 4. The natural log of 4 is about 1.386.`,[
+    R`Take one. The score is 0 + 1.4 × √(1.386 / 1) ≈ 1.648.`,R`Take two. The score is 2/3 + 1.4 × √(1.386 / 3) ≈ 1.618.`,R`The first score is larger by about 0.030. The search gives the losing move another chance.`],
+  R`The fifth game itself also loses. Exploration creates opportunities to learn, with no promise that a particular trial will help.`,
+  R`Which quantity pushed taking one into the lead for this selection?`,R`Its larger exploration bonus`,R`That advantage slightly exceeds the gap in sample means.`,R`Its higher win rate`,R`It had zero wins. A pure win-rate comparison favors taking two.`,R`Remove the bonus in both calculations and compare again.`,17),
+unit(5,2,'Think like the rival',
+  R`Suppose you took two. Now the rival can take both remaining gems and win. If your search always maximized your own win rate, it would imagine a strangely helpful opponent.`,
+  R`When predicting a chess opponent’s reply, you look for their best attack against you.`,
+  R`The lab stores <b>your</b> wins in every box. At your choices use W/N. At the rival’s choices use 1 − W/N. Add a positive exploration bonus in both cases and maximize.`,
+  R`Inspect the rival’s decision in simulation six after you take two.`,[
+    R`The reply “take 1” gave you 1 win in 1 saved visit. The rival’s average there is 0.`,R`The reply “take 2” gave you 0 wins in 1 visit. The rival’s average there is 1.`,R`Equal visit counts give equal bonuses. The rival takes two. The simulation ends in your loss.`],
+  R`Another valid implementation stores the score for the player who made each move. Mixing that convention with this second flip can make the opponent cooperate.`,
+  R`You won 3 of 4 saved games after one rival action. What value does the rival use before adding the bonus?`,R`0.25`,R`Your rival won one of the four games.`,R`0.75`,R`That is your fraction of wins. The rival wants the complement.`,R`Whose move is being compared?`,21),
+unit(6,3,'Every fork has its own contest',
+  R`The same score calculation happens again below the root. The two moves from one box compete with each other. A reply in another branch has a different parent.`,
+  R`A shop manager compares the popularity of two shelves among people who entered that shop. Counting the shoppers in every store would distort the comparison.`,
+  R`At each fully tried box, use that box’s own visit count as P. After taking the winning action, start a fresh comparison among the new box’s children if possible.`,
+  R`Look at simulation six again.`,[
+    R`The root has five completed visits. Use P = 5 to compare the openings.`,R`Selection takes two. That box has three visits. Compare the replies with P = 3.`,R`Each saved reply has one visit. The missing third visit was the rollout from the newly expanded parent.`],
+  R`The exploration bonus is local to a decision. A score at one depth is never compared directly with a score at another depth.`,
+  R`The root has 500 visits. A deeper box has 12. Which number goes inside ln when selecting its child?`,R`12`,R`The current box is the parent for this contest.`,R`500`,R`That is the total budget used at the root. This fork has only been visited twelve times.`,R`Which parent owns the alternatives?`,21),
+unit(7,3,'Stop searching and move',
+  R`When time runs out, the computer has to commit. The move it would study next and the one it would play now can differ.`,
+  R`On a test drive you may try the car you know least about. On purchase day you decide using what you learned.`,
+  R`This lab plays the most visited root move. If visits tie, it takes the smaller move. Other implementations may instead choose the highest mean or use a separate decision rule.`,
+  R`Freeze after four completed games.`,[
+    R`Taking one has one visit. Taking two has three.`,R`If you stop, the lab recommends taking two. That can lose immediately to a careful rival.`,R`If you instead spend one more simulation, the bonus points toward taking one. These choices serve different purposes.`],
+  R`Visit count is a useful recommendation rule. A finite sample can still endorse a losing move.`,
+  R`A has 8 visits and a search score of 1.2. B has 22 visits and a score of 1.1. Which does this lab play?`,R`B`,R`It has more visits, even though selection would next test A.`,R`A`,R`That is the higher score for another simulation. The real move uses visits here.`,R`Has the search budget run out?`,16),
+unit(8,4,'Will a lost move get another chance?',
+  R`If a parent keeps getting visited, can one tried child stay ignored forever? Think about keeping the child’s N fixed as the parent’s P increases.`,
+  R`A slow alarm still gets louder if no one responds. Here the logarithm grows slowly, but it grows without limit.`,
+  R`With finitely many actions, bounded rewards, fixed positive c and infinitely many visits to a parent, this UCT rule visits every child infinitely often.`,
+  R`Argue by contradiction. Suppose some children eventually have a fixed number of visits.`,[
+    R`All legal moves get a first trial. Among the children that freeze, choose a smallest final visit count m. All children that keep growing eventually have at least 4m visits.`,
+    R`A frozen child with m visits gets a bonus c × √(ln P / m). Every growing child then gets at most half that bonus.`,
+    R`The gap eventually exceeds 1, larger than any difference of win rates. A frozen child must then beat all growing children. Selecting one contradicts the assumption that they froze.`],
+  R`An eventual revisit is a weak guarantee. It says nothing about how long you have to wait or which move wins after a small budget.`,
+  R`What breaks this argument if c is zero?`,R`The bonus gap never grows`,R`Both bonuses stay zero. Bounded rewards alone cannot force a revisit.`,R`The rewards become unbounded`,R`The win rates still lie between zero and one. It is the pressure to explore that disappears.`,R`Multiply each bonus by zero.`)
+],practice:[
+[1,R`A path has W = 7 and N = 10. Read those numbers aloud.`,R`W counts wins from your viewpoint.`,R`Ten completed games visited this saved path. You won seven, an observed rate of 70%.`],
+[1,R`Name one reason to test a lower-average move.`,R`Compare one trial with a hundred.`,R`A move tested only once may be underrated by an unlucky loss. Another sample can correct the estimate.`],
+[2,R`A has Q = 0.60 and bonus 0.15. B has Q = 0.45 and bonus 0.35. Which does selection try?`,R`Add the two terms for each.`,R`A scores 0.75. B scores 0.80. B gets the trial even though its mean is lower.`],
+[2,R`How does the bonus change if N quadruples while P is held fixed for a comparison?`,R`The square root of four is two.`,R`Dividing the quantity inside the square root by four halves the bonus.`],
+[2,R`At a rival choice your rates are 0.2 and 0.7. Bonuses are equal. Which branch does the rival favor?`,R`Convert both rates first.`,R`Rival rates are 0.8 and 0.3. The first branch gives the rival the higher score.`],
+[3,R`At a fresh root, why avoid dividing by N for an untried child?`,R`What are its counters?`,R`N is zero. Both the rate and the bonus would involve division by zero. Expand an untried move first. After its backup the denominator is positive.`],
+[3,R`What if the reward range changes from 0–1 to 0–100 but c stays fixed?`,R`Compare the sizes of differences in means.`,R`Differences of means scale by 100. Bonuses do not. To preserve rankings, multiply c by 100 as well and use 100 minus the mean at rival turns.`],
+[4,R`At the fifth selection, find the c where the two scores tie.`,R`Equate c√(ln 4) with 2/3 + c√(ln 4 / 3).`,R`Subtract the smaller bonus and divide. The tie is at (2/3) / (√(ln 4) − √(ln 4 / 3)), about 1.34. Larger weights favor taking one. Exactly at equality this lab favors one too, ignoring floating-point rounding.`],
+[4,R`Can the algorithm select a rival move whose win rate for the rival is lower, even when both have visits?`,R`Compare the difference in bonuses with the gap in rates.`,R`Yes. For example, let rival rates be 0/1 and 4/5 with parent visits 7. With c = 1.4 the scores are about 1.95 and 1.67. The less tested reply gets another trial.`]
+]});
+}

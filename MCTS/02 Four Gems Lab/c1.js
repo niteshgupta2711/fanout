@@ -1,0 +1,80 @@
+{
+COURSE.push({id:'c1',num:'1',title:'One imaginary game',blurb:'Follow a single result from the game back to memory.',lessons:[
+unit(1,1,'Why imagine a game?',
+  R`You have four gems. You and a rival take turns taking one or two. Whoever takes the last gem wins. Before you touch anything, which move would you make?`,
+  R`Think of rehearsing a conversation. You try an opening line, imagine a reply, then try a different opening. The real conversation hasn’t started.`,
+  R`Monte Carlo means learning by sampling possible outcomes. Tree search means keeping a branching record of which decisions led there. MCTS combines the two to choose the next real move.`,
+  R`Imagine taking two first. Can it work?`,[
+    R`Two gems remain. The rival might take one.`,
+    R`You take the last one and win. That is one possible future.`,
+    R`Rewind. The rival could take both and win immediately. Two possible endings share the same opening.`],
+  R`A winning example proves that a move can work. It says nothing yet about whether a careful rival will let it work.`,
+  R`After ten imagined games from the opening, how many real gems remain?`,R`Four`,R`The game is untouched. Only the notebook of counts has changed.`,R`Zero`,R`Each imagined game ended on a copy. The real game has yet to start.`,R`Which board did you change?`,1),
+unit(2,1,'Read a branch',
+  R`The top box is the <b>root</b>, the position you actually face. A line is a move. The box it reaches is a <b>child</b>. Its starting box is the <b>parent</b>. A route through boxes is a <b>path</b>.`,
+  R`Imagine a family tree of decisions. Two children share a parent because they are alternatives at the same moment.`,
+  R`A position, also called a state, must contain enough information to determine what can happen next. In Four Gems that is the pile size and whose turn it is.`,
+  R`Trace “take 1, then take 2”.`,[
+    R`Start with four gems. It is your turn.`,R`Take one. Now three remain and your rival chooses.`,R`They take two. The next box has one gem and it is your turn. You can end the game.`],
+  R`A box with no saved children is a leaf of the current search. Only a position where the game has actually ended is terminal.`,
+  R`At the start, the root has no saved children. Is it terminal?`,R`No, two legal moves exist`,R`An empty notebook does not change the rules.`,R`Yes, the search has no child to follow`,R`A missing child can be added. A terminal position has no move left to add.`,R`Can you take a gem?`,1),
+unit(3,1,'Selection can stop immediately',
+  R`Each simulation begins at the root. Selection follows decisions already in memory until it reaches somewhere worth extending.`,
+  R`Follow a trail you have mapped until you reach a fork with an unmarked exit. That is where today’s mapping starts.`,
+  R`While a position is nonterminal and every legal child has been tried, follow the highest search score. Stop at a terminal position or at the first position with a missing child.`,
+  R`Where does selection end on simulation two?`,[
+    R`Simulation one saved only the opening “take 1”.`,R`Start at the root again. The “take 2” child is missing.`,R`Stop at the root. Following the first branch again would pass over an untried opening.`],
+  R`Selection is a walk through saved memory. Sometimes the correct walk has length zero.`,
+  R`One legal root move has never been tried. Where do we stop?`,R`At the root`,R`There is an untried action right here.`,R`At the most successful child`,R`This version compares scores only after all legal children have a visit.`,R`Look for the first missing child.`,5),
+unit(4,2,'Expansion writes one box',
+  R`A search tree starts small. The dashed boxes in the lab show you the rules ahead of time. MCTS has no saved information there yet.`,
+  R`A city map shows the restaurants you could try. A review in your notebook means you actually tried one.`,
+  R`If selection stopped with an untried action, take one such action and store its child. This lab uses the smaller untried move first. A terminal stop needs no expansion.`,
+  R`How much is saved in simulation one?`,[
+    R`The root already exists. Both moves are available.`,R`Try taking one. Save the position with three gems and the rival to move.`,R`Its counters start at zero. There are now two saved boxes, including the root.`],
+  R`Expansion chooses an action to investigate. It is still too early to judge it.`,
+  R`The first expansion adds a child. What does 0 / 0 mean?`,R`No outcome has been recorded yet`,R`The first visit will be counted when the simulation returns.`,R`The move has a win rate of zero`,R`Zero wins from one game is a zero rate. Zero games means the rate is undefined.`,R`Has a game ended yet?`,2),
+unit(5,2,'The rollout is disposable',
+  R`How good is the new position? We may have no idea. One cheap way to get evidence is to play from it until somebody wins. This continuation is called a <b>rollout</b>.`,
+  R`Write the rest in pencil. Once you know the ending, erase the pencilled moves and keep the outcome.`,
+  R`A rollout policy is a rule for choosing the remaining moves. Here it picks uniformly among legal moves for each player. A forced move has probability one.`,
+  R`Use the default first game. You have just taken one.`,[
+    R`Three remain. The rival takes one at random. Two remain.`,R`You randomly take one, leaving one. Taking both would have won, but the rollout doesn’t know this.`,R`Your rival takes the last gem. Send back a loss. None of these three extra moves needs a saved box.`],
+  R`A bad move during the rollout can make a good opening look bad. This first loss is a perfect example.`,
+  R`Which part of the first game survives as a saved move?`,R`Only your opening`,R`The rival’s reply was part of the rollout. It can become a saved move in a later search.`,R`Every move through the ending`,R`The rollout finished the game to get a score. Expansion had already added its one box.`,R`Distinguish the mint path from the gold one.`,3),
+unit(6,2,'Backpropagation is counting',
+  R`A game ends once. But it tells us something about several earlier decisions. That is why the result travels all the way back up the saved path.`,
+  R`If a package arrives late, you can count one delay for its route and one for its depot. It is still just one late package.`,
+  R`At every saved box on the path, increase visits N by 1. Increase wins W by 1 for your win or by 0 for your loss. The average Q is W divided by N for positive N.`,
+  R`Back up the first loss.`,[
+    R`The saved “take 1” box goes from 0 / 0 to 0 / 1.`,R`The root also goes from 0 / 0 to 0 / 1.`,R`The “take 2” move is untouched. Only one simulation finished, so the root has one visit.`],
+  R`This use of backpropagation requires no neural network or derivatives. It sends the observed result back to earlier decisions.`,
+  R`A saved box has 3 wins in 5 visits. One more loss passes through it. What is its average now?`,R`3/6 = 0.5`,R`The wins stay at three. Visits rise to six.`,R`2/6`,R`In this scoring system a loss adds zero. It never subtracts a win.`,R`Add the reward and the visit separately.`,4),
+unit(7,3,'Where the missing visit went',
+  R`The root has one visit per completed simulation. Every such simulation makes an opening move. Why might a deeper box have more visits than all its children combined?`,
+  R`A shop can serve customers before it starts recording which checkout they use.`,
+  R`In this lab each saved nonterminal box other than the root has one initial visit that ended in a rollout from that box. After backup its visits equal one plus the sum of its saved children’s visits.`,
+  R`Inspect “take 2” after simulation four.`,[
+    R`Its first visit came in simulation two. The rival reply was temporary.`,R`Simulations three and four each saved a different rival reply and counted one visit there.`,R`The parent has three visits. Its two children have one each. The first visit explains the difference.`],
+  R`The identity depends on this expansion convention. It does not apply to terminal boxes, which can be revisited forever without gaining children.`,
+  R`A nonterminal non-root box has 12 completed visits here. What do its children sum to?`,R`11`,R`One visit evaluated the new box itself. Each of the other eleven followed a saved child or added one.`,R`12`,R`That sum holds at this root. The first visit to a new deeper box stopped growing there.`,R`Think about the day that box was created.`,16),
+unit(8,4,'Why memory changes the answer',
+  R`Imagine comparing openings by always playing every later move randomly. This is a flat Monte Carlo evaluation. It estimates what happens under that particular behavior.`,
+  R`A route that works only if you turn at the right exit looks unreliable if every driver flips a coin at the exit. Remembering the exit changes the trip.`,
+  R`A rollout estimates the return under its policy. As MCTS grows, more early decisions use the tree instead. The mix of games contributing to a branch average changes over time.`,
+  R`After taking one, what fraction do you win if both sides play uniformly at random afterward?`,[
+    R`Half the time the rival takes two, leaving you one. You win for sure in that case.`,R`Half the time they take one, leaving two. You win only if you randomly take both, with probability one half.`,R`Add the cases. One half plus one quarter is three quarters. With careful replies you could instead win every time.`],
+  R`A win rate of 75% under random play and a forced win under perfect play are compatible answers to different questions.`,
+  R`After opening with two, what is your win probability against a uniform random rival?`,R`One half`,R`They take both and win half the time. Otherwise you take the last gem.`,R`Zero`,R`Zero assumes the rival always takes both. The specified rival chooses randomly.`,R`List the two equally likely replies.`,11)
+],practice:[
+[1,R`Which position follows the moves 1, 1, 1?`,R`Subtract from four and switch turns each time.`,R`Four becomes three, two, then one. You moved third. The rival moves next and wins by taking the last one.`],
+[1,R`How many times does the real board change during 50 simulations?`,R`Each begins on a copy.`,R`Zero. The root acquires 50 visits. The real board changes only after committing to a move.`],
+[2,R`Your opening has 4 wins from 7 visits. Back up a win, then a loss there.`,R`Both games add visits.`,R`The win gives 5 / 8. The loss gives 5 / 9. The resulting win rate is about 55.6%.`],
+[2,R`The search has just reached a saved end position. Which phases still have work to do?`,R`Do any actions remain?`,R`Selection reached the end. Expansion adds nothing. Evaluation reads the winner without a random move. Backup counts this completed visit along the whole saved path.`],
+[2,R`How many saved positions exist after two default simulations?`,R`Include the preexisting root.`,R`The root and two openings give three boxes. The extra random moves were never stored.`],
+[3,R`A path contains four saved positions. How many visit increments does one loss create? How many wins?`,R`Use the same viewpoint throughout.`,R`Four visit increments, one per position. Zero win increments. The root increases by just one visit.`],
+[3,R`Can two different paths reach the same state? Give an example.`,R`Swap the order of two moves.`,R`Moves 1 then 2 and 2 then 1 both leave one gem with you to move. A tree can keep separate records for these histories.`],
+[4,R`If both players move uniformly at random from the start, what is your win probability?`,R`Condition on your first move.`,R`After one, the win chance is 3/4. After two it is 1/2. Each opening has weight 1/2, giving 3/8 + 1/4 = 5/8.`],
+[4,R`List every complete legal history. Why are these histories not equally likely under uniform random moves?`,R`Write the sequences of ones and twos summing to four.`,R`The endings are 1111, 112, 121, 211 and 22. The first two require three coin flips each, with probabilities 1/8 each. The others require two flips each, with probabilities 1/4 each. Forced moves have probability one.`]
+]});
+}

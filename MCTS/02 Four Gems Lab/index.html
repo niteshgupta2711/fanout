@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Monte Carlo Tree Search • Four Gems Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath fill='%23008478' d='M8 2H22L30 11L15 29L0 11Z'/%3E%3C/svg%3E">
+</head>
+<body class="gem-lab">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="gem" viewBox="0 0 54 49">
+      <path fill="#16c3bb" stroke="#a4fff4" stroke-width="1.5" stroke-linejoin="round" d="M2 16 13 3H41L52 16 27 46Z"/>
+      <path fill="#24e5cd" d="m2 16 11-13 4 13z"/>
+      <path fill="#acfff4" d="M13 3h28l-14 4z"/>
+      <path fill="#54f6d9" d="m13 3 14 4-10 9z"/>
+      <path fill="#49d6ed" d="m41 3 11 13H37z"/>
+      <path fill="#4aedce" d="m41 3-14 4 10 9z"/>
+      <path fill="#cffff2" d="M17 16 27 7l10 9z"/>
+      <path fill="#049b98" d="m2 16 25 30-10-30z"/>
+      <path fill="#18e8c7" d="m17 16 10 30V16z"/>
+      <path fill="#08b8bc" d="M27 16v30l10-30z"/>
+      <path fill="#047e9e" d="M37 16 27 46l25-30z"/>
+      <path fill="none" stroke="white" opacity=".67" stroke-width="1.1" d="M2 16H52M13 3l4 13L27 46 37 16 41 3M17 16 27 7l10 9"/>
+      <path fill="white" d="m13 0 1.6 6.5L21 8l-6.4 1.5L13 16l-1.6-6.5L5 8l6.4-1.5Z"/>
+    </symbol>
+  </defs>
+</svg>
+<header class="lab-head">
+  <div class="wrap navline">
+    <a href="#home" class="brand" aria-label="MCTS Lab home">
+      <svg width="37" height="37" viewBox="0 0 38 38" aria-hidden="true">
+        <path d="M19 6V13L7 21V30M19 13 31 21V30M19 13V26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="var(--accent)" stroke="var(--paper)" stroke-width="2"><circle cx="19" cy="7" r="6.5"/><circle cx="7" cy="29" r="6"/><circle cx="19" cy="25" r="5.7"/><circle cx="31" cy="29" r="6"/></g>
+      </svg>
+      MCTS Lab
+    </a>
+    <nav aria-label="Lab sections" id="tabs"></nav>
+    <a id="review-link" class="review-link" href="#review"></a>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<dialog id="details" aria-labelledby="dialog-title"></dialog>
+<noscript>Enable JavaScript to try the search and play Four Gems. You take one or two gems per turn. Take one first, leaving three, and you can always take the last gem on your next turn.</noscript>
+<script src="viz.js"></script>
+<script src="meta.js"></script>
+<script src="search.js"></script>
+<script src="c1.js"></script>
+<script src="c2.js"></script>
+<script src="c3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

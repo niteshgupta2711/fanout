@@ -83,7 +83,8 @@
       "title": "Monte Carlo Tree Search",
       "lead": "How a search with no map finds good answers in a space of 10^60, exactly what has been proved about it, and where it still breaks.",
       "chapters": [
-        {"folder": "01 Monte Carlo Tree Search Workbook", "slug": "monte-carlo-tree-search", "title": "Monte Carlo Tree Search", "notes": "", "published": true}
+        {"folder": "01 Monte Carlo Tree Search Workbook", "slug": "monte-carlo-tree-search", "title": "Monte Carlo Tree Search", "notes": "", "published": true},
+        {"folder": "02 Four Gems Lab", "slug": "four-gems", "title": "Four Gems Lab", "notes": "Interactive simulation", "published": true}
       ]
     }
   ]
