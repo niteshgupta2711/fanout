@@ -4,7 +4,8 @@
 html { scroll-padding: calc(var(--head) + 12px) 0 calc(var(--bar) + 12px); }
 
 /* ---- bottom bar: Lessons, Back, Next, More ---- */
-body .fanout-pgnav { display: none; }
+body:not(.fanout-catalog) .fanout-trail, .fanout-trail details, .fanout-around, .fanout-long, .fanout-place { display: none; }
+.fanout-trail a::before { content: "← "; }
 body:has(.fanout-bar) { padding-bottom: var(--bar); }
 body:has(.fanout-bar) .fanout-study-bot { display: none; }
 .fanout-bar {
@@ -196,10 +197,6 @@ body:has(.sheet) #main { padding: 0 0 20px; }
 .sheet .katex-display.fanout-wrap > .katex { white-space: normal; }
 .sheet .katex-display.fanout-wrap .base { margin-block: .18em; }
 .sheet .katex-display.fanout-scroll { mask-image: linear-gradient(90deg, #000 86%, #0003); }
-
-/* ---- home page: carry on where you stopped ---- */
-.fanout-catalog .fanout-continue { margin-bottom: 18px; border-color: var(--grove-accent); border-width: 1.5px; }
-.fanout-catalog .fanout-continue .notes { font-weight: 650; }
 
 /* Sideways, height is scarce: let the top bar scroll away. */
 @media (max-height: 500px) {

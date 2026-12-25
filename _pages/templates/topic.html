@@ -7,7 +7,10 @@
 </head>
 <body class="fanout-catalog">
 <main>
-  <p class="crumb"><a href="../">&larr; $site_title</a></p>
+  <nav class="fanout-trail crumb" aria-label="Where you are">
+    <a href="../">Home</a>
+    <details><summary title="Switch to another topic"><span>$title</span></summary><div><b>Topics</b>$topics</div></details>
+  </nav>
   <h1>$title</h1>
   <p class="lead">$lead</p>
   <div class="grid">

@@ -124,10 +124,13 @@ hub until one is published.
 
 - Copies each published chapter to `_site/<topic-slug>/<chapter-slug>/`, skipping hidden files.
 - Sets the page `<title>` from `meta.js` (read as text, not run), else from `site.json`.
-- Adds a small "All chapters · Prev · Next" bar, bottom right. Its look is in `templates/nav.html`.
-- Gives phones their own layout from `templates/fanout-phone.css` and `fanout-phone.js`: a bottom bar
-  (Lessons, Back, Next, More), full-width lessons, formulas and diagrams that fit the screen, and a
-  Continue card on the hub. `PHONE_MEDIA` in the build script decides which screens get it; laptops don't.
+- Adds a trail to every topic and chapter page (Home › topic › chapter, where the last part opens a
+  list of its neighbours) from `templates/nav.html`, and a bottom bar that names the previous and next
+  lesson. `fanout-nav.js` runs both; `fanout-laptop.css` and `fanout-phone.css` style them.
+- Gives phones their own layout from `templates/fanout-phone.css` and `fanout-phone.js`: the bar becomes
+  Lessons, Back, Next, More, and lessons, formulas and diagrams fit the screen. `PHONE_MEDIA` in the
+  build script decides which screens get it; every other screen gets `fanout-laptop.css`.
+- Shows a Continue card on the hub once a lesson has been opened in that browser.
 - Generates the hub, one page per topic, and `404.html`.
 - Writes `manifest.webmanifest` and links it from every page except `404.html`, so Chrome can install
   the site as an app. The name under the icon is `site_short_name` in `site.json`; the icons are

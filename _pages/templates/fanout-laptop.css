@@ -1,0 +1,189 @@
+/* Laptops only: signposts for moving around. The build links this with the opposite of the phone query,
+   so exactly one of the two applies. The lesson pages keep their own look. */
+:root { --bar: 62px; }
+
+/* ---- the trail: Home › topic › where you are, always at the top left ---- */
+.fanout-trail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font: 500 15px/1.2 system-ui, sans-serif;
+}
+.fanout-trail > a, .fanout-trail summary {
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--grove-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fanout-trail span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.fanout-trail > a { flex: 0 3 auto; }
+.fanout-trail > a:first-child { flex: none; }
+.fanout-trail > a:hover, .fanout-trail summary:hover, .fanout-trail details[open] summary { color: var(--grove-ink); background: var(--grove-base); }
+.fanout-trail > * + * { position: relative; margin-left: 14px; }
+.fanout-trail > a + a::before, .fanout-trail > details::before {
+  content: "›";
+  position: absolute;
+  left: -10px;
+  color: var(--grove-muted);
+}
+.fanout-trail details { flex: 0 1 auto; display: flex; align-items: center; min-width: 0; }
+.fanout-trail summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--grove-ink);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.fanout-trail summary::-webkit-details-marker { display: none; }
+.fanout-trail summary::after, nav#toc summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.fanout-trail details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.fanout-trail details > div {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  min-width: 100%;
+  max-width: 420px;
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--grove-line);
+  border-radius: 12px;
+  background: light-dark(#fbfdf8, #172623);
+  box-shadow: 0 12px 34px #0003;
+}
+.fanout-trail details b { display: block; padding: 6px 12px 8px; color: var(--grove-muted); font-size: 13px; }
+.fanout-trail details div a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: var(--grove-ink);
+  text-decoration: none;
+}
+.fanout-trail details div a:is(:hover, :focus-visible) { background: var(--grove-base); }
+.fanout-trail details div a[aria-current] { color: var(--grove-accent); background: var(--grove-base); font-weight: 700; }
+
+.top > .brand.brand { display: none; }
+.top > .fanout-trail.fanout-trail { flex: 0 1 auto; margin-left: -10px; }
+.fanout-catalog .fanout-trail { position: absolute; z-index: 5; top: 16px; left: 18px; min-height: 44px; margin: 0; }
+/* A page without the shared header gets the trail as a strip of its own. */
+body > .fanout-trail { padding: 6px 18px; border-bottom: 1px solid var(--grove-line); background: light-dark(#fbfdf8, #172623); position: relative; z-index: 60; }
+
+/* ---- the lesson bar: what comes before, where you are, what comes next ---- */
+body:has(.fanout-bar) { padding-bottom: var(--bar); }
+.fanout-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: minmax(0, 270px) minmax(0, 190px) minmax(0, 356px);
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: var(--bar);
+  box-sizing: border-box;
+  padding: 0 84px 0 max(300px, (100vw - 1440px) / 2 + 300px);
+  border-top: 1px solid var(--grove-line);
+  color: var(--grove-ink);
+  background: light-dark(#fbfdf8, #172623);
+  font: 15px/1.25 system-ui, sans-serif;
+}
+.fanout-bar .fanout-list, .fanout-bar .fanout-short { display: none; }
+.fanout-bar > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border-radius: 10px;
+  color: var(--grove-ink);
+  text-decoration: none;
+}
+.fanout-bar > a:not([href]) { visibility: hidden; }
+.fanout-bar .fanout-back { justify-self: start; max-width: 100%; margin-left: -12px; }
+.fanout-bar .fanout-back:hover { background: var(--grove-base); }
+.fanout-bar .fanout-next { justify-self: end; max-width: 100%; color: light-dark(#fff, #10241c); background: var(--grove-accent); text-align: right; }
+.fanout-bar .fanout-next:hover { filter: brightness(1.08); }
+.fanout-bar .fanout-long, .fanout-place { min-width: 0; }
+.fanout-bar :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fanout-bar small { font-size: 12.5px; opacity: .82; }
+.fanout-place { text-align: center; }
+.fanout-bar svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fanout-bar :focus-visible, .fanout-trail :focus-visible, .fanout-around :focus-visible { outline: 2px solid var(--grove-accent); outline-offset: 2px; }
+
+/* Dark mode and music sit in the bar's left corner, clear of the lesson list. */
+body:has(.fanout-bar) > .fanout-study-controls { bottom: 9px; }
+body:has(.fanout-bar) .fanout-study-bot { bottom: calc(var(--bar) + 8px); }
+nav#toc { padding-bottom: 24px; }
+@media (min-width: 960px) { nav#toc { height: calc(100vh - 58px - var(--bar)); } }
+
+/* ---- the lesson list: arrows show which chapters open ---- */
+nav#toc summary::before { align-self: center; margin-right: 2px; color: var(--muted); transform: rotate(-45deg); }
+nav#toc details[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+
+/* ---- below the course map and review: the neighbours in this topic ---- */
+body > .fanout-around { display: none; }
+.fanout-around {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 840px;
+  margin: 18px auto 0;
+}
+.fanout-around a {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 700 16px/1.35 system-ui, sans-serif;
+  text-decoration: none;
+}
+.fanout-around a:hover { border-color: var(--blue); }
+.fanout-around small { display: block; color: var(--muted); font-weight: 400; font-size: 13.5px; }
+.fanout-around [rel="next"] { grid-column: 2; text-align: right; }
+
+/* ---- topic and chapter cards: an arrow says they lead somewhere ---- */
+.fanout-catalog .card { position: relative; padding-right: 48px; }
+.fanout-catalog .card::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--grove-accent);
+  border-width: 2px 2px 0 0;
+  opacity: .75;
+  transform: translateY(-50%) rotate(45deg);
+  transition: right .2s ease;
+}
+.fanout-catalog .card:is(:hover, :focus-visible)::after { right: 15px; opacity: 1; }
+.fanout-home .fanout-continue { max-width: min(41vw, 580px); box-sizing: border-box; }
+
+/* Narrow windows: the lesson list is a drawer, so the bar can use the full width. */
+@media (max-width: 959px) {
+  .fanout-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 0 84px 0 116px; }
+  .fanout-place small { display: none; }
+  body:has(.fanout-bar) > .fanout-study-controls { left: 8px; gap: 0; }
+  body:has(.fanout-bar) > .fanout-study-controls button { width: 44px; padding: 0; gap: 0; justify-content: center; border-color: transparent; background: transparent; font-size: 0; }
+  body:has(.fanout-bar) .fanout-music-icon { font-size: 18px; }
+  nav#toc { bottom: var(--bar) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .fanout-catalog .card::after { transition: none; } }
+@media print { .fanout-bar, .fanout-trail, .fanout-around { display: none; } }

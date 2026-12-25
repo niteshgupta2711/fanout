@@ -5,7 +5,7 @@ Layout: fanout/<Topic folder>/<Chapter folder>/index.html, listed in _pages/site
 
 Reads _pages/site.json, copies every published chapter folder to
 _site/<topic-slug>/<chapter-slug>/, fixes the static <title>, injects a small
-"All chapters / prev / next" bar, and generates the hub pages, 404.html and the web app manifest.
+trail (Home, topic, chapter) and neighbour links, and generates the hub pages, 404.html and the web app manifest.
 Source folders are never modified. Standard library only.
 
     python3 _pages/build_site.py                  # build into ./_site
@@ -32,9 +32,9 @@ FORBIDDEN_SUFFIXES = {".pdf", ".skill"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:end -->"
 READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-focus.mp3")
-PHONE_ASSETS = ("fanout-phone.css", "fanout-phone.js")
-# Upright phones, and phones held sideways. Laptops never apply the phone styles.
-PHONE_MEDIA = "(max-width: 740px), (max-height: 500px) and (pointer: coarse)"
+SCREEN_ASSETS = ("fanout-laptop.css", "fanout-phone.css", "fanout-nav.js", "fanout-phone.js")
+# Upright phones, and phones held sideways. Every other screen gets the laptop styles.
+PHONE_MEDIA = "(max-width: 740px) or ((max-height: 500px) and (pointer: coarse))"
 HOME_ASSETS = ("fanout-home.css", "fanout-home.js", "fanout-scene-day.webp",
                "fanout-scene-night.webp", "fanout-scene-map.webp")
 APP_MANIFEST = "manifest.webmanifest"
@@ -136,6 +136,20 @@ def set_title(doc: str, title: str) -> str:
     return new + "\n" + doc
 
 
+def sibling_links(items) -> str:
+    """Links to neighbouring folders, with the current page marked: (slug, title, is_current)."""
+    here = {True: ' aria-current="page"', False: ""}
+    return "".join(f'<a href="../{slug}/"{here[current]}>{esc(title)}</a>' for slug, title, current in items)
+
+
+def neighbour_link(course: dict | None, rel: str, word: str, topic: str) -> str:
+    if not course:
+        return ""
+    title = esc(course["title"])
+    return (f'<a href="../{course["slug"]}/" rel="{rel}" title="{title}">'
+            f'<small>{word} in {esc(topic)}</small>{title}</a>')
+
+
 def inject_before_body_end(doc: str, snippet: str) -> str:
     doc = re.sub(re.escape(NAV_START) + r".*?" + re.escape(NAV_END), "", doc, flags=re.S)
     idx = doc.lower().rfind("</body>")
@@ -171,7 +185,7 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
         head = f"<style>\n{css}</style>\n<script>\n{js}</script>\n"
     else:
         # Each generated chapter can load these assets from its own folder.
-        for asset in READING_ASSETS + PHONE_ASSETS + (HOME_ASSETS if home else ()):
+        for asset in READING_ASSETS + SCREEN_ASSETS + (HOME_ASSETS if home else ()):
             shutil.copyfile(TEMPLATES / asset, page.parent / asset)
         head = (f'<link rel="manifest" href="{site_root}{APP_MANIFEST}">\n'
                 f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n')
@@ -188,9 +202,10 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
         head += '<link rel="stylesheet" href="book-reader.css">\n<script src="book-reader.js"></script>\n'
     if not missing_page:
         # Last, so it can adjust everything above it.
-        style, script = PHONE_ASSETS
-        head += (f'<link rel="stylesheet" id="fanout-phone" href="{style}" media="{PHONE_MEDIA}">\n'
-                 f'<script src="{script}"></script>\n')
+        laptop, phone, *scripts = SCREEN_ASSETS
+        head += (f'<link rel="stylesheet" href="{laptop}" media="not ({PHONE_MEDIA})">\n'
+                 f'<link rel="stylesheet" id="fanout-phone" href="{phone}" media="{PHONE_MEDIA}">\n'
+                 + "".join(f'<script src="{script}"></script>\n' for script in scripts))
     idx = doc.lower().rfind("</head>")
     if idx == -1:
         doc = head + doc
@@ -321,15 +336,10 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             next_c = courses[i + 1] if i + 1 < len(courses) else None
             nav = nav_tpl.substitute(
                 start=NAV_START, end=NAV_END,
-                subject_title=esc(subj["title"]),
-                options="".join(
-                    f'<option value="../{item["slug"]}/"{" selected" if item is c else ""}>'
-                    f'{esc(item["title"])}</option>' for item in courses
-                ),
-                prev=(f'<a href="../{prev_c["slug"]}/" rel="prev" title="{esc(prev_c["title"])}">&larr; Prev</a>'
-                      if prev_c else ""),
-                next=(f'<a href="../{next_c["slug"]}/" rel="next" title="{esc(next_c["title"])}">Next &rarr;</a>'
-                      if next_c else ""),
+                subject_title=esc(subj["title"]), title=esc(c["title"]),
+                siblings=sibling_links((item["slug"], item["title"], item is c) for item in courses),
+                prev=neighbour_link(prev_c, "prev", "Previous", subj["title"]),
+                next=neighbour_link(next_c, "next", "Next", subj["title"]),
             )
             page = dest / "index.html"
             doc = page.read_text(encoding="utf-8")
@@ -344,6 +354,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         ) for c in courses)
         write_reading_page(s_out / "index.html", load_template("topic.html").substitute(
             site_title=esc(site_title), title=esc(subj["title"]),
+            topics=sibling_links((s["slug"], s["title"], s is subj) for s, cs in plan if cs),
             lead=esc(subj.get("lead", "")), cards=cards), site_root="../",
             book_reader=subj.get("book_reader", False))
         subjects_out.append((subj, courses))

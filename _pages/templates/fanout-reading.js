@@ -174,13 +174,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     if (!document.body.classList.contains('fanout-home')) addReadingDots();
-    const jump = document.querySelector('.fanout-jump select');
-    if (jump) {
-      jump.addEventListener('change', () => location.assign(jump.value));
-      addEventListener('pageshow', () => {
-        jump.selectedIndex = Array.from(jump.options).findIndex(option => option.defaultSelected);
-      });
-    }
     themeSwitch = document.createElement('button');
     themeSwitch.type = 'button';
     themeSwitch.className = 'fanout-theme-switch';

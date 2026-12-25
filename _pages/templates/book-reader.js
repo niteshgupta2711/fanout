@@ -104,7 +104,7 @@
     const number = $('input[type=number]'), prev = $('.book-prev'), next = $('.book-next');
     const minus = $('.book-minus'), plus = $('.book-plus'), mode = $('.book-mode');
     const saveCopy = $('.book-save'), removeCopy = $('.book-remove');
-    const destinations = [...document.querySelectorAll('.fanout-jump option, .fanout-catalog .card')];
+    const destinations = [...document.querySelectorAll('.fanout-siblings a, .fanout-catalog .card')];
     for (const [start, label] of sections) contents.add(new Option(label, start));
     let pdf, page, zoom = 1, textOnly = false, sequence = 0, keep = false;
     const showSetup = show => {
@@ -124,7 +124,7 @@
       contents.value = start;
       const destination = destinations[index];
       notes.hidden = !destination;
-      if (destination) notes.href = destination.href || destination.value;
+      if (destination) notes.href = destination.href;
       showSetup(false);
       saveCopy.hidden = keep;
       removeCopy.hidden = !keep;
