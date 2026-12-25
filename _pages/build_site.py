@@ -5,7 +5,7 @@ Layout: fanout/<Topic folder>/<Chapter folder>/index.html, listed in _pages/site
 
 Reads _pages/site.json, copies every published chapter folder to
 _site/<topic-slug>/<chapter-slug>/, fixes the static <title>, injects a small
-"All chapters / prev / next" bar, and generates the hub pages and 404.html.
+"All chapters / prev / next" bar, and generates the hub pages, 404.html and the web app manifest.
 Source folders are never modified. Standard library only.
 
     python3 _pages/build_site.py                  # build into ./_site
@@ -34,6 +34,8 @@ NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:e
 READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-focus.mp3")
 HOME_ASSETS = ("fanout-home.css", "fanout-home.js", "fanout-scene-day.webp",
                "fanout-scene-night.webp", "fanout-scene-map.webp")
+APP_MANIFEST = "manifest.webmanifest"
+APP_ICONS = {192: "fanout-icon-192.png", 512: "fanout-icon-512.png"}
 
 
 class BuildError(Exception):
@@ -137,7 +139,26 @@ def inject_before_body_end(doc: str, snippet: str) -> str:
     return doc + snippet if idx == -1 else doc[:idx] + snippet + "\n" + doc[idx:]
 
 
-def write_reading_page(page: Path, doc: str, *, missing_page: bool = False,
+def write_app_manifest(out: Path, name: str, short_name: str, description: str) -> None:
+    """Make the whole site installable as one app. Paths are relative to the manifest."""
+    for icon in APP_ICONS.values():
+        shutil.copyfile(TEMPLATES / icon, out / icon)
+    (out / APP_MANIFEST).write_text(json.dumps({
+        "name": name,
+        "short_name": short_name,
+        "description": description,
+        "start_url": "./",
+        "scope": "./",
+        "display": "standalone",
+        "background_color": "#e4ede0",
+        "theme_color": "#e4ede0",
+        # The artwork fills the square with the reader in the middle, so Android can mask it.
+        "icons": [{"src": icon, "sizes": f"{size}x{size}", "type": "image/png", "purpose": purpose}
+                  for purpose in ("any", "maskable") for size, icon in APP_ICONS.items()],
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_page: bool = False,
                        home: bool = False, book_reader: bool = False) -> None:
     style, script, _ = READING_ASSETS
     if missing_page:
@@ -149,7 +170,8 @@ def write_reading_page(page: Path, doc: str, *, missing_page: bool = False,
         # Each generated chapter can load these assets from its own folder.
         for asset in READING_ASSETS + (HOME_ASSETS if home else ()):
             shutil.copyfile(TEMPLATES / asset, page.parent / asset)
-        head = f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
+        head = (f'<link rel="manifest" href="{site_root}{APP_MANIFEST}">\n'
+                f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n')
         if home:
             style, script, *_ = HOME_ASSETS
             head += f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n'
@@ -305,7 +327,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             doc = page.read_text(encoding="utf-8")
             doc = set_title(doc, f'{c["title"]} · {subj["title"]}')
             doc = inject_before_body_end(doc, nav)
-            write_reading_page(page, doc, book_reader=subj.get("book_reader", False))
+            write_reading_page(page, doc, site_root="../../", book_reader=subj.get("book_reader", False))
 
         cards = "\n".join(course_card.substitute(
             href=f'{c["slug"]}/', title=esc(c["title"]),
@@ -314,7 +336,8 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         ) for c in courses)
         write_reading_page(s_out / "index.html", load_template("topic.html").substitute(
             site_title=esc(site_title), title=esc(subj["title"]),
-            lead=esc(subj.get("lead", "")), cards=cards), book_reader=subj.get("book_reader", False))
+            lead=esc(subj.get("lead", "")), cards=cards), site_root="../",
+            book_reader=subj.get("book_reader", False))
         subjects_out.append((subj, courses))
 
     cards = "\n".join(subject_card.substitute(
@@ -325,6 +348,8 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards), home=True)
     write_reading_page(out / "404.html", load_template("404.html").substitute(
         site_title=esc(site_title)), missing_page=True)
+    write_app_manifest(out, site_title, manifest.get("site_short_name", site_title),
+                       manifest.get("site_lead", ""))
     return warnings
 
 

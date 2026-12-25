@@ -50,6 +50,7 @@ https://<user>.github.io/<repo>/agentic-engineering/tool-use/      a chapter in 
 ```json
 {
   "site_title": "Fanout study notes",
+  "site_short_name": "N Notes",
   "site_lead": "…",
   "topics": [
     {
@@ -125,6 +126,9 @@ hub until one is published.
 - Sets the page `<title>` from `meta.js` (read as text, not run), else from `site.json`.
 - Adds a small "All chapters · Prev · Next" bar, bottom right. Its look is in `templates/nav.html`.
 - Generates the hub, one page per topic, and `404.html`.
+- Writes `manifest.webmanifest` and links it from every page except `404.html`, so Chrome can install
+  the site as an app. The name under the icon is `site_short_name` in `site.json`; the icons are
+  `templates/fanout-icon-*.png`, exported from `fanout-icon.svg`. There is no service worker, so the app needs a connection.
 
 It **stops** (and leaves the old `_site` alone) if a published chapter has: no `index.html`; a
 local `script`/`link`/`img` file that's missing or outside its folder; a template title (`Course`,

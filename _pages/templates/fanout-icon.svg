@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- N for notes: two ruled pages, with a pencil as the diagonal. Everything sits inside Android's icon safe circle. -->
+<defs>
+<radialGradient id="bg" cx=".3" cy=".2" r="1.05"><stop offset="0" stop-color="#3a8568"/><stop offset=".55" stop-color="#225c46"/><stop offset="1" stop-color="#12362b"/></radialGradient>
+<linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f0e4cb"/></linearGradient>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#06201a" flood-opacity=".5"/></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g filter="url(#shadow)" fill="url(#page)">
+<rect x="116" y="118" width="84" height="276" rx="13"/>
+<path d="M312 131a13 13 0 0 1 13-13H362L396 152V381a13 13 0 0 1-13 13H325a13 13 0 0 1-13-13Z"/>
+</g>
+<path d="M362 118V142a10 10 0 0 0 10 10H396Z" fill="#d3c19c"/>
+<g stroke="#9fb8a8" stroke-width="6" stroke-linecap="round"><path d="M136 270H180"/><path d="M136 300H180"/><path d="M136 330H180"/><path d="M136 360H180"/><path d="M332 182H376"/><path d="M332 212H376"/><path d="M332 242H376"/></g>
+<g filter="url(#shadow)"><g transform="translate(128 128) rotate(46.6)">
+<path d="M16-37H42V37H16A16 16 0 0 1 0 21V-21A16 16 0 0 1 16-37Z" fill="#cf6f52"/>
+<path d="M42-37H68V37H42Z" fill="#e6dac0"/><path d="M51-37V37M60-37V37" stroke="#ab9a75" stroke-width="3.5"/>
+<path d="M68-37H270V-12H68Z" fill="#f6cb70"/><path d="M68-12H270V13H68Z" fill="#e9ac45"/><path d="M68 13H270V37H68Z" fill="#c98529"/>
+<path d="M270-37 354-6Q361 0 354 6L270 37Q256 25 270 13Q256 0 270-12Q256-25 270-37Z" fill="#fbe6bf"/>
+<path d="M322-18 354-6Q361 0 354 6L322 18Q329 0 322-18Z" fill="#1b2e28"/>
+</g></g>
+</svg>
