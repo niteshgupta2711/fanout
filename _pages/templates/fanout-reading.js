@@ -160,7 +160,9 @@
       resumeAt = Number.isFinite(saved.time) && saved.time >= 0 ? saved.time : 0;
       if (saved.playing) play();
     });
-    controls.append(button, audio);
+    controls.append(button);
+    // Outside the controls, so moving them never interrupts the music.
+    document.body.append(audio);
   }
 
   restoreTheme();

@@ -273,34 +273,6 @@ body:has(.fanout-pgnav) .fanout-study-bot { bottom: 58px; }
 @media (max-width: 640px) {
   .fanout-catalog main { width: auto; margin: 0 18px; padding-top: 80px; }
 }
-@media (max-width: 740px) {
-  body:has(.fanout-pgnav) .fanout-study-controls {
-    left: 3px;
-    bottom: 3px;
-    gap: 0;
-  }
-  body:has(.fanout-pgnav) .fanout-study-controls button {
-    width: 44px;
-    padding: 0;
-    gap: 0;
-    justify-content: center;
-    font-size: 0;
-    border-color: transparent;
-    background: transparent;
-  }
-  body:has(.fanout-pgnav) .fanout-music-icon { font-size: 18px; }
-  body:has(.fanout-pgnav) .fanout-study-bot {
-    bottom: -4px;
-    left: 86px;
-    transform: scale(.72);
-  }
-  body:has(.fanout-pgnav) #main { padding-bottom: 80px; }
-  html:has(.fanout-pgnav) { scroll-padding-bottom: 62px; }
-}
-@media (max-width: 345px) {
-  body:has(.fanout-pgnav) .fanout-study-controls button { width: 36px; }
-  body:has(.fanout-pgnav) .fanout-study-bot { left: 66px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .fanout-bot-head, .fanout-bot-book, .fanout-bot-book::after { transition: none; }
 }

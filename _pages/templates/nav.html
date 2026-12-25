@@ -14,20 +14,6 @@ $start
   .fanout-jump{position:relative;padding:7px 9px;color:var(--grove-ink);border-radius:999px}
   .fanout-jump select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
   .fanout-jump:focus-within,.fanout-jump:hover{background:var(--grove-base);outline:1px solid var(--grove-accent)}
-  @media(max-width:740px){
-    .fanout-pgnav{right:0;bottom:0;left:0;justify-content:flex-end;gap:0;padding:4px 6px;
-      border-radius:0;border-width:1px 0 0;background:light-dark(#fbfdf8,#172623);z-index:45}
-    .fanout-pgnav a,.fanout-jump{padding:14px 7px}
-    .fanout-pgnav a:first-child{text-transform:capitalize}
-    .fanout-pgnav a:first-child span{display:none}
-  }
-  @media(max-width:410px){
-    .fanout-pgnav{font-size:12px;padding-right:3px}
-    .fanout-pgnav a,.fanout-jump{padding-inline:4px}
-  }
-  @media(max-width:345px){
-    .fanout-pgnav a,.fanout-jump{padding-inline:3px}
-  }
   @media print{.fanout-pgnav{display:none}}
 </style>
 $end

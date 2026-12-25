@@ -32,6 +32,9 @@ FORBIDDEN_SUFFIXES = {".pdf", ".skill"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:end -->"
 READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-focus.mp3")
+PHONE_ASSETS = ("fanout-phone.css", "fanout-phone.js")
+# Upright phones, and phones held sideways. Laptops never apply the phone styles.
+PHONE_MEDIA = "(max-width: 740px), (max-height: 500px) and (pointer: coarse)"
 HOME_ASSETS = ("fanout-home.css", "fanout-home.js", "fanout-scene-day.webp",
                "fanout-scene-night.webp", "fanout-scene-map.webp")
 APP_MANIFEST = "manifest.webmanifest"
@@ -168,7 +171,7 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
         head = f"<style>\n{css}</style>\n<script>\n{js}</script>\n"
     else:
         # Each generated chapter can load these assets from its own folder.
-        for asset in READING_ASSETS + (HOME_ASSETS if home else ()):
+        for asset in READING_ASSETS + PHONE_ASSETS + (HOME_ASSETS if home else ()):
             shutil.copyfile(TEMPLATES / asset, page.parent / asset)
         head = (f'<link rel="manifest" href="{site_root}{APP_MANIFEST}">\n'
                 f'<link rel="stylesheet" href="{style}">\n<script src="{script}"></script>\n')
@@ -183,6 +186,11 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
             target.parent.mkdir(exist_ok=True)
             shutil.copyfile(TEMPLATES / asset, target)
         head += '<link rel="stylesheet" href="book-reader.css">\n<script src="book-reader.js"></script>\n'
+    if not missing_page:
+        # Last, so it can adjust everything above it.
+        style, script = PHONE_ASSETS
+        head += (f'<link rel="stylesheet" id="fanout-phone" href="{style}" media="{PHONE_MEDIA}">\n'
+                 f'<script src="{script}"></script>\n')
     idx = doc.lower().rfind("</head>")
     if idx == -1:
         doc = head + doc

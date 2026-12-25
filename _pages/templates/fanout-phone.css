@@ -1,0 +1,210 @@
+/* Phones only: the build links this file with a media query, so laptops never apply it.
+   It comes after each chapter's own styles and works on the shared lesson markup. */
+:root { --bar: calc(58px + env(safe-area-inset-bottom, 0px)); --head: 50px; }
+html { scroll-padding: calc(var(--head) + 12px) 0 calc(var(--bar) + 12px); }
+
+/* ---- bottom bar: Lessons, Back, Next, More ---- */
+body .fanout-pgnav { display: none; }
+body:has(.fanout-bar) { padding-bottom: var(--bar); }
+body:has(.fanout-bar) .fanout-study-bot { display: none; }
+.fanout-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 1.15fr .8fr 1.5fr .8fr;
+  gap: 4px;
+  height: var(--bar);
+  box-sizing: border-box;
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--grove-line);
+  background: light-dark(#fbfdf8, #172623);
+}
+.fanout-bar :is(a, button) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--grove-ink);
+  background: transparent;
+  font: 600 12px/1.1 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fanout-bar svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fanout-bar .fanout-more-button svg { stroke-width: 4; }
+.fanout-bar :is(a, button):active,
+.fanout-bar [aria-expanded="true"] { background: var(--grove-base); color: var(--grove-accent); }
+.fanout-bar .fanout-next {
+  flex-direction: row;
+  gap: 6px;
+  color: light-dark(#fff, #10241c);
+  background: var(--grove-accent);
+  font-size: 16px;
+}
+.fanout-bar .fanout-next:active { color: light-dark(#fff, #10241c); background: var(--grove-accent); opacity: .8; }
+.fanout-bar a:not([href]) { opacity: .35; pointer-events: none; }
+
+/* ---- More: chapters, dark mode, music ---- */
+.fanout-more {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  color: var(--grove-ink);
+  background: light-dark(#fbfdf8, #172623);
+  font: 16px/1.4 system-ui, sans-serif;
+  overscroll-behavior: contain;
+}
+.fanout-more::backdrop { background: #07120ea6; }
+.fanout-more-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 20px;
+  background: inherit;
+}
+.fanout-more-head b { flex: 1; font-size: 18px; }
+.fanout-more-head button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--grove-accent);
+  background: var(--grove-base);
+  font: 600 15px/1 system-ui, sans-serif;
+}
+.fanout-more .fanout-study-controls { position: static; padding: 0 20px 14px; gap: 8px; }
+.fanout-more .fanout-study-controls button { flex: 1; justify-content: center; font-size: 14px; }
+.fanout-more-list { padding: 0 12px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.fanout-more-list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--grove-ink);
+  text-decoration: none;
+}
+.fanout-more-list a[aria-current] { color: var(--grove-accent); background: var(--grove-base); font-weight: 700; }
+.fanout-more-list .fanout-all { color: var(--grove-accent); font-weight: 600; }
+
+/* ---- top bar: back to the topic, chapter name, progress line ---- */
+.top { height: var(--head); gap: 8px; padding: 0 10px; }
+.top > .menu { display: none; }
+.top > a.fanout-up.fanout-up.fanout-up {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -6px 0 -8px;
+  color: var(--ink);
+}
+.fanout-up svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.top > .brand.brand { flex: 1 1 auto; font-size: 17px; }
+.top > .prog.prog { position: absolute; inset: auto 0 -1px; display: block; max-width: none; margin: 0; }
+.top .pb { height: 3px; border-radius: 0; }
+.top .rqb.rqb { padding: 7px 11px; font-size: 14px; }
+
+/* ---- lesson list: a full page, closed by the same button ---- */
+nav#toc {
+  top: 0;
+  bottom: var(--bar);
+  width: 100%;
+  padding: 16px 12px 24px;
+  border: 0;
+  box-shadow: none;
+  overscroll-behavior: contain;
+}
+body:not(.navopen) nav#toc { visibility: hidden; transition: transform .25s, visibility 0s .25s; }
+body.navopen { overflow: hidden; }
+nav#toc details.tc li a { min-height: 48px; font-size: 16px; }
+nav#toc summary { min-height: 52px; align-items: center; }
+nav#toc .tt { font-size: 16px; }
+nav#toc .tm { min-height: 50px; }
+
+/* ---- the page itself: one sheet, no frame around it ---- */
+body:has(.sheet) { background: var(--paper); }
+body:has(.sheet) #main { padding: 0 0 20px; }
+.sheet { max-width: 680px; padding: 18px 18px 24px; border: 0; border-radius: 0; }
+.sheet h1 { font-size: clamp(27px, 7.6vw, 34px); }
+.sheet .goal { margin-bottom: 20px; font-size: 17px; }
+.sheet .crumb { margin-bottom: 10px; }
+.sheet .kbox > summary { display: block; }
+.sheet .kbox > summary b { display: block; }
+.sheet .ins label { flex: 1 1 84px; }
+.sheet .ins input { width: 100%; }
+.sheet .ins .go { flex: 1 1 100%; }
+.sheet pre.code { font-size: 14.5px; }
+.sheet table.t { position: relative; } /* keeps hidden formula text inside the table's own scroll area */
+/* The bar already has Back; keep the button that names the next lesson. */
+.sheet .pn:has(.nx) .bk { display: none; }
+.sheet .pn .nx { flex: 1; justify-content: center; margin: 0; min-height: 52px; text-align: center; }
+
+/* Course map: start button, then the chapters, then the reading matter. */
+.sheet:has(> .chs) { display: flex; flex-direction: column; }
+.sheet:has(> .chs) .hero, .sheet:has(> .chs) .hero > div:first-child { display: contents; }
+.sheet:has(> .chs) > * { order: 3; }
+.sheet:has(> .chs) .hero > .fig { order: 2; margin-top: 24px !important; }
+.sheet:has(> .chs) > h2:has(+ .chs), .sheet > .chs { order: 1; }
+.sheet:has(> .chs) .hero .bt, .sheet .nxb, .sheet .nxb button { width: 100%; }
+.sheet:has(> .chs) > h2 { margin-top: 28px; }
+.sheet .hero .lead { font-size: 16px; }
+
+/* ---- figures: a finger on the picture scrolls the page, a finger on a handle drags it ---- */
+.vz.vz { touch-action: pan-y; }
+.sheet .sdstage { margin-inline: -14px; }
+.sheet .sdstage:not(.fanout-large) .sdplot { min-width: 0 !important; }
+.fanout-enlarge.fanout-enlarge {
+  display: block;
+  min-height: 40px;
+  margin: 6px 0 10px auto;
+  padding: 6px 12px;
+  border: 0;
+  color: var(--blue);
+  background: transparent;
+  font-size: 14px;
+}
+
+/* ---- formulas: fanout-phone.js shrinks long ones a little, then lets them break at = or + ---- */
+.sheet .katex-display { scrollbar-width: none; }
+.sheet .katex-display::-webkit-scrollbar { display: none; }
+.sheet .katex-display.fanout-wrap > .katex { white-space: normal; }
+.sheet .katex-display.fanout-wrap .base { margin-block: .18em; }
+.sheet .katex-display.fanout-scroll { mask-image: linear-gradient(90deg, #000 86%, #0003); }
+
+/* ---- home page: carry on where you stopped ---- */
+.fanout-catalog .fanout-continue { margin-bottom: 18px; border-color: var(--grove-accent); border-width: 1.5px; }
+.fanout-catalog .fanout-continue .notes { font-weight: 650; }
+
+/* Sideways, height is scarce: let the top bar scroll away. */
+@media (max-height: 500px) {
+  .top { position: relative; }
+  :root { --bar: calc(48px + env(safe-area-inset-bottom, 0px)); --head: 44px; }
+  .fanout-bar :is(a, button) { flex-direction: row; gap: 7px; font-size: 13px; }
+}
+@media print { .fanout-bar { display: none; } }
