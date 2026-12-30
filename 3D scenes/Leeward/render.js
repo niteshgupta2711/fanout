@@ -342,7 +342,7 @@ function create(canvas, opt = {}) {
     let tris = 0; const go = (name, o, count, ex) => { if (!count) return; const p = progs[name + sfx]; gl.useProgram(p.p); P(p); if (ex) ex(p); gl.bindVertexArray(o.v); gl.drawElementsInstanced(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0, count); tris += o.n / 3 * count; };
     for (const o of sfx || cheap ? tr.woodS : tr.wood) go('wood', o, o.count);
     if (s.leafOut > 0) go('twig', tr.twig, tr.b.twigs);
-    const thin = cheap ? 0.34 : sfx ? 0.55 : 1, nL = Math.floor(tr.b.leaves * sea.keep * s.density * thin), grow = p => { if (thin < 1) gl.uniform4f(p.u.uLf, sea.size / Math.sqrt(Math.max(0.35, s.density) * thin), s.leafOut, tr.b.height, sea.blossom ? 0.035 : tr.tree.sp.leafLen); }; if (s.leafOut > 0) go('leaf', sfx || cheap ? (sea.blossom ? tr.bloom : tr.leafS) : sea.blossom ? tr.bloom : tr.leaf, nL, grow);
+    const lod = s.lod || 1, thin = cheap ? Math.max(0.2, 0.34 * lod) : sfx ? Math.max(0.28, 0.55 * lod) : lod, nL = Math.floor(tr.b.leaves * sea.keep * s.density * thin), grow = p => { if (thin < 1) gl.uniform4f(p.u.uLf, sea.size / Math.sqrt(Math.max(0.35, s.density) * thin), s.leafOut, tr.b.height, sea.blossom ? 0.035 : tr.tree.sp.leafLen); }; if (s.leafOut > 0) go('leaf', sfx || cheap ? (sea.blossom ? tr.bloom : tr.leafS) : sea.blossom ? tr.bloom : tr.leaf, nL, grow);
     if (s.leafOut >= 1 && (sea.air > 0.06 || sea.litter > 0)) go('drift', sea.blossom ? tr.petal : tr.drift, tr.drift.count, p => { if (wa) wa.surf(p, top); gl.uniform1f(p.u.uMir, cheap ? 1 : 0); if (p.u.uMix) gl.uniform4f(p.u.uMix, 0, 0, 0, 0); });
     return tris;
   }

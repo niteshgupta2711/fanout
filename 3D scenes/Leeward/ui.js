@@ -37,14 +37,26 @@ function grow(refit = true) {
   if (!R) return; const t0 = performance.now();
   tree = Grow.growTree(S); rig = W.rig(tree); built = Scene.build(tree, S.detail, S.seed); R.setTree(tree, built, rig); R.gl.finish(); growMs = performance.now() - t0;
   const old = cam.fitH; if (refit || !old) fit(); else { const k = tree.height / old; cam.dist *= k; cam.ty *= k; cam.tx *= k; cam.tz *= k; cam.fitH = tree.height; }
-  wind(); calmT = performance.now() + 1500; slow = []; touch();
+  wind(); calmT = performance.now() + 1500; slow = []; firstMs = 0; capped = false; touch();
 }
 function wind() { if (!R || !rig) return; baked = W.bake(S.wind, rig.f0); sway = W.swayTrace(rig, baked, S.sway); R.setWind(baked); drawTL(); inspector(); touch(); }
 const viewOf = () => Object.assign({}, S, { t: now + lap * T, cam, viewAge, leafOut, exposure: 1, floor: Render.lin('#c2b8a6'), floorKind: S.floor, swellM: S.swell * .045 });
 function startReplay() { replay = { t: performance.now() }; viewAge = 0; leafOut = 0; touch(); }
 
 // ---- frame loop -------------------------------------------------------------------------------------
-let note = '', noteT = 0, last = performance.now(), scale = handheld ? 0.7 : 0.8, cap = 1, calmT = 0, slow = [], fps = 0, hudT = 0; const FINAL = 96;
+let note = '', noteT = 0, last = performance.now(), calmT = 0, slow = [], fps = 0, hudT = 0;
+// quality while moving, best first: [sharpness, share of leaves drawn (fewer are drawn larger)]. A paused view always gets both in full.
+const STEPS = [[1, 1], [.9, .85], [.8, .75], [.8, .6], [.72, .5], [.64, .45], [.55, .4], [.45, .35]], START_STEP = handheld ? 3 : 2;
+let step = START_STEP, best = 0, retryT = 0, wait = 20000, probing = false, firstMs = 0, capped = false;
+function pace(m, ts) { // m: middle frame time of the last 24
+  fps = 1000 / m; const end = STEPS.length - 1;
+  if (m > 22 && !capped) {
+    if (!firstMs) firstMs = m;
+    if (step < end) { step++; best = step; if (probing) wait = Math.min(wait * 2, 320000); probing = false; retryT = ts + wait; return; }
+    if (m > 42 && !S.pinned && !replay && S.detail !== 'light') { S.detail = S.detail === 'full' ? 'medium' : 'light'; step = START_STEP; firstMs = 0; grow(false); panel(); save(); mark = clone(S); note = 'Detail lowered to ' + S.detail + ' to keep the motion smooth. Set it back under View.'; noteT = ts; return; }
+    if (m > firstMs * .9) { capped = true; step = START_STEP; } // less quality bought no speed: the screen itself is slow, so keep the picture
+  } else if (m < 18) { firstMs = 0; if (best && ts > retryT) { best = 0; probing = true; } if (step > best) step--; }
+} const FINAL = 96;
 function frame(ts) {
   requestAnimationFrame(frame); if (!R || !tree || R.lost) return;
   const dt = Math.min(0.1, (ts - last) / 1000), raw = ts - last; last = ts;
@@ -55,8 +67,8 @@ function frame(ts) {
   const v = $('view'), dpr = Math.min(devicePixelRatio || 1, 2), cw = Math.max(16, Math.round(v.clientWidth * dpr)), ch = Math.max(16, Math.round(v.clientHeight * dpr));
   const idle = !playing && !replay && !dirty && ts - still > 260, V = viewOf();
   if (dirty || playing || $('gl').width !== cw || $('gl').height !== ch) {
-    R.resize(cw, ch, scale); tris = R.render(V, false); R.restart(); dirty = false; overlay();
-    if (raw < 250 && ts > calmT) slow.push(raw); if (slow.length >= 24) { slow.sort((a, b) => a - b); const m = slow[12]; fps = 1000 / m; if (m > 24 && scale > 0.45) { cap = scale * 0.94; scale = Math.max(0.45, scale * 0.86); } else if (m < 18 && scale < cap) scale = Math.min(cap, scale * 1.07); else if (m > 42 && !S.pinned && !replay && S.detail !== 'light') { S.detail = S.detail === 'full' ? 'medium' : 'light'; grow(false); panel(); save(); mark = clone(S); note = 'Detail lowered to ' + S.detail + ' to keep the motion smooth. Set it back under View.'; noteT = ts; } slow = []; }
+    R.resize(cw, ch, STEPS[step][0]); V.lod = STEPS[step][1]; tris = R.render(V, false); R.restart(); dirty = false; overlay();
+    if (raw < 250 && ts > calmT) slow.push(raw); if (slow.length >= 24) { slow.sort((a, b) => a - b); pace(slow[12], ts); slow = []; }
   } else if (idle && R.samples < FINAL) { slow = []; R.resize(cw, ch, 1); R.render(V, true); $('msg').textContent = R.samples < FINAL ? 'Refining still, ' + R.samples + ' of ' + FINAL : ''; }
   else slow = [];
   if (note && ts - noteT > 7000) note = ''; if (playing || drag || note) $('msg').textContent = note;
@@ -209,7 +221,7 @@ function record() { const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp
 
 const ro = new ResizeObserver(() => { if (sway) drawTL(); touch(); }); ro.observe(svg); ro.observe($('view'));
 C.addEventListener('webglcontextlost', e => { e.preventDefault(); $('fail').hidden = false; $('failText').textContent = 'The graphics card dropped this view. Reload the page to bring the tree back.'; });
-panel(); hist(); setPlay(playing); window.leeward = { get S() { return S; }, get info() { return { fps, scale, tris, growMs, samples: R && R.samples, now, n: tree && tree.n, sway: sway && Math.max(...sway) }; }, cam, touch, setPlay, aim, R, setNow(t, l) { now = t; if (l !== undefined) lap = l; touch(); }, showPanel, showLines, grow, wind, panel };
+panel(); hist(); setPlay(playing); window.leeward = { get S() { return S; }, get info() { return { fps, step, scale: STEPS[step][0], leaves: STEPS[step][1], capped, tris, growMs, samples: R && R.samples, now, n: tree && tree.n, sway: sway && Math.max(...sway) }; }, cam, touch, setPlay, aim, R, setNow(t, l) { now = t; if (l !== undefined) lap = l; touch(); }, showPanel, showLines, grow, wind, panel };
 aim();
 requestAnimationFrame(() => setTimeout(() => { grow(true); requestAnimationFrame(frame); }, 30));
 }
