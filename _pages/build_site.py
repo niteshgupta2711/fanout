@@ -34,6 +34,9 @@ NAV_START, NAV_END = "<!-- fanout-pages-nav:start -->", "<!-- fanout-pages-nav:e
 READING_ASSETS = ("fanout-reading.css", "fanout-reading.js", "fanout-focus.mp3")
 SCREEN_ASSETS = ("fanout-laptop.css", "fanout-phone.css", "fanout-nav.js", "fanout-phone.js")
 # Upright phones, and phones held sideways. Every other screen gets the laptop styles.
+# Standalone pages keep their own styles; they only follow the light or dark choice made on the site.
+SCENE_THEME = ("<script>try { const t = localStorage.getItem('fanout-reading-theme'); "
+               "if (t) document.documentElement.dataset.theme = t; } catch {}</script>\n")
 PHONE_MEDIA = "(max-width: 740px) or ((max-height: 500px) and (pointer: coarse))"
 HOME_ASSETS = ("fanout-home.css", "fanout-home.js", "fanout-scene-day.webp",
                "fanout-scene-night.webp", "fanout-scene-map.webp")
@@ -214,6 +217,16 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
     page.write_text(doc, encoding="utf-8")
 
 
+def write_standalone_page(page: Path, title: str, site_title: str) -> None:
+    """A page that is an app of its own: no reading styles or chapter bar, only a way home."""
+    doc = set_title(page.read_text(encoding="utf-8"), title)
+    doc = inject_before_body_end(doc, load_template("scene_nav.html").substitute(
+        start=NAV_START, end=NAV_END, site_title=esc(site_title)))
+    head = f'<link rel="manifest" href="../../{APP_MANIFEST}">\n' + SCENE_THEME
+    idx = doc.lower().rfind("</head>")
+    page.write_text(head + doc if idx == -1 else doc[:idx] + head + doc[idx:], encoding="utf-8")
+
+
 def localstorage_keys(course_dir: Path) -> set[str]:
     keys = set()
     pat = re.compile(r"localStorage\s*(?:\.\s*(?:getItem|setItem|removeItem)\s*\(\s*|\[\s*)([\"'])([^\"']+)\1")
@@ -309,6 +322,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
                 "headline": strip_tags(meta.get("headline") or c.get("headline", "")),
                 "lead": strip_tags(meta.get("lead") or c.get("lead", "")),
                 "notes": c.get("notes", ""),
+                "tab": c.get("tab", ""),
             })
         if not courses:
             warnings.append(f"topic {subj['folder']!r} has no published chapters, so it is left off the hub page")
@@ -326,6 +340,18 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
     course_card = load_template("chapter_card.html")
     subject_card = load_template("topic_card.html")
     site_title = manifest.get("site_title", "Study notes")
+
+    # Standalone topics are linked by tabs on the hub, not by cards or topic menus.
+    scenes = [(s, cs) for s, cs in plan if s.get("standalone")]
+    plan = [(s, cs) for s, cs in plan if not s.get("standalone")]
+    for subj, courses in scenes:
+        for c in courses:
+            dest = out / subj["slug"] / c["slug"]
+            shutil.copytree(c["dir"], dest, ignore=ignore)
+            write_standalone_page(dest / "index.html", f'{c["title"]} · {subj["title"]}', site_title)
+    scene_tab = load_template("scene_tab.html")
+    tabs = "".join(scene_tab.substitute(href=f'{s["slug"]}/{c["slug"]}/', tab=esc(c["tab"] or c["title"]))
+                   for s, cs in scenes for c in cs)
 
     for subj, courses in plan:
         s_out = out / subj["slug"]
@@ -364,7 +390,8 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         count=f'{len(cs)} chapter{"s" if len(cs) != 1 else ""}',
     ) for s, cs in subjects_out if cs)
     write_reading_page(out / "index.html", load_template("hub.html").substitute(
-        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards), home=True)
+        site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards,
+        tabs=tabs), home=True)
     write_reading_page(out / "404.html", load_template("404.html").substitute(
         site_title=esc(site_title)), missing_page=True)
     write_app_manifest(out, site_title, manifest.get("site_short_name", site_title),

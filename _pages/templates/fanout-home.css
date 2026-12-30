@@ -86,10 +86,33 @@
 
 .fanout-home .fanout-study-controls button { background: light-dark(#fffaf0f0, #231e2ef0); }
 
+/* Tabs to the 3D scenes. They sit above the title; fanout-home.js moves them beside Dark mode on wide screens. */
+.fanout-home .fanout-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 6px 14px 0;
+  padding: 6px 14px 6px 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--grove-line);
+  border-radius: 999px;
+  color: var(--grove-ink);
+  background: light-dark(#fffaf0f0, #231e2ef0);
+  font: 600 13px/1 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fanout-home .fanout-tab svg { flex: none; color: var(--grove-accent); }
+.fanout-home .fanout-tab:hover { border-color: var(--grove-accent); }
+.fanout-home .fanout-tab:focus-visible { outline: 2px solid var(--grove-accent); outline-offset: 3px; }
+.fanout-home .fanout-study-controls .fanout-tab { margin: 0; }
+
 /* When the scene is moving, the page's colours wait for the sky behind them to turn. */
 .fanout-scene.is-awake ~ main :is(h1, .lead, .motto, .card-title, .card-text, .notes),
 .fanout-scene.is-awake ~ main :is(h1, .lead, .motto)::before,
-.fanout-scene.is-awake ~ .fanout-study-controls button { transition: color .8s ease-in-out 1.2s, background-color .8s ease-in-out 1.2s, border-color .8s ease-in-out 1.2s; }
+.fanout-scene.is-awake ~ .fanout-study-controls button,
+.fanout-scene.is-awake ~ :is(main, .fanout-study-controls) .fanout-tab { transition: color .8s ease-in-out 1.2s, background-color .8s ease-in-out 1.2s, border-color .8s ease-in-out 1.2s; }
 .fanout-scene.is-awake ~ main .card {
   transition: background-color .8s ease-in-out 1.2s, border-color .3s ease, box-shadow .3s ease, translate .3s ease;
 }

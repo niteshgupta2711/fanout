@@ -13,6 +13,7 @@
 !/leadership/
 !/System Design/
 !/MCTS/
+!/3D scenes/
 
 # Never commit these, even inside tracked folders
 .DS_Store

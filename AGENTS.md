@@ -56,6 +56,9 @@ standard library only) and deployed to GitHub Pages by `.github/workflows/pages.
 3. Run the test command. Then `git add -A && git status` and confirm the new files are listed and
    no `.pdf` / `.skill` / `.DS_Store` is.
 
+Full-screen pages (3D scenes) go in a topic with `"standalone": true`. Its chapters get a hub tab
+(`"tab"` text, else the title) and a link home, but no card, topic page, reading styles or Prev/Next.
+
 ## Slugs and names
 
 - Slug pattern: `^[a-z0-9]+(-[a-z0-9]+)*$`, e.g. `least-squares-pca`.

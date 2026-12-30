@@ -674,7 +674,15 @@
         // Keep the choice for this page.
       }
     });
-    document.querySelector('.fanout-study-controls').append(toggle);
+    const controls = document.querySelector('.fanout-study-controls');
+    controls.append(toggle);
+
+    // Scene tabs join the control row where there is room, and stay above the title on tall screens.
+    const tabs = [...document.querySelectorAll('.fanout-tab')];
+    const tall = matchMedia('(max-width: 740px), (max-aspect-ratio: 1/1)');
+    const seatTabs = () => (tall.matches ? document.querySelector('main') : controls).prepend(...tabs);
+    seatTabs();
+    tall.addEventListener('change', seatTabs);
 
     const choice = readChoice();
     const saveData = navigator.connection && navigator.connection.saveData;

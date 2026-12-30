@@ -118,6 +118,18 @@ List order is the order on the topic page and the order of Prev / Next.
 The hub picks up the new topic card by itself. A topic with no published chapters stays off the
 hub until one is published.
 
+## Add a 3D scene or other full-screen page
+
+Pages that are apps of their own, like `3D scenes/Leeward`, go in a topic with `"standalone": true`.
+Each published chapter gets a tab on the hub instead of a card, labelled with its `tab` text (or its
+title). The build leaves out the reading styles and the chapter bar, follows the site's light or dark
+choice, and adds one link back to the hub from `templates/scene_nav.html`. A page can set
+`--fanout-home-right` in its CSS to move that link clear of its own controls.
+
+```json
+{"folder": "Leeward", "slug": "leeward", "title": "Leeward", "tab": "Leeward: 3D oak, 40 years old", "published": true}
+```
+
 ## What the build does
 
 `python3 _pages/build_site.py` writes `_site/` (git-ignored) and never changes source folders.

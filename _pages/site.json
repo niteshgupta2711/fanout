@@ -89,6 +89,15 @@
         {"folder": "01 Monte Carlo Tree Search Workbook", "slug": "monte-carlo-tree-search", "title": "Monte Carlo Tree Search", "notes": "", "published": true},
         {"folder": "02 Four Gems Lab", "slug": "four-gems", "title": "Four Gems Lab", "notes": "Interactive simulation", "published": true}
       ]
+    },
+    {
+      "folder": "3D scenes",
+      "slug": "3d",
+      "title": "3D scenes",
+      "standalone": true,
+      "chapters": [
+        {"folder": "Leeward", "slug": "leeward", "title": "Leeward", "tab": "Leeward: 3D oak, 40 years old", "published": true}
+      ]
     }
   ]
 }
