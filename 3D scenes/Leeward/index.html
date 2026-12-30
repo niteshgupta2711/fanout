@@ -2,35 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Leeward tree lab</title>
-<meta name="claude:search" content="A 3D procedural tree generator with keyframed wind. Grow an oak, birch, cherry or willow year by year, drag gust bands on a timeline, change season and sun, and scrub a looping sway with real 3D motion blur. Shows live height, polygon count and grow time over a grid floor. Also a tree simulator, foliage tool or wind animation editor.">
+<title>Leeward</title>
+<meta name="claude:search" content="A 3D autumn evening: an oak in gusty wind beside still water, coloured leaves falling and floating. Season, light, wind, leaves and water can all be changed. Also a procedural tree generator, falling leaves scene and wind animation editor.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;
 --dock:light-dark(#f7f6f2,#151a17);--lane:light-dark(#ebeae3,#1d2420);--ink:light-dark(#1e2620,#e7ebe3);--soft:light-dark(#5a645b,#a3ada3);--rule:light-dark(#d6d5cb,#2f3832);
---wind:light-dark(#46788f,#83b7cd);--hot:light-dark(#cf4520,#ff8257);--on:light-dark(#1e2620,#e7ebe3);--onink:light-dark(#fbfaf7,#151a17);--hud:#1e2620;--halo:#e4dccd;--fanout-home-right:298px}
+--wind:light-dark(#46788f,#83b7cd);--hot:light-dark(#cf4520,#ff8257);--on:light-dark(#1e2620,#e7ebe3);--onink:light-dark(#fbfaf7,#151a17);--hud:#1e2620;--halo:#e4dccd;--fanout-home-right:14px}:root.panel{--fanout-home-right:334px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--dock);color:var(--ink);font:500 15px/1.35 Barlow,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
-#app{display:grid;height:100%;grid-template:"view panel" minmax(0,1fr) "dock dock" auto/minmax(0,1fr) 284px}
+[hidden]{display:none!important}
+#app{display:grid;height:100%;grid-template:"view panel" minmax(0,1fr) "dock dock" auto/minmax(0,1fr) auto}
 #view{grid-area:view;position:relative;overflow:hidden;background:#cbbfae}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}#gl:active{cursor:grabbing}
 #over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--hud)}
 #over text{font:500 14px "Barlow Semi Condensed",Barlow,sans-serif;fill:currentColor}
 #hud{position:absolute;left:max(18px,env(safe-area-inset-left));top:14px;color:var(--hud);pointer-events:none;transition:color .4s}
-h1{font:600 24px/1.1 Barlow,sans-serif;margin:0;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #hud,#msg{text-shadow:0 0 3px var(--halo),0 0 8px var(--halo)}#over text{paint-order:stroke;stroke:var(--halo);stroke-width:2.5px;stroke-opacity:.75}
 #hud p{margin:2px 0 12px;font-size:15px}
 #hud dl{margin:0;display:grid;grid-template-columns:auto auto;gap:3px 12px;justify-content:start;font-family:"Barlow Semi Condensed",Barlow,sans-serif}
 #hud dd{margin:0;font-weight:600}
-#msg{position:absolute;left:18px;bottom:14px;color:var(--hud);font-size:14px;margin:0;pointer-events:none}
+#ctl{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px}#ctl button{height:44px;padding:0 16px;border:0;border-radius:22px;background:color-mix(in srgb,var(--dock) 88%,transparent);font-weight:600}#ctl button:hover{background:var(--dock)}
+#msg{position:absolute;left:18px;bottom:70px;color:var(--hud);font-size:14px;margin:0;pointer-events:none}
 #fail{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;background:var(--dock)}#fail[hidden]{display:none}
-#panel{grid-area:panel;overflow-y:auto;padding:14px 18px 18px;border-left:1px solid var(--rule);background:var(--dock)}
-#panel section+section{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+#panel{grid-area:panel;width:320px;overflow-y:auto;padding:12px 18px 18px;border-left:1px solid var(--rule);background:var(--dock)}
+#top{display:flex;align-items:center;gap:6px;margin-bottom:6px}#top h2{margin:0 auto 0 0;font-size:18px}#top button{height:36px;padding:0 10px}
+details{border-top:1px solid var(--rule)}details:first-child{border-top:0}summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-weight:600;font-size:16px;list-style:none;border-radius:6px}summary::-webkit-details-marker{display:none}summary output{margin-left:auto;color:var(--soft);font-weight:500;font-size:15px}summary::after{content:"";width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(-135deg);margin-top:4px}.in{padding-bottom:16px}#sets>.pair{border-top:1px solid var(--rule);padding-top:14px;margin-top:0}
 h2{font:600 16px/1.2 Barlow,sans-serif;margin:0 0 8px}
+.one{grid-template-columns:1fr!important}
 .row{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:8px;color:var(--soft)}.row output{color:var(--ink);font-weight:600}
 input[type=range]{grid-column:1/-1;width:100%;height:26px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--on) var(--f,50%),var(--rule) var(--f,50%))}
@@ -47,39 +51,39 @@ input[type=number]{width:76px;padding:0 6px 0 10px;cursor:text}
 label.chk{display:flex;gap:8px;align-items:center;min-height:32px;color:var(--ink);cursor:pointer}label.chk input{width:18px;height:18px;margin:0;accent-color:var(--on)}
 #dock{grid-area:dock;border-top:1px solid var(--rule);padding:8px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--dock)}
 #bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;min-height:36px}
-#play{width:82px;background:var(--on);color:var(--onink);border-color:var(--on)}
+#play{min-width:86px}
 #clock{font:600 17px/1 "Barlow Semi Condensed",Barlow,sans-serif;min-width:132px}#clock span{color:var(--soft);font-weight:500}
 #edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto;color:var(--soft)}#edit label{display:flex;gap:6px;align-items:center}
 #tl{display:block;width:100%;height:clamp(204px,30vh,300px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #tl text{font:500 13px "Barlow Semi Condensed",Barlow,sans-serif;fill:var(--soft)}#tl text.b{fill:var(--ink);font-weight:600;font-size:14px}#tl text.tag{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--lane);stroke-width:3px}
 #tl .h{touch-action:none}#tl .body{cursor:grab}#tl .edge{cursor:ew-resize}#tl .peak{cursor:move}#tl .key{cursor:move}#tl .scrub{cursor:col-resize}
 #tl:focus,#tl g:focus{outline:none}#tl g:focus-visible .ring{stroke:var(--hot);stroke-width:2.5}
-@media(max-width:1000px){:root{--fanout-home-right:14px}html,body{height:auto}#app{height:auto;grid-template:"view" min(58svh,620px) "dock" auto "panel" auto/minmax(0,1fr)}#panel{border-left:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 28px}#panel section+section{margin-top:0;border-top:0;padding-top:0}#panel section{padding-bottom:18px}}
-@media(max-width:600px){input,select{font-size:16px!important}button,select,input[type=number],.seg button{height:44px}#hud{left:16px;top:10px}#hud .opt{display:none}#edit{margin-left:0;width:100%}#edit:empty{display:none}#dock{display:flex;flex-direction:column}#tl{height:236px;order:-1;margin-bottom:10px}}
+@media(max-width:760px){:root.panel{--fanout-home-right:14px}#app{grid-template:"view" minmax(0,1fr) "panel" auto "dock" auto/minmax(0,1fr)}#panel{width:auto;max-height:54svh;border-left:0;border-top:1px solid var(--rule);padding-bottom:max(18px,env(safe-area-inset-bottom))}input,select{font-size:16px!important}button,input[type=number],.seg button{height:44px}#edit{margin-left:0;width:100%}#edit:empty{display:none}#dock{max-height:64svh;overflow-y:auto}#tl{height:236px}}
 </style>
 </head>
 <body>
 <main id="app">
   <section id="view" aria-label="3D view">
-    <canvas id="gl" tabindex="0" role="img" aria-label="Procedural tree on a grid floor. Drag to orbit, scroll to zoom."></canvas>
+    <h1 class="sr">Leeward</h1>
+    <canvas id="gl" tabindex="0" role="img" aria-label="A tree beside still water, its leaves falling and floating. Drag to look around, scroll to zoom."></canvas>
     <svg id="over" aria-hidden="true"></svg>
-    <div id="hud"><h1>Leeward</h1><p id="who">Growing the first tree</p>
-      <dl><dt>Height</dt><dd id="hH"></dd><dt>Polygons</dt><dd id="hP"></dd><dt>Grown in</dt><dd id="hG"></dd><dt class="opt">Leaves</dt><dd class="opt" id="hL"></dd><dt class="opt">Wind</dt><dd class="opt" id="hW"></dd><dt class="opt">Frame rate</dt><dd class="opt" id="hF"></dd></dl></div>
+    <div id="hud" hidden><p id="who"></p><dl id="stats"></dl></div>
     <p id="msg" role="status"></p>
+    <div id="ctl"><button id="play">Play</button><button id="gear" aria-expanded="false" aria-controls="panel">Settings</button></div>
     <div id="fail" hidden><p id="failText"></p></div>
   </section>
-  <aside id="panel" aria-label="Tree and light settings"></aside>
-  <section id="dock" aria-label="Wind timeline">
+  <aside id="panel" aria-label="Settings" hidden>
+    <div id="top"><h2>Settings</h2><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="shut">Close</button></div>
+    <div id="sets"></div>
+  </aside>
+  <section id="dock" aria-label="Wind timeline" hidden>
     <div id="bar">
-      <button id="play">Play</button><div id="clock"></div>
-      <button id="addGust">Add gust</button><button id="addBase">Add steady key</button><button id="addDir">Add direction key</button>
-      <select id="preset" aria-label="Wind preset"></select>
-      <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
-      <div id="edit"></div><claude-comment></claude-comment><claude-share></claude-share>
+      <div id="clock"></div><button id="addGust">Add gust</button><button id="addBase">Add steady key</button><button id="addDir">Add direction key</button>
+      <div id="edit"></div><button id="unline">Close</button><claude-comment></claude-comment><claude-share></claude-share>
     </div>
     <svg id="tl" role="group" aria-label="Wind bands"></svg>
   </section>
 </main>
-<script src="grow.js"></script><script src="wind.js"></script><script src="scene.js"></script><script src="render.js"></script><script src="ui.js"></script>
+<script src="grow.js"></script><script src="wind.js"></script><script src="scene.js"></script><script src="water.js"></script><script src="render.js"></script><script src="ui.js"></script>
 </body>
 </html>

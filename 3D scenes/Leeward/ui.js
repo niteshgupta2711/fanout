@@ -5,53 +5,58 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, handheld = 
 
 // ---- document -------------------------------------------------------------------------------------
 const PRESETS = {
-  'Still air': { base: [{ t: 0, v: 0.4 }], dir: [{ t: 0, v: 0 }], gusts: [], turb: 0.3 },
-  'Light breeze': { base: [{ t: 0, v: 2.4 }, { t: 5, v: 3.6 }], dir: [{ t: 0, v: -8 }, { t: 5, v: 10 }], gusts: [{ t: 2.2, d: 2.5, peak: 2.6 }], turb: 0.5 },
-  'Gusty afternoon': { base: [{ t: 0, v: 2.2 }, { t: 4.4, v: 3.4 }, { t: 8, v: 2.6 }], dir: [{ t: 0, v: -10 }, { t: 3.2, v: 14 }, { t: 7, v: 2 }], gusts: [{ t: 0.9, d: 2.5, peak: 6 }, { t: 4.3, d: 3.1, peak: 10.5 }, { t: 7.9, d: 1.6, peak: 4 }], turb: 0.6 },
-  'Storm front': { base: [{ t: 0, v: 6 }, { t: 3, v: 9.5 }, { t: 8, v: 7 }], dir: [{ t: 0, v: -25 }, { t: 3, v: 20 }, { t: 7, v: -6 }], gusts: [{ t: 0.6, d: 2.2, peak: 7 }, { t: 2.9, d: 3.4, peak: 12.5 }, { t: 6.6, d: 2.4, peak: 9 }], turb: 0.95 }
+  'Still': { base: [{ t: 0, v: 0.4 }], dir: [{ t: 0, v: 0 }], gusts: [], turb: 0.3 },
+  'Breeze': { base: [{ t: 0, v: 2.4 }, { t: 5, v: 3.6 }], dir: [{ t: 0, v: -8 }, { t: 5, v: 10 }], gusts: [{ t: 2.2, d: 2.5, peak: 2.6 }], turb: 0.5 },
+  'Gusty': { base: [{ t: 0, v: 2.2 }, { t: 4.4, v: 3.2 }, { t: 8, v: 2.6 }], dir: [{ t: 0, v: -10 }, { t: 3.2, v: 14 }, { t: 7, v: 2 }], gusts: [{ t: 0.9, d: 2.5, peak: 5 }, { t: 4.3, d: 3.1, peak: 8.5 }, { t: 7.9, d: 1.8, peak: 4 }], turb: 0.6 },
+  'Storm': { base: [{ t: 0, v: 6 }, { t: 3, v: 9.5 }, { t: 8, v: 7 }], dir: [{ t: 0, v: -25 }, { t: 3, v: 20 }, { t: 7, v: -6 }], gusts: [{ t: 0.6, d: 2.2, peak: 7 }, { t: 2.9, d: 3.4, peak: 12.5 }, { t: 6.6, d: 2.4, peak: 9 }], turb: 0.95 }
 };
 const withIds = w => { w = clone(w); let i = 1; for (const k of ['gusts', 'base', 'dir']) for (const o of w[k]) o.id = k[0] + i++; w.next = i; return w; };
-let S = { species: 'oak', age: 40, seed: 7, season: 1.35, density: 1, sway: 1, shutter: 220, sunEl: 38, sunAz: 268, detail: handheld ? 'light' : 'full', pinned: false, grid: true, measure: true, wind: withIds(PRESETS['Gusty afternoon']) };
-const KEY = 'leeward.v1';
+// the scene as it opens: a mid-autumn evening, gusts, sun from the side, leaves coming down on still water
+const START = { species: 'oak', age: 40, seed: 7, season: 2.25, density: 1, sway: 1, shutter: 180, sunEl: 6, sunAz: 138, detail: handheld ? 'light' : 'full', pinned: false, grid: true, measure: false, numbers: false, wind: withIds(PRESETS.Gusty), windName: 'Gusty', floor: 'water', ripple: 0.25, swell: 0.05, beams: 0.9, letgo: 1, afloat: 1 };
+let S = clone(START);
+const KEY = 'leeward.v3';
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.wind && Grow.SPECIES[o.species]) S = Object.assign(S, o); } catch (e) { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 
 let past = [], future = [], mark = clone(S);
 function commit() { if (JSON.stringify(mark) === JSON.stringify(S)) return; past.push(mark); if (past.length > 80) past.shift(); future = []; mark = clone(S); save(); hist(); }
 function hist() { $('undo').disabled = !past.length; $('redo').disabled = !future.length; }
-function travel(a, b) { if (!a.length) return; b.push(clone(S)); const old = S; S = a.pop(); mark = clone(S); save(); hist(); sel = null; if (['species', 'age', 'seed', 'detail'].some(k => old[k] !== S[k])) grow(false); panel(); wind(); }
+function travel(a, b) { if (!a.length) return; b.push(clone(S)); const old = S; S = a.pop(); mark = clone(S); save(); hist(); sel = null; if (['species', 'age', 'seed', 'detail'].some(k => old[k] !== S[k])) grow(false); if (old.floor !== S.floor) aim(); panel(); wind(); }
 
 // ---- engine ---------------------------------------------------------------------------------------
 let R = null, why = '';
-try { R = Render.create($('gl')); if (!R) why = 'This tool draws in WebGL 2, which this browser or device has switched off. Try a recent Chrome, Edge, Firefox or Safari on a computer.'; } catch (e) { why = 'The 3D view could not start: ' + e.message.slice(0, 300); console.error(e); }
+try { R = Render.create($('gl'), { small: handheld }); if (!R) why = 'This tool draws in WebGL 2, which this browser or device has switched off. Try a recent Chrome, Edge, Firefox or Safari on a computer.'; } catch (e) { why = 'The 3D view could not start: ' + e.message.slice(0, 300); console.error(e); }
 if (!R) { $('fail').hidden = false; $('failText').textContent = why; }
-let tree = null, built = null, rig = null, baked = null, sway = null, growMs = 0, now = 1.9, playing = !calm, dirty = true, still = 0, viewAge = 1e9, leafOut = 1, replay = null, tris = 0;
-const cam = { yaw: -0.22, pitch: 0.25, dist: 40, tx: 0, ty: 8, tz: 0, fov: 0.50, fitH: 0 };
+let tree = null, built = null, rig = null, baked = null, sway = null, growMs = 0, now = 1.9, lap = 0, playing = !calm, dirty = true, still = 0, viewAge = 1e9, leafOut = 1, replay = null, tris = 0;
+const cam = { yaw: .30, pitch: .06, dist: 40, tx: 0, ty: 8, tz: 0, fov: 0.50, fitH: 0 };
 const touch = () => { dirty = true; still = performance.now(); if (R) R.restart(); };
-function fit() { const v = $('view').getBoundingClientRect(), a = Math.max(0.4, v.width / Math.max(1, v.height)), h = tree.height, r = built.rad, t = Math.tan(cam.fov / 2); cam.dist = Math.max(h * 0.60 / t, r * 1.18 / (t * a)) + r * 0.5; cam.tx = cam.tz = 0; cam.ty = h * (a < 1 ? 0.56 : 0.455); cam.fitH = h; }
+if (!R || !R.water) S.floor = 'grid';
+const aim = () => { cam.yaw = S.floor === 'water' ? .30 : -.22; cam.pitch = S.floor === 'water' ? .072 : .25; cam.fov = S.floor === 'water' ? .76 : .50; if (tree) fit(); touch(); };
+function fit() { const v = $('view').getBoundingClientRect(), a = Math.max(0.4, v.width / Math.max(1, v.height)), h = tree.height, r = built.rad, t = Math.tan(cam.fov / 2); cam.dist = Math.max(h * 0.60 / t, r * 1.18 / (t * a)) + r * 0.5; cam.tx = cam.tz = 0; cam.ty = h * (a < 1 ? 0.56 : 0.455); if (S.floor === 'water') { cam.dist *= a < 1 ? 1 : 1.17; cam.ty = h * (a < 1 ? .34 : .285); cam.tx = a < 1 ? 0 : 3.2; cam.tz = 0; } cam.fitH = h; }
 function grow(refit = true) {
   if (!R) return; const t0 = performance.now();
   tree = Grow.growTree(S); rig = W.rig(tree); built = Scene.build(tree, S.detail, S.seed); R.setTree(tree, built, rig); R.gl.finish(); growMs = performance.now() - t0;
   const old = cam.fitH; if (refit || !old) fit(); else { const k = tree.height / old; cam.dist *= k; cam.ty *= k; cam.tx *= k; cam.tz *= k; cam.fitH = tree.height; }
-  wind(); touch();
+  wind(); calmT = performance.now() + 1500; slow = []; touch();
 }
 function wind() { if (!R || !rig) return; baked = W.bake(S.wind, rig.f0); sway = W.swayTrace(rig, baked, S.sway); R.setWind(baked); drawTL(); inspector(); touch(); }
+const viewOf = () => Object.assign({}, S, { t: now + lap * T, cam, viewAge, leafOut, exposure: 1, floor: Render.lin('#c2b8a6'), floorKind: S.floor, swellM: S.swell * .045 });
 function startReplay() { replay = { t: performance.now() }; viewAge = 0; leafOut = 0; touch(); }
 
 // ---- frame loop -------------------------------------------------------------------------------------
-let note = '', noteT = 0, last = performance.now(), scale = 0.8, slow = [], fps = 0, hudT = 0; const FINAL = 96;
+let note = '', noteT = 0, last = performance.now(), scale = handheld ? 0.7 : 0.8, cap = 1, calmT = 0, slow = [], fps = 0, hudT = 0; const FINAL = 96;
 function frame(ts) {
   requestAnimationFrame(frame); if (!R || !tree || R.lost) return;
   const dt = Math.min(0.1, (ts - last) / 1000), raw = ts - last; last = ts;
   if (replay) {
     const e = (performance.now() - replay.t) / 1000, g = Math.min(1, e / 3.6), o = clamp((e - 3.1) / 1.7, 0, 1); viewAge = g < 1 ? tree.years * Math.pow(g, 0.85) : 1e9; leafOut = o; dirty = true;
     if (o >= 1) { replay = null; viewAge = 1e9; leafOut = 1; } }
-  if (playing && !drag) { now = W.wrap(now + dt); dirty = true; }
+  if (playing && !drag) { now += dt; if (now >= T) { now -= T; lap = (lap + 1) % 6; } dirty = true; }
   const v = $('view'), dpr = Math.min(devicePixelRatio || 1, 2), cw = Math.max(16, Math.round(v.clientWidth * dpr)), ch = Math.max(16, Math.round(v.clientHeight * dpr));
-  const idle = !playing && !replay && !dirty && ts - still > 260, V = Object.assign({}, S, { t: now, cam, viewAge, leafOut, exposure: 1, floor: Render.lin('#c2b8a6') });
+  const idle = !playing && !replay && !dirty && ts - still > 260, V = viewOf();
   if (dirty || playing || $('gl').width !== cw || $('gl').height !== ch) {
     R.resize(cw, ch, scale); tris = R.render(V, false); R.restart(); dirty = false; overlay();
-    slow.push(raw); if (slow.length >= 24) { slow.sort((a, b) => a - b); const m = slow[12]; fps = 1000 / m; if (m > 30 && scale > 0.45) scale = Math.max(0.45, scale * 0.86); else if (m < 13 && scale < 1) scale = Math.min(1, scale * 1.08); else if (m > 42 && !S.pinned && !replay && S.detail !== 'light') { S.detail = S.detail === 'full' ? 'medium' : 'light'; grow(false); panel(); save(); mark = clone(S); note = 'Detail lowered to ' + S.detail + ' to keep the motion smooth. Set it back under View.'; noteT = ts; } slow = []; }
+    if (raw < 250 && ts > calmT) slow.push(raw); if (slow.length >= 24) { slow.sort((a, b) => a - b); const m = slow[12]; fps = 1000 / m; if (m > 24 && scale > 0.45) { cap = scale * 0.94; scale = Math.max(0.45, scale * 0.86); } else if (m < 18 && scale < cap) scale = Math.min(cap, scale * 1.07); else if (m > 42 && !S.pinned && !replay && S.detail !== 'light') { S.detail = S.detail === 'full' ? 'medium' : 'light'; grow(false); panel(); save(); mark = clone(S); note = 'Detail lowered to ' + S.detail + ' to keep the motion smooth. Set it back under View.'; noteT = ts; } slow = []; }
   } else if (idle && R.samples < FINAL) { slow = []; R.resize(cw, ch, 1); R.render(V, true); $('msg').textContent = R.samples < FINAL ? 'Refining still, ' + R.samples + ' of ' + FINAL : ''; }
   else slow = [];
   if (note && ts - noteT > 7000) note = ''; if (playing || drag || note) $('msg').textContent = note;
@@ -59,13 +64,12 @@ function frame(ts) {
 }
 const num = n => Math.round(n).toLocaleString('en-US');
 function hud() {
-  const y = Math.min(tree.years, Math.max(0, Math.floor(viewAge)));
-  $('who').textContent = tree.sp.name + ', ' + (replay && y < tree.years ? 'year ' + y + ' of ' + tree.years : tree.years + ' years old'); $('hH').textContent = tree.height.toFixed(1) + ' m'; $('hP').textContent = num(tris); $('hG').textContent = Math.round(growMs) + ' ms';
-  const k = Render.season(S.species, S.season); $('hL').textContent = num(built.leaves * k.keep * S.density) + (k.blossom ? ' blossoms' : ''); $('hW').textContent = W.speed(S.wind, now).toFixed(1) + ' m/s'; $('hF').textContent = playing ? Math.round(fps) + ' fps' : 'Paused';
-  const lo = S.sunEl < 9, vs = $('view').style; vs.setProperty('--hud', lo ? '#f6efe6' : '#1e2620'); vs.setProperty('--halo', lo ? '#4a3430' : '#e4dccd');
+  if (!tree) return; $('hud').hidden = !S.numbers; if (!S.numbers) return; const y = Math.min(tree.years, Math.max(0, Math.floor(viewAge))), k = Render.season(S.species, S.season);
+  $('who').textContent = tree.sp.name + ', ' + (replay && y < tree.years ? 'year ' + y + ' of ' + tree.years : tree.years + ' years old');
+  $('stats').innerHTML = [['Height', tree.height.toFixed(1) + ' m'], ['Polygons', num(tris)], ['Grown in', Math.round(growMs) + ' ms'], [k.blossom ? 'Blossoms' : 'Leaves', num(built.leaves * k.keep * S.density)], ['Wind', W.speed(S.wind, now).toFixed(1) + ' m/s'], ['Frame rate', playing ? Math.round(fps) + ' fps' : 'Paused']].map(([n, v]) => `<dt>${n}</dt><dd>${v}</dd>`).join('');
 }
 function overlay() {
-  const o = $('over'); if (!S.measure || replay) { o.replaceChildren(); return; }
+  const o = $('over'); if (!S.measure || replay) { if (o.firstChild) o.replaceChildren(); return; }
   const v = $('view'), w = v.clientWidth, h = v.clientHeight, P = (x, y, z) => { const p = R.project(x, y, z); return p && [p[0] * w, p[1] * h]; }, H = tree.height, r = built.rad + 1.0;
   const rx = -Math.cos(cam.yaw), rz = Math.sin(cam.yaw), X = -rx * r, Z = -rz * r, a = P(X, 0, Z), b = P(X, H, Z); let s = ''; const L = (p, q, c = 1.2, op = 1) => p && q ? `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}" stroke="currentColor" stroke-width="${c}" opacity="${op}"/>` : '';
   const sd = b && b[0] > w - 74 ? -1 : 1, an = sd < 0 ? 'end' : 'start'; s += L(a, b); for (let m = 0; m <= H; m++) { const p = P(X, m, Z); if (p) s += L(p, [p[0] + sd * (m % 5 ? 5 : 10), p[1]], 1.2, m % 5 ? 0.6 : 1); if (p && m && m % 5 === 0 && H - m > 1.2) s += `<text x="${(p[0] + sd * 14).toFixed(1)}" y="${(p[1] + 5).toFixed(1)}" text-anchor="${an}">${m} m</text>`; }
@@ -77,34 +81,50 @@ function overlay() {
 }
 
 // ---- settings panel ----------------------------------------------------------------------------------
-const seasonName = v => v < 0.5 ? 'Early spring' : v < 0.95 ? 'Late spring' : v < 1.85 ? 'Summer' : v < 2.35 ? 'Early autumn' : v < 2.95 ? 'Late autumn' : 'Winter';
+const seasonName = v => v < 0.5 ? 'Early spring' : v < 0.95 ? 'Late spring' : v < 1.85 ? 'Summer' : v < 2.1 ? 'Early autumn' : v < 2.5 ? 'Mid autumn' : v < 2.95 ? 'Late autumn' : 'Winter';
 const SL = {
   age: ['Age', 3, 80, 1, v => v + ' years', 'g'], season: ['Season', 0, 3.6, 0.01, seasonName], density: ['Foliage', 0.1, 1, 0.01, v => Math.round(v * 100) + '%'],
   sway: ['Flexibility', 0.2, 2.2, 0.01, v => v.toFixed(2) + '×', 'w'], turb: ['Turbulence', 0, 1.2, 0.01, v => Math.round(v * 100) + '%', 'w'], shutter: ['Motion blur shutter', 0, 360, 5, v => v ? v + '°' : 'Off'],
-  sunEl: ['Sun height', 3, 70, 0.5, v => Math.round(v) + '°'], sunAz: ['Sun heading', 0, 360, 1, v => Math.round(v) + '°']
+  sunEl: ['Sun height', 3, 70, 0.5, v => Math.round(v) + '°'], sunAz: ['Sun heading', 0, 360, 1, v => Math.round(v) + '°'],
+  ripple: ['Wind ripples', 0, 3, 0.05, v => v ? v.toFixed(1) + '×' : 'Mirror still'], swell: ['Swell', 0, 1, 0.01, v => (v * 4.5).toFixed(1) + ' cm'], beams: ['Sunbeams', 0, 2, 0.05, v => v ? v.toFixed(1) + '×' : 'Off'],
+  letgo: ['Leaves letting go', 0, 1.4, 0.01, v => Math.round(v * 100) + '%'], afloat: ['Leaves on the water', 0, 1.8, 0.01, v => Math.round(v * 100) + '%']
 };
+let open = '';
 const get = k => k === 'turb' ? S.wind.turb : S[k], set = (k, v) => { if (k === 'turb') S.wind.turb = v; else S[k] = v; };
 const slider = k => { const [n, a, b, st, f] = SL[k], v = get(k); return `<label class="row" for="s-${k}"><span>${n}</span><output id="o-${k}">${f(v)}</output><input type="range" id="s-${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${v}" style="--f:${(v - a) / (b - a) * 100}%"></label>`; };
 const seg = (k, o, n) => `<div class="seg" role="group" aria-label="${n}">${Object.entries(o).map(([v, l]) => `<button data-seg="${k}" data-v="${v}" id="g-${k}-${v}" aria-pressed="${S[k] === v}">${l}</button>`).join('')}</div>`;
+const chk = (id, v, l) => `<label class="chk"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}><span>${l}</span></label>`, btn = (id, l) => `<button id="${id}">${l}</button>`;
+const hourName = e => e < 5 ? 'Sunset' : e < 14 ? 'Evening' : e < 34 ? 'Afternoon' : 'Midday', some = v => v < .02 ? 'None' : v < .5 ? 'A few' : v < 1.1 ? 'Plenty' : 'Heavy';
+const SECT = { // name, one-word state, controls: each stays folded until it is opened
+  tree: ['Season and tree', () => seasonName(S.season), () => slider('season') + seg('species', { oak: 'Oak', birch: 'Birch', cherry: 'Cherry', willow: 'Willow' }, 'Species') + ['age', 'density', 'sway'].map(slider).join('') + `<div class="pair"><input type="number" id="seed" min="1" max="99999" value="${S.seed}" aria-label="Seed">${btn('dice', 'New seed')}</div><div class="pair one">${btn('regrow', 'Watch it grow')}</div>`],
+  leaves: ['Falling leaves', () => some(S.letgo), () => slider('letgo') + slider('afloat')],
+  light: ['Light', () => hourName(S.sunEl), () => ['sunEl', 'sunAz', ...(S.floor === 'water' ? ['beams'] : [])].map(slider).join('')],
+  wind: ['Wind', () => S.windName || 'Custom', () => `<div class="seg" role="group" aria-label="Wind">${Object.keys(PRESETS).map(k => `<button data-wind="${k}" id="w-${k}" aria-pressed="${S.windName === k}">${k}</button>`).join('')}</div>` + slider('turb') + `<div class="pair one">${btn('lines', $('dock').hidden ? 'Edit gusts on a timeline' : 'Hide the timeline')}</div>`],
+  water: ['Water', () => S.floor === 'grid' ? 'Off' : S.ripple < .3 ? 'Mirror still' : S.ripple < 1.2 ? 'Still' : 'Rippled', () => (R && R.water ? seg('floor', { water: 'Water', grid: 'Studio floor' }, 'Ground') : '') + (S.floor === 'water' ? slider('ripple') + slider('swell') : chk('c-grid', S.grid, 'Show grid lines'))],
+  view: ['View and saving', () => S.detail[0].toUpperCase() + S.detail.slice(1) + ' detail', () => seg('detail', { light: 'Light', medium: 'Medium', full: 'Full' }, 'Detail') + slider('shutter') + chk('c-numbers', S.numbers, 'Show the numbers') + chk('c-measure', S.measure, 'Measure the tree') + `<div class="pair">${btn('shot', 'Save picture')}${btn('rec', 'Record 10 s')}</div>`]
+};
 function panel() {
-  const f = document.activeElement && document.activeElement.id;
-  $('panel').innerHTML = `<section><h2>Tree</h2>${seg('species', { oak: 'Oak', birch: 'Birch', cherry: 'Cherry', willow: 'Willow' }, 'Species')}${['age', 'season', 'density'].map(slider).join('')}
-<div class="pair"><input type="number" id="seed" min="1" max="99999" value="${S.seed}" aria-label="Seed"><button id="dice">New seed</button></div><div class="pair" style="grid-template-columns:1fr"><button id="regrow">Replay growth</button></div></section>
-<section><h2>Motion</h2>${['sway', 'turb', 'shutter'].map(slider).join('')}</section><section><h2>Light</h2>${['sunEl', 'sunAz'].map(slider).join('')}</section>
-<section><h2>View</h2>${seg('detail', { light: 'Light', medium: 'Medium', full: 'Full' }, 'Detail')}<div class="pair"><label class="chk"><input type="checkbox" id="c-grid" ${S.grid ? 'checked' : ''}>Grid</label><label class="chk"><input type="checkbox" id="c-measure" ${S.measure ? 'checked' : ''}>Measure</label></div>
-<div class="pair"><button id="frame">Frame tree</button><button id="shot">Save still</button></div><div class="pair" style="grid-template-columns:1fr"><button id="rec">Record loop</button></div></section>`;
-  if (f && $(f)) $(f).focus(); saver();
+  const f = document.activeElement && document.activeElement.id; $('sets').innerHTML = Object.entries(SECT).map(([k, [n, v, b]]) => `<details id="d-${k}" data-sect="${k}" ${open === k ? 'open' : ''}><summary><span>${n}</span><output id="v-${k}">${v()}</output></summary><div class="in">${b()}</div></details>`).join('') + `<div class="pair one">${btn('again', 'Back to the autumn evening')}</div>`;
+  if (f && $(f)) $(f).focus({ preventScroll: true }); saver(); hud();
 }
+const states = () => { for (const k in SECT) { const o = $('v-' + k), v = SECT[k][1](); if (o && o.textContent !== v) o.textContent = v; } };
+$('sets').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.sect; if (!k) return; if (e.target.open) { open = k; for (const d of $('sets').querySelectorAll('details')) if (d !== e.target) d.open = false; } else if (open === k) open = ''; }, true);
+const narrow = () => innerWidth <= 760, showPanel = v => { $('panel').hidden = !v; $('gear').setAttribute('aria-expanded', v); document.documentElement.classList.toggle('panel', v); if (v && narrow()) showLines(false); touch(); }, showLines = v => { $('dock').hidden = !v; if (v && narrow()) showPanel(false); const b = $('lines'); if (b) b.textContent = v ? 'Hide the timeline' : 'Edit gusts on a timeline'; if (v && sway) { drawTL(); inspector(); } touch(); };
+$('gear').onclick = () => showPanel($('panel').hidden); $('shut').onclick = () => { showPanel(false); $('gear').focus(); }; $('unline').onclick = () => { showLines(false); $('gear').focus(); };
 let gt = 0;
-$('panel').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const v = +e.target.value, [, a, b, , f, mode] = SL[k]; set(k, v); $('o-' + k).textContent = f(v); e.target.style.setProperty('--f', (v - a) / (b - a) * 100 + '%'); if (mode === 'g') { clearTimeout(gt); gt = setTimeout(() => grow(false), 40); } else if (mode === 'w') { clearTimeout(gt); gt = setTimeout(wind, 20); } touch(); });
-$('panel').addEventListener('change', e => { const t = e.target; if (t.id === 'c-grid') { S.grid = t.checked; touch(); } if (t.id === 'c-measure') { S.measure = t.checked; touch(); } if (t.id === 'seed') { S.seed = clamp(Math.round(+t.value) || 1, 1, 99999); t.value = S.seed; grow(false); } commit(); });
-$('panel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.seg) { if (b.dataset.seg === 'detail') S.pinned = true; S[b.dataset.seg] = b.dataset.v; const r = b.dataset.seg === 'species'; panel(); grow(false); if (r) fit(); commit(); }
-  if (b.id === 'dice') { S.seed = 1 + Math.floor(Math.random() * 99998); $('seed').value = S.seed; grow(false); commit(); } if (b.id === 'regrow') startReplay(); if (b.id === 'frame') { fit(); touch(); } if (b.id === 'shot') shot(); if (b.id === 'rec') record(); });
+$('panel').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const v = +e.target.value, [, a, b, , f, mode] = SL[k]; set(k, v); $('o-' + k).textContent = f(v); e.target.style.setProperty('--f', (v - a) / (b - a) * 100 + '%'); if (mode === 'g') { clearTimeout(gt); gt = setTimeout(() => grow(false), 40); } else if (mode === 'w') { clearTimeout(gt); gt = setTimeout(wind, 20); } if (k === 'turb') S.windName = ''; states(); touch(); });
+$('panel').addEventListener('change', e => { const t = e.target, box = { 'c-grid': 'grid', 'c-measure': 'measure', 'c-numbers': 'numbers' }[t.id]; if (box) { S[box] = t.checked; hud(); touch(); } if (t.id === 'seed') { S.seed = clamp(Math.round(+t.value) || 1, 1, 99999); t.value = S.seed; grow(false); } commit(); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.seg) { const k = b.dataset.seg; if (k === 'detail') S.pinned = true; S[k] = b.dataset.v; panel(); if (k === 'species' || k === 'detail') { grow(false); if (k === 'species') fit(); } if (k === 'floor') aim(); touch(); commit(); }
+  if (b.dataset.wind) { S.wind = withIds(PRESETS[b.dataset.wind]); S.windName = b.dataset.wind; sel = S.wind.gusts[0] ? S.wind.gusts[0].id : null; panel(); wind(); commit(); } if (b.id === 'lines') showLines($('dock').hidden);
+  if (b.id === 'again') { const d = S.detail; S = Object.assign(clone(START), { detail: d, pinned: S.pinned, floor: R && R.water ? 'water' : 'grid' }); aim(); grow(true); panel(); commit(); }
+  if (b.id === 'dice') { S.seed = 1 + Math.floor(Math.random() * 99998); $('seed').value = S.seed; grow(false); commit(); } if (b.id === 'regrow') startReplay(); if (b.id === 'shot') shot(); if (b.id === 'rec') record(); });
 
 // ---- wind timeline ------------------------------------------------------------------------------------
+const mine = () => { S.windName = ''; states(); };
 let sel = 'g2', drag = null, G = {}, VMAX = 24; const svg = $('tl');
 const find = id => { for (const k of ['gusts', 'base', 'dir']) { const o = S.wind[k].find(q => q.id === id); if (o) return [k, o]; } return [null, null]; };
 function drawTL() {
+  if ($('dock').hidden) return;
   const w = svg.clientWidth || 800, hh = svg.clientHeight || 216, nar = w < 620, x0 = nar ? 2 : 104, x1 = w - 12, yR = 20, wh = hh - yR - 40 - 46 - 12, L = { wind: [yR, wh], dir: [yR + wh + 6, 40], sway: [yR + wh + 52, 46] };
   if (!drag || drag.h === 'scrub') { let m = 0; for (let i = 0; i < 100; i++) m = Math.max(m, W.speed(S.wind, i / 10)); VMAX = Math.max(8, m * 1.32); }
   const step = VMAX > 20 ? 6 : VMAX > 12 ? 4 : 2, X = t => x0 + t / T * (x1 - x0), Yw = v => L.wind[0] + L.wind[1] - 4 - v / VMAX * (L.wind[1] - 10), Yd = v => L.dir[0] + L.dir[1] / 2 - v / 90 * (L.dir[1] / 2 - 5), mx = Math.max(0.1, ...sway), Ys = v => L.sway[0] + L.sway[1] - 3 - v / mx * (L.sway[1] - 14);
@@ -146,15 +166,15 @@ svg.addEventListener('pointermove', e => {
   const dt = t - drag.t, dv = drag.k === 'dir' ? G.id(y) - G.id(drag.y) : G.iw(y) - G.iw(drag.y), snap = v => Math.round(v * FPS) / FPS;
   if (drag.h === 'body') o.t = snap(W.wrap(q.t + dt)); if (drag.h === 'l') { const n = clamp(q.d - dt, 0.5, 8); o.d = snap(n); o.t = snap(W.wrap(q.t + q.d - o.d)); } if (drag.h === 'r') o.d = snap(clamp(q.d + dt, 0.5, 8));
   if (drag.h === 'peak') { o.peak = Math.round(clamp(q.peak + dv, 0.5, 18) * 10) / 10; o.t = snap(W.wrap(q.t + (Math.abs(dt) > 0.12 ? dt : 0))); } if (drag.h === 'key') { o.t = snap(clamp(q.t + dt, 0, T - 1 / FPS)); o.v = Math.round((drag.k === 'dir' ? clamp(q.v + dv, -90, 90) : clamp(q.v + dv, 0, 16)) * 10) / 10; S.wind[drag.k].sort((a, b) => a.t - b.t); }
-  $('preset').value = ''; wind();
+  mine(); wind();
 });
 const drop = () => { if (!drag) return; const s = drag.h !== 'scrub'; drag = null; if (s) commit(); touch(); }; svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
 svg.addEventListener('dblclick', e => { const hit = document.elementFromPoint(e.clientX, e.clientY), sc = hit && hit.closest('[data-scrub]'); // capture retargets e.target to the svg
   if (!sc) return; const [x, y] = at(e), t = G.inv(x); if (sc.dataset.scrub === 'wind') add('gusts', { t: W.wrap(t - 0.9), d: 2.5, peak: clamp(G.iw(y) - W.curve(S.wind.base, t), 1, 18) }); if (sc.dataset.scrub === 'dir') add('dir', { t, v: clamp(G.id(y), -90, 90) }); });
 svg.addEventListener('focusin', e => { const g = e.target.closest('[data-id]'); if (g && sel !== g.dataset.id && !drag) { sel = g.dataset.id; drawTL(); inspector(); } });
 svg.addEventListener('keydown', e => { const g = e.target.closest('[data-id]'); if (!g || !/^Arrow/.test(e.key)) return; const [k, o] = find(g.dataset.id); if (!o) return; const st = e.shiftKey ? 5 : 1, dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, dy = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; e.preventDefault(); e.stopPropagation(); o.t = k === 'gusts' ? W.wrap(o.t + dx * st / FPS) : clamp(o.t + dx * st / FPS, 0, T - 1 / FPS); if (k === 'gusts') o.peak = clamp(o.peak + dy * st * 0.1, 0.5, 18); else o.v = clamp(o.v + dy * st * (k === 'dir' ? 1 : 0.1), k === 'dir' ? -90 : 0, k === 'dir' ? 90 : 16); if (k !== 'gusts') S.wind[k].sort((a, b) => a.t - b.t); wind(); commit(); });
-function add(k, o) { if (k !== 'gusts' && S.wind[k].some(q => Math.abs(q.t - o.t) < 1 / FPS)) { sel = S.wind[k].find(q => Math.abs(q.t - o.t) < 1 / FPS).id; drawTL(); inspector(); return; } o.id = k[0] + S.wind.next++; for (const q of ['t', 'd', 'v', 'peak']) if (q in o) o[q] = Math.round(o[q] * 100) / 100; S.wind[k].push(o); if (k !== 'gusts') S.wind[k].sort((a, b) => a.t - b.t); sel = o.id; $('preset').value = ''; wind(); commit(); }
-function remove() { const [k, o] = find(sel); if (!o || (k !== 'gusts' && S.wind[k].length < 2)) return; S.wind[k] = S.wind[k].filter(q => q !== o); sel = null; $('preset').value = ''; wind(); commit(); }
+function add(k, o) { if (k !== 'gusts' && S.wind[k].some(q => Math.abs(q.t - o.t) < 1 / FPS)) { sel = S.wind[k].find(q => Math.abs(q.t - o.t) < 1 / FPS).id; drawTL(); inspector(); return; } o.id = k[0] + S.wind.next++; for (const q of ['t', 'd', 'v', 'peak']) if (q in o) o[q] = Math.round(o[q] * 100) / 100; S.wind[k].push(o); if (k !== 'gusts') S.wind[k].sort((a, b) => a.t - b.t); sel = o.id; mine(); wind(); commit(); }
+function remove() { const [k, o] = find(sel); if (!o || (k !== 'gusts' && S.wind[k].length < 2)) return; S.wind[k] = S.wind[k].filter(q => q !== o); sel = null; mine(); wind(); commit(); }
 const FIELD = { peak: ['Peak', 'm/s', 0.5, 18, 0.1], d: ['Length', 's', 0.5, 8, 0.1], t: ['Start', 's', 0, T - 0.05, 0.05] };
 function inspector() {
   const [k, o] = find(sel), box = $('edit'); if (!o) { box.innerHTML = ''; box.dataset.id = ''; return; }
@@ -168,14 +188,14 @@ $('edit').addEventListener('input', e => { const f = e.target.dataset.f, [k, o] 
 const setPlay = p => { playing = p; $('play').textContent = p ? 'Pause' : 'Play'; touch(); };
 $('play').onclick = () => setPlay(!playing); $('undo').onclick = () => travel(past, future); $('redo').onclick = () => travel(future, past);
 $('addGust').onclick = () => add('gusts', { t: W.wrap(now), d: 2.5, peak: 6 }); $('addBase').onclick = () => add('base', { t: now, v: clamp(W.curve(S.wind.base, now) + 1, 0, 16) }); $('addDir').onclick = () => add('dir', { t: now, v: W.curve(S.wind.dir, now) });
-$('preset').innerHTML = '<option value="">Wind presets</option>' + Object.keys(PRESETS).map(k => `<option>${k}</option>`).join(''); $('preset').onchange = e => { if (!PRESETS[e.target.value]) return; S.wind = withIds(PRESETS[e.target.value]); sel = S.wind.gusts[0] ? S.wind.gusts[0].id : null; panel(); wind(); commit(); };
-const C = $('gl'), ptr = new Map(); let pinch = 0;
-const pan = (dx, dy) => { const k = cam.dist * Math.tan(cam.fov / 2) * 2 / C.clientHeight; cam.tx -= Math.cos(cam.yaw) * dx * k; cam.tz += Math.sin(cam.yaw) * dx * k; cam.ty = clamp(cam.ty + dy * k, 0, 40); }, zoom = f => { cam.dist = clamp(cam.dist * f, 1.2, 160); };
-C.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); C.setPointerCapture(e.pointerId); pinch = 0; });
+const C = $('gl'), ptr = new Map(); let pinch = 0, down = null;
+const pan = (dx, dy) => { const k = cam.dist * Math.tan(cam.fov / 2) * 2 / C.clientHeight; cam.tx -= Math.cos(cam.yaw) * dx * k; cam.tz += Math.sin(cam.yaw) * dx * k; cam.ty = clamp(cam.ty + dy * k, 0, 40); }, zoom = f => { cam.dist = clamp(cam.dist * f, 1.2, 160); }, tilt = v => { cam.pitch = clamp(v, -.25, 1.5); };
+function ripple(e) { if (!R || !R.water || S.floor !== 'water' || !playing || !R.cam.eye) return; const b = C.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = 1 - (e.clientY - b.top) / b.height * 2, E = R.cam.eye, G2 = R.cam.tg, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, f = nrm(G2.map((v, i) => v - E[i])), r = nrm(cross(f, [0, 1, 0])), u = cross(r, f), h = Math.tan(cam.fov / 2), d = f.map((v, i) => v + r[i] * x * h * b.width / b.height + u[i] * y * h); if (d[1] > -.002) return; const k = -E[1] / d[1]; R.water.poke(E[0] + d[0] * k, E[2] + d[2] * k, .09, -.012); }
+C.addEventListener('pointerdown', e => { ptr.set(e.pointerId, [e.clientX, e.clientY]); C.setPointerCapture(e.pointerId); pinch = 0; down = [e.clientX, e.clientY]; });
 C.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; pan(dx / 2, dy / 2); } else if (e.shiftKey || e.buttons & 6) pan(dx, dy); else { cam.yaw -= dx * 0.006; cam.pitch = clamp(cam.pitch + dy * 0.005, -0.25, 1.45); } touch(); });
-for (const t of ['pointerup', 'pointercancel']) C.addEventListener(t, e => { ptr.delete(e.pointerId); pinch = 0; }); C.addEventListener('contextmenu', e => e.preventDefault()); C.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -80, 80) * (e.ctrlKey ? 0.01 : 0.0016))); touch(); }, { passive: false }); C.addEventListener('dblclick', () => { fit(); touch(); });
-C.addEventListener('keydown', e => { const k = { ArrowLeft: [0.08, 0], ArrowRight: [-0.08, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key]; if (k) { cam.yaw += k[0]; cam.pitch = clamp(cam.pitch + k[1], -0.25, 1.45); } else if (e.key === '+' || e.key === '=') zoom(0.92); else if (e.key === '-') zoom(1.09); else return; e.preventDefault(); e.stopPropagation(); touch(); });
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d); pinch = d; pan(dx / 2, dy / 2); } else if (e.shiftKey || e.buttons & 6) pan(dx, dy); else { cam.yaw -= dx * 0.006; tilt(cam.pitch + dy * 0.005); } touch(); });
+for (const t of ['pointerup', 'pointercancel']) C.addEventListener(t, e => { if (t === 'pointerup' && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) ripple(e); down = null; ptr.delete(e.pointerId); pinch = 0; }); C.addEventListener('contextmenu', e => e.preventDefault()); C.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -80, 80) * (e.ctrlKey ? 0.01 : 0.0016))); touch(); }, { passive: false }); C.addEventListener('dblclick', aim);
+C.addEventListener('keydown', e => { const k = { ArrowLeft: [0.08, 0], ArrowRight: [-0.08, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key]; if (k) { cam.yaw += k[0]; tilt(cam.pitch + k[1]); } else if (e.key === '+' || e.key === '=') zoom(0.92); else if (e.key === '-') zoom(1.09); else return; e.preventDefault(); e.stopPropagation(); touch(); });
 addEventListener('keydown', e => { const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox', mod = e.metaKey || e.ctrlKey; if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? travel(future, past) : travel(past, future); return; } if (typing || mod) return;
   if (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target.type !== 'checkbox') { e.preventDefault(); setPlay(!playing); } if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); remove(); } if (e.key === ',' || e.key === '.') { setPlay(false); now = W.wrap((Math.round(now * FPS) + (e.key === '.' ? 1 : -1)) / FPS); touch(); } });
 
@@ -184,11 +204,12 @@ let dl = window.claude ? null : { save: async ({ filename, data }) => { const a 
 const saver = () => { for (const i of ['shot', 'rec']) if ($(i)) $(i).hidden = !dl || (i === 'rec' && !window.MediaRecorder); }; if (window.claude) window.claude.use('downloads').then(d => { dl = d; saver(); });
 const say = m => { $('msg').textContent = m; }, name = x => `leeward-${S.species}-${S.age}y.${x}`;
 const put = async (x, data) => { try { await dl.save({ filename: name(x), data }); } catch (e) { say('That file was not saved.'); } };
-function shot() { if (!R) return; const done = R.samples >= FINAL; const V = Object.assign({}, S, { t: now, cam, viewAge, leafOut, exposure: 1, floor: Render.lin('#c2b8a6') }); const n = done ? 1 : 40; const v = $('view'), d = Math.min(devicePixelRatio || 1, 2); setPlay(false); R.resize(Math.round(v.clientWidth * d), Math.round(v.clientHeight * d), 1); if (!done) R.restart(); for (let i = 0; i < n; i++) R.render(V, true); C.toBlob(b => { if (b) put('png', b); }, 'image/png'); }
-function record() { const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!type || !C.captureStream) { say('This browser cannot record the view.'); return; } const m = new MediaRecorder(C.captureStream(30), { mimeType: type, videoBitsPerSecond: 24e6 }), parts = []; m.ondataavailable = e => parts.push(e.data); m.onstop = () => { $('rec').disabled = false; $('rec').textContent = 'Record loop'; put(type.includes('mp4') ? 'mp4' : 'webm', new Blob(parts, { type: type.split(';')[0] })); }; now = 0; setPlay(true); $('rec').disabled = true; $('rec').textContent = 'Recording 10 s'; m.start(); setTimeout(() => m.stop(), T * 1000); }
+function shot() { if (!R) return; const done = R.samples >= FINAL; const V = viewOf(); const n = done ? 1 : 40; const v = $('view'), d = Math.min(devicePixelRatio || 1, 2); setPlay(false); R.resize(Math.round(v.clientWidth * d), Math.round(v.clientHeight * d), 1); if (!done) R.restart(); for (let i = 0; i < n; i++) R.render(V, true); C.toBlob(b => { if (b) put('png', b); }, 'image/png'); }
+function record() { const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!type || !C.captureStream) { say('This browser cannot record the view.'); return; } const m = new MediaRecorder(C.captureStream(30), { mimeType: type, videoBitsPerSecond: 24e6 }), parts = []; m.ondataavailable = e => parts.push(e.data); m.onstop = () => { $('rec').disabled = false; $('rec').textContent = 'Record 10 s'; put(type.includes('mp4') ? 'mp4' : 'webm', new Blob(parts, { type: type.split(';')[0] })); }; now = 0; setPlay(true); $('rec').disabled = true; $('rec').textContent = 'Recording'; m.start(); setTimeout(() => m.stop(), T * 1000); }
 
 const ro = new ResizeObserver(() => { if (sway) drawTL(); touch(); }); ro.observe(svg); ro.observe($('view'));
 C.addEventListener('webglcontextlost', e => { e.preventDefault(); $('fail').hidden = false; $('failText').textContent = 'The graphics card dropped this view. Reload the page to bring the tree back.'; });
-panel(); hist(); setPlay(playing); window.leeward = { get S() { return S; }, get info() { return { fps, scale, tris, growMs, samples: R && R.samples, now, n: tree && tree.n, sway: sway && Math.max(...sway) }; }, cam, touch, setPlay, setNow(t) { now = t; touch(); }, grow, wind, panel };
-requestAnimationFrame(() => setTimeout(() => { grow(true); if (!calm) startReplay(); requestAnimationFrame(frame); }, 30));
+panel(); hist(); setPlay(playing); window.leeward = { get S() { return S; }, get info() { return { fps, scale, tris, growMs, samples: R && R.samples, now, n: tree && tree.n, sway: sway && Math.max(...sway) }; }, cam, touch, setPlay, aim, R, setNow(t, l) { now = t; if (l !== undefined) lap = l; touch(); }, showPanel, showLines, grow, wind, panel };
+aim();
+requestAnimationFrame(() => setTimeout(() => { grow(true); requestAnimationFrame(frame); }, 30));
 }
