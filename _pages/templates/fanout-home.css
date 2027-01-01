@@ -39,6 +39,8 @@
   aspect-ratio: 3 / 2;
   background: var(--scene) 0 0 / 100% 100% no-repeat;
 }
+/* The page opens as loose points. fanout-home.js holds the finished picture back until they gather. */
+.fanout-gathering .fanout-home::before { opacity: 0; }
 .fanout-scene {
   position: fixed;
   inset: 0;
@@ -156,4 +158,5 @@
 @media print {
   :root[data-theme] { color-scheme: light; }
   .fanout-home::after, .fanout-home :is(h1, .lead, .motto)::before, .fanout-scene { display: none; }
+  .fanout-gathering .fanout-home::before { opacity: 1; }
 }

@@ -2,15 +2,20 @@
 //
 // fanout-home.css already shows the painting as a still picture. This file draws the same
 // picture on a canvas and adds slow wind, valley mist, a breathing lantern, symbols that
-// drift up from the reader's book, and constellations of study ideas. It steps aside, and
-// the still picture stays, when WebGL 2 is missing, the device is too slow, the visitor
-// prefers reduced motion or saves data, or the scene is paused.
+// drift up from the reader's book, and constellations of study ideas.
+//
+// That moving picture is also a cloud of points. The page opens as loose points that gather into
+// the painting. The pointer stirs them up again, and a few quiet seconds later the picture is back.
+//
+// It all steps aside, and the still picture stays, when WebGL 2 is missing, the device is too
+// slow, the visitor prefers reduced motion or saves data, or the scene is paused.
 (() => {
   const PAINT_W = 1536;
   const PAINT_H = 1024;
   const FRAME_MS = 1000 / 30;
   const DUSK_MS = 3200;
   const MOTION_KEY = 'fanout-scene-motion';
+  const GATHERING = 'fanout-gathering';    // the still picture waits while the points gather
   const root = document.documentElement;
   const source = document.currentScript.src;
   const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,7 +26,7 @@
       gl_Position = vec4(corner * 2. - 1., 0., 1.);
     }`;
 
-  // Shared by both programs: where a pixel sits on the painting, and how the wind moves it.
+  // Shared by the programs: where a place on screen sits on the painting, and how the wind moves it.
   const WIND = `
     uniform sampler2D uMap;      // r: how freely it sways, g: open sky and hills, b: lantern light
     uniform vec2 uView;          // canvas size in CSS pixels
@@ -31,7 +36,6 @@
     uniform vec2 uLook;
     const vec2 SIZE = vec2(1536., 1024.);
 
-    vec2 screen() { return vec2(gl_FragCoord.x, uView.y * uPixels - gl_FragCoord.y) / uPixels; }
     vec2 painted(vec2 css) { return (css - uFit.xy) / uFit.z; }
     float bump(vec2 p, vec2 centre, vec2 reach) { vec2 d = (p - centre) / reach; return exp(-dot(d, d)); }
 
@@ -52,6 +56,8 @@
       float near = .12 + .6 * smoothstep(480., 1420., p.x) + .4 * smoothstep(660., 1010., p.y);
       return p - move + uLook * near;
     }`;
+  const SCREEN = `
+    vec2 screen() { return vec2(gl_FragCoord.x, uView.y * uPixels - gl_FragCoord.y) / uPixels; }`;
 
   const SCENE = `#version 300 es
     precision highp float;
@@ -59,7 +65,7 @@
     uniform float uDusk;         // 0: golden hour, 1: lantern light
     uniform float uUpright;
     out vec4 colour;
-    ${WIND}
+    ${WIND}${SCREEN}
     float noise(vec2 p) { return texture(uNoise, p).r; }
 
     void main() {
@@ -145,12 +151,141 @@
     in vec4 vColour;
     in float vBehind;
     out vec4 colour;
-    ${WIND}
+    ${WIND}${SCREEN}
     void main() {
       float a = texture(uAtlas, vCell).a * vColour.a;
       if (vBehind > .5) a *= smoothstep(.55, .95, texture(uMap, windblown(painted(screen())) / SIZE).g);
       colour = vec4(vColour.rgb * a, a * (1. - uGlow));
     }`;
+
+  // One step of every point's flight. A point remembers how far it is from home, how fast it is
+  // going, how long it has been left alone, and how far it has fused back into the picture.
+  const CLOUD_STEP = `#version 300 es
+    precision highp float;
+    layout(location = 0) in vec4 aHome;    // place in CSS pixels, then two random numbers
+    layout(location = 2) in vec4 aPlace;   // offset from home (z: towards the reader), fused 0 to 1
+    layout(location = 3) in vec4 aMove;    // velocity, seconds left alone (below 0: not yet called home)
+    uniform float uStep, uTime, uFinish;
+    uniform vec4 uStroke;                  // the pointer's path since the last step
+    uniform vec2 uSweep;                   // its velocity
+    uniform vec3 uStir;                    // 1 while it moves, brush size, how far the picture loosens
+    out vec4 vPlace;
+    out vec4 vMove;                        // rest stops counting at 4, so a settled point wakes at once
+
+    vec2 eddy(vec2 p, vec2 along, float fine, float pace) {
+      return vec2(-along.y, along.x) * sin(dot(p, along) * fine + uTime * pace);
+    }
+    vec2 air(vec2 p) {
+      return eddy(p, vec2(.92, .39), .0060, .31) + .9 * eddy(p, vec2(-.45, .89), .0083, .27)
+           + .7 * eddy(p, vec2(.17, -.98), .0121, .43) + .5 * eddy(p, vec2(-.87, -.49), .0172, .52)
+           + .3 * eddy(p, vec2(.64, .77), .0270, .71);
+    }
+
+    void main() {
+      vec3 offset = aPlace.xyz, velocity = aMove.xyz;
+      float fused = aPlace.w, rest = aMove.w;
+      vec2 at = aHome.xy + offset.xy;
+
+      vec2 path = uStroke.zw - uStroke.xy;
+      vec2 away = at - uStroke.xy - path * clamp(dot(at - uStroke.xy, path) / max(dot(path, path), .001), 0., 1.);
+      float gap = length(away);
+      float brush = uStir.x * exp(-gap * gap / (uStir.y * uStir.y));
+      float loosen = uStir.x * smoothstep(uStir.z, uStir.z * .5, gap + (aHome.z - .5) * 90.);
+      if (rest > 0.) rest *= 1. - min(1., max(brush, loosen) * uStep * 24.);
+      rest += uStep;
+
+      // The pointer carries points along, tumbles them, and spreads them a little. Right under it
+      // nothing pushes sideways, so it rolls through the points instead of cutting a slit in them.
+      float speed = length(uSweep);
+      vec2 aside = away / uStir.y;
+      float side = aHome.w < .5 ? 1. : -1.;
+      vec2 tumble = air(at * 2.6 + aHome.zw * 220.) * .085 + vec2(aside.y, -aside.x) * side * .10 + aside * .09;
+      vec3 swept = vec3(uSweep * (.10 + .20 * aHome.z) + tumble * speed, (aHome.w - .3) * 2.6);
+      velocity += (swept - velocity) * min(1., brush * uStep * (6. + 6. * aHome.z));
+
+      // Left alone, each one drifts on the air for a moment and then heads home.
+      float pull = rest < 0. ? 0. : mix(1.5, 10., smoothstep(.2, 2.8, rest)) * (.7 + .6 * aHome.w);
+      float drag = 1.8 * sqrt(pull) + .6;
+      vec2 drift = air(at) * 20. * (1. - smoothstep(.4, 3., rest)) * (1. - fused);
+      velocity += (vec3(drift, 0.) - velocity * drag - offset * pull) * uStep;
+      offset += velocity * uStep;
+
+      if (rest < .5) fused -= uStep * (1.3 + 1.7 * aHome.z + 4. * brush);
+      else if (rest > 1.9 + .8 * aHome.z) fused += uStep * .48 * smoothstep(5., .8, length(offset.xy));
+      fused = clamp(max(fused, uFinish), 0., 1.);
+      vPlace = vec4(offset * (1. - uFinish), fused);
+      vMove = vec4(velocity * (1. - uFinish), min(rest, 4.));
+    }`;
+  const CLOUD_STEP_END = `#version 300 es
+    void main() {}`;
+
+  // Behind the points: the same picture, out of focus and mostly paper until they come home.
+  const CLOUD_PAPER = `#version 300 es
+    precision highp float;
+    uniform sampler2D uPicture;
+    uniform vec2 uCanvas;
+    uniform float uDusk, uPaper;
+    out vec4 colour;
+    void main() {
+      vec2 at = gl_FragCoord.xy / uCanvas, d = 30. / uCanvas;
+      vec3 soft = textureLod(uPicture, at, 5.).rgb * .28;
+      soft += (textureLod(uPicture, at + d, 5.).rgb + textureLod(uPicture, at - d, 5.).rgb
+             + textureLod(uPicture, at + vec2(d.x, -d.y), 5.).rgb + textureLod(uPicture, at + vec2(-d.x, d.y), 5.).rgb) * .18;
+      float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5;
+      colour = vec4(mix(soft, mix(vec3(.972, .942, .880), vec3(.070, .068, .130), uDusk), uPaper) + grain * (2.2 / 255.), 1.);
+    }`;
+
+  // A loose point is a round dot of its home's colour. As it fuses it grows into the tile of
+  // picture it stands for, so once every point is home the picture is whole, pixel for pixel.
+  const CLOUD_VERTEX = `#version 300 es
+    precision highp float;
+    layout(location = 0) in vec4 aHome;
+    layout(location = 1) in float aNear;   // 0: far sky, 1: foreground
+    layout(location = 2) in vec4 aPlace;
+    uniform sampler2D uPicture;
+    uniform float uSpacing;
+    uniform vec2 uTilt;
+    flat out vec3 vTint;
+    flat out vec2 vMoved;
+    flat out vec3 vShape;                  // point size and radius in canvas pixels, fused
+    ${WIND}
+    void main() {
+      float fused = smoothstep(0., 1., aPlace.w);
+      float loose = 1. - fused;
+      vec2 p = painted(aHome.xy);
+      vec2 home = aHome.xy + (p - windblown(p)) * uFit.z * loose;
+      vec2 moved = aPlace.xy * (1. - smoothstep(.6, 1., fused)) + uTilt * (aNear - .45 + (aHome.w - .5) * .2) * loose;
+      float bead = uSpacing * (.27 + .17 * aHome.z) * (.82 + .34 * aNear) * clamp(1. + .5 * aPlace.z, .5, 2.);
+      float radius = mix(bead, uSpacing * .9, fused) * uPixels;
+      vTint = textureLod(uPicture, vec2(home.x, uView.y - home.y) / uView, 1.).rgb * (1. + (aHome.w - .5) * .16);
+      vMoved = (home - aHome.xy + moved) * vec2(1., -1.) * uPixels;
+      if (fused >= 1.) vMoved = vec2(0.);
+      vShape = vec3(2. * radius + 2., radius, fused);
+      vec2 css = home + moved;
+      gl_Position = vec4(css.x / uView.x * 2. - 1., 1. - css.y / uView.y * 2., 0., 1.);
+      gl_PointSize = vShape.x;
+    }`;
+  const CLOUD_POINT = `#version 300 es
+    precision highp float;
+    uniform sampler2D uPicture;
+    uniform vec2 uCanvas;
+    flat in vec3 vTint;
+    flat in vec2 vMoved;
+    flat in vec3 vShape;
+    out vec4 colour;
+    void main() {
+      float a = clamp(vShape.y - length(gl_PointCoord - .5) * vShape.x + .5, 0., 1.);
+      if (a <= 0.) discard;
+      vec3 tile = textureLod(uPicture, (gl_FragCoord.xy - vMoved) / uCanvas, 0.).rgb;
+      colour = vec4(mix(vTint, tile, vShape.z), a);
+    }`;
+  const HOME_FLOATS = 5;
+  const STATE_FLOATS = 8;
+  const MAX_POINTS = 170000;
+  const MARGIN = 30;        // points kept beyond each edge, so the cloud can tilt without baring one
+  const SETTLED = 8;        // seconds after the last stir when any stragglers are brought home
+  const SETTLING = 1.4;     // and how long that takes
+  const BOOK = [1115, 690]; // the page gathers outward from the open book
 
   const SPRITE_FLOATS = 11;
   const MAX_SPRITES = 220;
@@ -267,6 +402,227 @@
     return Uint8Array.from(total, v => (v - low) / (high - low) * 255);
   }
 
+  class Cloud {
+    constructor(scene, map) {
+      this.scene = scene;
+      this.gl = scene.gl;
+      this.quiet = Infinity;
+      this.stirring = 0;
+      this.energy = 0;
+      this.sweep = [0, 0];
+      const small = document.createElement('canvas');
+      small.width = 384;
+      small.height = 256;
+      const g = small.getContext('2d', { willReadFrequently: true });
+      g.drawImage(map, 0, 0, 384, 256);
+      this.map = g.getImageData(0, 0, 384, 256).data;
+    }
+
+    async load() {
+      const { scene, gl } = this;
+      [this.step, this.paper, this.point] = await Promise.all([
+        scene.program(CLOUD_STEP, CLOUD_STEP_END, ['vPlace', 'vMove']),
+        scene.program(VERTEX, CLOUD_PAPER),
+        scene.program(CLOUD_VERTEX, CLOUD_POINT),
+      ]);
+      this.homes = gl.createBuffer();
+      this.states = [gl.createBuffer(), gl.createBuffer()];
+      this.now = 0;
+      this.arrays = this.states.map(state => {
+        const array = gl.createVertexArray();
+        gl.bindVertexArray(array);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.homes);
+        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, HOME_FLOATS * 4, 0);
+        gl.vertexAttribPointer(1, 1, gl.FLOAT, false, HOME_FLOATS * 4, 16);
+        gl.bindBuffer(gl.ARRAY_BUFFER, state);
+        gl.vertexAttribPointer(2, 4, gl.FLOAT, false, STATE_FLOATS * 4, 0);
+        gl.vertexAttribPointer(3, 4, gl.FLOAT, false, STATE_FLOATS * 4, 16);
+        [0, 1, 2, 3].forEach(location => gl.enableVertexAttribArray(location));
+        return array;
+      });
+      gl.bindVertexArray(null);
+      this.feedback = gl.createTransformFeedback();
+      this.frame = gl.createFramebuffer();
+      return this;
+    }
+
+    get active() { return this.quiet < SETTLED + SETTLING; }
+
+    // 0: far sky and hills, 1: the grass at the reader's feet.
+    nearness(x, y) {
+      const [left, top, scale] = this.scene.fit;
+      const px = clamp((x - left) / scale, 0, PAINT_W - 1), py = clamp((y - top) / scale, 0, PAINT_H - 1);
+      const open = this.map[(Math.floor(py / 4) * 384 + Math.floor(px / 4)) * 4 + 1] / 255;
+      return 0.14 + 0.6 * (1 - open) + 0.26 * ease(560, 1020, py);
+    }
+
+    // Lay the points out for this window. A phone's address bar sliding away is not a new window.
+    fit() {
+      const { scene, gl } = this;
+      const [width, height] = scene.view;
+      if (width === this.width && height <= this.height && scene.quality === this.quality) return;
+      Object.assign(this, { width, height: height + 140, quality: scene.quality, quiet: Infinity, energy: 0 });
+      const spacing = Math.max(3, Math.sqrt(width * this.height / (0.866 * MAX_POINTS))) / scene.quality;
+      const columns = Math.ceil((width + 2 * MARGIN) / spacing) + 1;
+      const rows = Math.ceil((this.height + 2 * MARGIN) / (spacing * 0.866)) + 1;
+      this.spacing = spacing;
+      this.count = columns * rows;
+
+      // Near points are drawn over far ones. Within a depth the order is random, so no rows show.
+      const loose = new Float32Array(this.count * HOME_FLOATS);
+      const layer = new Uint8Array(this.count);
+      const starts = new Uint32Array(257);
+      for (let i = 0; i < this.count; i++) {
+        const row = Math.floor(i / columns);
+        const x = (i % columns + (row % 2) / 2 + between(-0.22, 0.22)) * spacing - MARGIN;
+        const y = (row * 0.866 + between(-0.22, 0.22)) * spacing - MARGIN;
+        const near = this.nearness(x, y);
+        loose.set([x, y, Math.random(), Math.random(), near], i * HOME_FLOATS);
+        layer[i] = Math.min(15, Math.floor(near * 16)) * 16 + Math.floor(Math.random() * 16);
+        starts[layer[i] + 1]++;
+      }
+      for (let i = 0; i < 256; i++) starts[i + 1] += starts[i];
+      this.home = new Float32Array(loose.length);
+      for (let i = 0; i < this.count; i++) {
+        this.home.set(loose.subarray(i * HOME_FLOATS, (i + 1) * HOME_FLOATS), starts[layer[i]]++ * HOME_FLOATS);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.homes);
+      gl.bufferData(gl.ARRAY_BUFFER, this.home, gl.STATIC_DRAW);
+      this.place(() => [0, 0, 0, 1, 0, 0, 0, 4]);
+    }
+
+    place(where) {
+      const { gl } = this;
+      const state = new Float32Array(this.count * STATE_FLOATS);
+      for (let i = 0; i < this.count; i++) {
+        state.set(where(this.home[i * HOME_FLOATS], this.home[i * HOME_FLOATS + 1]), i * STATE_FLOATS);
+      }
+      this.states.forEach(buffer => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, state, gl.DYNAMIC_COPY);
+      });
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    }
+
+    // Open as loose points, called home from the book outwards.
+    gather() {
+      const [left, top, scale] = this.scene.fit;
+      const book = [left + BOOK[0] * scale, top + BOOK[1] * scale];
+      const far = Math.hypot(this.width, this.height);
+      this.place((x, y) => {
+        const turn = between(0, 2 * Math.PI);
+        const throwOut = far * 0.085 * Math.sqrt(-2 * Math.log(1 - Math.random() * 0.999));
+        const wait = 0.5 + 2.4 * Math.hypot(x - book[0], y - book[1]) / far + between(0, 0.7);
+        return [Math.cos(turn) * throwOut, Math.sin(turn) * throwOut, between(-0.8, 1), 0, 0, 0, 0, -wait];
+      });
+      this.quiet = -2.5;
+    }
+
+    // Bring everything home now, for a pause.
+    settle() {
+      if (this.active) this.quiet = Math.max(this.quiet, SETTLED);
+    }
+
+    // Take in the pointer's movement and move the points on. Says whether any are still out.
+    advance(dt, pointer) {
+      const from = this.pointer || pointer;
+      this.pointer = pointer;
+      if (!dt) return this.active;
+      const path = pointer && from ? [pointer[0] - from[0], pointer[1] - from[1]] : [0, 0];
+      const travel = Math.hypot(...path);
+      if (travel > 0.5) {
+        this.quiet = Math.min(0, this.quiet);
+        this.stirring = 1;
+        this.energy = Math.min(1, this.energy + travel / 2400);
+      } else {
+        this.quiet += dt;
+        this.stirring *= Math.exp(-dt * 7);
+      }
+      this.energy *= Math.exp(-dt / 3.5);
+      const limit = Math.min(1, 1500 * dt / Math.max(travel, 0.001)) / dt;
+      this.sweep = blend(this.sweep, path.map(v => v * limit), 1 - Math.exp(-dt * 16));
+      if (!this.active) {
+        // The next stir starts from a whole picture.
+        if (this.out) this.place(() => [0, 0, 0, 1, 0, 0, 0, 4]);
+        this.out = false;
+        return false;
+      }
+      this.out = true;
+
+      const { gl, scene } = this;
+      const u = scene.use(this.step);
+      gl.uniform1f(u.uStep, Math.min(dt, 0.034));
+      gl.uniform1f(u.uFinish, ease(SETTLED, SETTLED + SETTLING, this.quiet));
+      const to = pointer || [-9999, -9999];
+      gl.uniform4f(u.uStroke, to[0] - path[0], to[1] - path[1], to[0], to[1]);
+      gl.uniform2fv(u.uSweep, this.sweep);
+      const reach = Math.hypot(...scene.view);
+      gl.uniform3f(u.uStir, pointer ? this.stirring : 0, clamp(reach * 0.052, 52, 90), 190 + reach * 1.05 * this.energy ** 1.3);
+      gl.bindVertexArray(this.arrays[this.now]);
+      gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, this.feedback);
+      gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, this.states[1 - this.now]);
+      gl.enable(gl.RASTERIZER_DISCARD);
+      gl.beginTransformFeedback(gl.POINTS);
+      gl.drawArrays(gl.POINTS, 0, this.count);
+      gl.endTransformFeedback();
+      gl.disable(gl.RASTERIZER_DISCARD);
+      gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+      gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
+      gl.bindVertexArray(null);
+      this.now = 1 - this.now;
+      return true;
+    }
+
+    // While points are out, the moving picture is painted here for them to take their colours from.
+    open() {
+      const { gl } = this;
+      const { width, height } = this.scene.canvas;
+      gl.activeTexture(gl.TEXTURE5);
+      if (!this.picture || this.pictureSize !== `${width}x${height}`) {
+        gl.deleteTexture(this.picture || null);
+        this.picture = gl.createTexture();
+        this.pictureSize = `${width}x${height}`;
+        gl.bindTexture(gl.TEXTURE_2D, this.picture);
+        gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(width, height))) + 1, gl.RGBA8, width, height);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.picture, 0);
+      }
+      // Nothing may read the picture while it is being painted.
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
+    }
+
+    show(dusk) {
+      const coming = ease(1.8, 4.6, this.quiet);
+      const { gl, scene } = this;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, this.picture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.disable(gl.BLEND);
+      let u = scene.use(this.paper);
+      gl.uniform1i(u.uPicture, 5);
+      gl.uniform2f(u.uCanvas, scene.canvas.width, scene.canvas.height);
+      gl.uniform1f(u.uDusk, dusk);
+      gl.uniform1f(u.uPaper, (0.74 - 0.10 * dusk) * (1 - 0.75 * coming));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      u = scene.use(this.point);
+      gl.uniform1i(u.uPicture, 5);
+      gl.uniform2f(u.uCanvas, scene.canvas.width, scene.canvas.height);
+      gl.uniform1f(u.uSpacing, this.spacing);
+      gl.uniform2f(u.uTilt, scene.look[0] * -7, scene.look[1] * -7);
+      gl.bindVertexArray(this.arrays[this.now]);
+      gl.drawArrays(gl.POINTS, 0, this.count);
+      gl.bindVertexArray(null);
+    }
+  }
+
   class Scene {
     constructor(canvas, gl) {
       this.canvas = canvas;
@@ -281,7 +637,7 @@
       this.seedLife();
     }
 
-    async program(vertex, fragment) {
+    async program(vertex, fragment, feedback) {
       const { gl } = this;
       const program = gl.createProgram();
       [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, text]) => {
@@ -290,6 +646,7 @@
         gl.compileShader(shader);
         gl.attachShader(program, shader);
       });
+      if (feedback) gl.transformFeedbackVaryings(program, feedback, gl.INTERLEAVED_ATTRIBS);
       gl.linkProgram(program);
       // The first visit can take the driver seconds. Wait without freezing the page.
       const parallel = gl.getExtension('KHR_parallel_shader_compile');
@@ -323,7 +680,7 @@
       return texture;
     }
 
-    // Texture units: 0 day, 1 night, 2 map, 3 noise, 4 atlas.
+    // Texture units: 0 day, 1 night, 2 map, 3 noise, 4 atlas, 5 the finished picture, for the points.
     async load() {
       const { gl } = this;
       const name = dark => `fanout-scene-${dark ? 'night' : 'day'}.webp`;
@@ -351,6 +708,9 @@
         gl.vertexAttribDivisor(location, 1);
       });
 
+      // Without its points the scene still works.
+      this.cloud = await new Cloud(this, map).load().catch(error => console.warn(error));
+
       // The other time of day can wait until the page has settled.
       this.other = () => {
         this.loading ||= loadPicture(name(!first)).then(image => {
@@ -360,7 +720,7 @@
         }).catch(() => {});
         return this.loading;
       };
-      setTimeout(this.other, 1500);
+      setTimeout(this.other, root.classList.contains(GATHERING) ? 9000 : 1500);
     }
 
     seedLife() {
@@ -406,6 +766,7 @@
       this.sky = !this.upright && top > 120
         ? { x: box.left + 4, y: 26, w: Math.min(300, width * 0.24), h: Math.min(150, top - 62) }
         : null;
+      if (this.cloud) this.cloud.fit();
     }
 
     add(x, y, w, h, turn, cell, behind, colour, alpha) {
@@ -545,6 +906,8 @@
       this.canvas.classList.toggle('is-awake', this.both || this.dusk === target);
       this.look = this.look.map((v, i) => v + (this.lookTarget[i] - v) * Math.min(1, dt * 1.4));
 
+      const pointsOut = this.cloud && this.cloud.advance(dt, wanted ? this.pointer : null);
+      if (pointsOut) this.cloud.open();
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.disable(gl.BLEND);
       let u = this.use(this.scene);
@@ -556,15 +919,18 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       this.drawLife(dt);
-      if (!this.count) return;
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sprites, 0, this.count * SPRITE_FLOATS);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      u = this.use(this.sprite);
-      gl.uniform1i(u.uAtlas, 4);
-      gl.uniform2fv(u.uCanvas, this.view);
-      gl.uniform1f(u.uGlow, 0.55 * ease(0.35, 0.9, this.dusk));
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.count);
+      if (this.count) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sprites, 0, this.count * SPRITE_FLOATS);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        u = this.use(this.sprite);
+        gl.uniform1i(u.uAtlas, 4);
+        gl.uniform2fv(u.uCanvas, this.view);
+        gl.uniform1f(u.uGlow, 0.55 * ease(0.35, 0.9, this.dusk));
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.count);
+      }
+      if (pointsOut) this.cloud.show(ease(0, 1, this.dusk));
     }
   }
 
@@ -585,8 +951,14 @@
   function tick(now) {
     frame = requestAnimationFrame(tick);
     const gap = now - last;
-    if (gap < FRAME_MS - 3) return;
+    const pointsOut = scene.cloud && (scene.cloud.active || scene.pointerMoved);
+    if (gap < (pointsOut ? FRAME_MS / 2 : FRAME_MS) - 3) return;
     last = now;
+    scene.pointerMoved = false;
+    if (!wanted && !(scene.cloud && scene.cloud.active)) {
+      pause();
+      return;
+    }
     scene.draw(Math.min(gap, 100) / 1000, gap / 1000);
     // Step the resolution down on slow devices, and settle for the still picture if that isn't enough.
     if (gap > 60 && gap < 500) scene.slow += 1;
@@ -602,10 +974,17 @@
   function start() {
     if (!scene || !scene.ready || frame) return;
     scene.resize();
+    release();
     last = performance.now();
+    if (root.classList.contains(GATHERING)) {
+      if (scene.cloud) scene.cloud.gather();
+      setTimeout(showStill, 1600);           // by now the canvas covers it
+    }
     scene.draw(0);
     frame = requestAnimationFrame(tick);
   }
+
+  const showStill = () => root.classList.remove(GATHERING);
 
   // Pausing freezes the scene where it is. Hiding the canvas shows the still picture instead.
   function pause() {
@@ -615,6 +994,7 @@
 
   function stop() {
     pause();
+    showStill();
     scene.ready = false;
     scene.canvas.classList.remove('is-awake');
     if (toggle) toggle.hidden = true;
@@ -625,6 +1005,7 @@
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl) {
+      showStill();
       toggle.hidden = true;
       return;
     }
@@ -647,6 +1028,19 @@
     });
   }
 
+  function stir({ clientX, clientY }) {
+    if (!scene) return;
+    scene.pointer = [clientX, clientY];
+    scene.pointerMoved = true;
+  }
+
+  // Let go, so the next touch doesn't sweep across the page from here.
+  function release() {
+    if (!scene) return;
+    scene.pointer = null;
+    if (scene.cloud) scene.cloud.pointer = null;
+  }
+
   function setMotion(on) {
     wanted = on;
     toggle.dataset.state = on ? 'playing' : 'paused';
@@ -656,8 +1050,21 @@
       build();
       start();
     } else {
-      pause();
+      showStill();
+      if (scene && scene.cloud && scene.cloud.active) scene.cloud.settle();   // tick() pauses once the picture is whole
+      else pause();
     }
+  }
+
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const motionWanted = () => {
+    const choice = readChoice();
+    return choice ? choice === 'on' : !lessMotion.matches && !saveData;
+  };
+  // This runs before the page is first painted, so the finished picture never flashes up first.
+  if (motionWanted()) {
+    root.classList.add(GATHERING);
+    setTimeout(() => { if (!scene || !scene.ready) showStill(); }, 5000);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -684,15 +1091,20 @@
     seatTabs();
     tall.addEventListener('change', seatTabs);
 
-    const choice = readChoice();
-    const saveData = navigator.connection && navigator.connection.saveData;
-    setMotion(choice ? choice === 'on' : !lessMotion.matches && !saveData);
+    setMotion(motionWanted());
     lessMotion.addEventListener('change', () => { if (!readChoice()) setMotion(!lessMotion.matches); });
 
     addEventListener('pointermove', event => {
       if (!scene || event.pointerType === 'touch') return;
       scene.lookTarget = [(event.clientX / innerWidth - 0.5) * 7, (event.clientY / innerHeight - 0.5) * 4];
+      stir(event);
     }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', release);
+    // A finger stirs the points too, also while it scrolls the page.
+    addEventListener('touchstart', event => { release(); stir(event.touches[0]); }, { passive: true });
+    addEventListener('touchmove', event => stir(event.touches[0]), { passive: true });
+    addEventListener('touchend', release, { passive: true });
+    addEventListener('touchcancel', release, { passive: true });
     // A paused scene still follows the light and dark switch.
     new MutationObserver(() => {
       let before = performance.now();
