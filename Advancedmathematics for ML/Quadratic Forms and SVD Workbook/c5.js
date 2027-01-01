@@ -142,6 +142,109 @@ COURSE.push({
         hint: R`Rows of $V^{\mathsf T}$ are the $\mathbf v_i$.`,
         sol: R`$V^{\mathsf T}\mathbf v_2 = (\mathbf v_1^{\mathsf T}\mathbf v_2, \mathbf v_2^{\mathsf T}\mathbf v_2, \dots) = \mathbf e_2$.` }]
     ]},
+    { id: 'byhand', lv: 2, title: 'SVD of a 2 × 2 matrix by hand', goal: 'Find the two special input directions, calculate the stretches and reconstruct the original matrix with a pencil and paper.', b: [
+      ['p', R`Think of a matrix as a machine. Feed this one a unit arrow pointing right. It lands at $(4,3)$, five units from the origin. Feed it a unit arrow pointing up. It lands at $(0,5)$, also five units away.
+        $$A=\begin{bmatrix}4 & 0\\3 & 5\end{bmatrix}$$
+        <b>Does every unit arrow come out five units long?</b> Try a diagonal arrow before you calculate anything.`],
+      ['viz', 'svdByHand', R`Move the slider or compare $45^\circ$ with $135^\circ$. The dashed lines mark the two special directions. The plots use different scales, so read the output length above the ellipse.`],
+      ['an', R`Picture the tip of a pencil tracing the input circle. A second pencil follows the transformed tip and traces an ellipse. Which input makes the second pencil reach farthest from the centre? Which brings it closest? Those are the two directions we want to find by hand.`],
+      ['h', 'Where the three factors come from'],
+      ['p', R`Call the perpendicular unit inputs $v_1,v_2$. Call the corresponding unit output directions $u_1,u_2$. Each positive stretch $\sigma_i$ tells you how far along $u_i$ the tip lands.
+        $$Av_1=\sigma_1u_1,\qquad Av_2=\sigma_2u_2.$$
+        Put the two equations side by side as columns, with $V=[v_1\ v_2]$ and $U=[u_1\ u_2]$.
+        $$\begin{aligned}
+        AV & =[\sigma_1u_1\ \sigma_2u_2]\\
+ & =U\begin{bmatrix}\sigma_1 & 0\\0 & \sigma_2\end{bmatrix}=U\Sigma.
+        \end{aligned}$$
+        The columns of $V$ are perpendicular unit vectors, so $V^{-1}=V^T$. Multiply on the right by $V^T$ to obtain $A=U\Sigma V^T$.`],
+      ['rule', 'Read the product from right to left', R`<b>$V^T$</b> measures how much of the input lies along each $v_i$. <b>$\Sigma$</b> scales those two coordinates independently. <b>$U$</b> combines the results along $u_1$ and $u_2$. The two orthogonal factors preserve lengths. All stretching and compression happens in $\Sigma$.`],
+      ['h', '1. Find the stretches using inner products'],
+      ['p', R`Start with the question we asked about length. Squaring it gives an inner product.
+        $$\|Ax\|^2=(Ax)^T(Ax)=x^T(A^TA)x.$$
+        Write $G=A^TA$. If $Gv=\lambda v$ and $\|v\|=1$, then
+        $$\|Av\|^2=v^T(\lambda v)=\lambda.$$
+        This is why we take square roots. An eigenvalue of $G$ gives a <b>squared</b> stretch.`],
+      ['ex', 'Calculate the two singular values', R`Write down $A^T$, then multiply it by $A$. Predict the diagonal entries from the two lengths of 5.`, [
+        R`$$G=\begin{bmatrix}4 & 3\\0 & 5\end{bmatrix}
+          \begin{bmatrix}4 & 0\\3 & 5\end{bmatrix}
+          =\begin{bmatrix}25 & 15\\15 & 25\end{bmatrix}.$$
+          The off-diagonal $15$ is the dot product of the two columns. Their outputs point partly in the same direction, so adding them reinforces that component.`,
+        R`Set $\det(G-\lambda I)=0$.
+          $$\begin{vmatrix}25-\lambda & 15\\15 & 25-\lambda\end{vmatrix}
+          =(25-\lambda)^2-225=0.$$`,
+        R`Solve $25-\lambda=\pm15$. In descending order the roots are $\lambda_1=40$ and $\lambda_2=10$.`,
+        R`Take the positive square roots.
+          $$\Sigma=\begin{bmatrix}2\sqrt{10} & 0\\0 & \sqrt{10}\end{bmatrix}.$$
+          The two lengths are about $6.32$ and $3.16$. The longer one is exactly twice the shorter.`]],
+      ['ck', { k: 'num', q: R`How much longer is the longest output than the shortest, as a ratio $\sigma_1/\sigma_2$?`, a: 2,
+        hint: R`The eigenvalues measure squared lengths.`, sol: R`$\sqrt{40}/\sqrt{10}=\sqrt4=2$.`,
+        miss: [[4, R`You divided the squared lengths. Take the square root of that ratio.`]] }],
+      ['h', '2. Find the input directions and assemble V'],
+      ['p', R`Here is the connection to null spaces. For each eigenvalue, find a nonzero vector that $G-\lambda I$ sends to zero. Then divide by its length.`],
+      ['ex', 'Solve the two small systems', R`Use $(s,t)$ for the entries of an unknown eigenvector. In each system the two rows give the same condition.`, [
+        R`For $\lambda_1=40$,
+          $$\begin{bmatrix}-15 & 15\\15 & -15\end{bmatrix}\begin{bmatrix}s\\t\end{bmatrix}=0.$$
+          The first row says $s=t$. Choose $(1,1)$ and divide by $\sqrt2$. This gives $v_1=(1,1)^T/\sqrt2$.`,
+        R`For $\lambda_2=10$,
+          $$\begin{bmatrix}15 & 15\\15 & 15\end{bmatrix}\begin{bmatrix}s\\t\end{bmatrix}=0.$$
+          Now $s=-t$. Choose $(-1,1)$ and normalize to get $v_2=(-1,1)^T/\sqrt2$.`,
+        R`Check $v_1^Tv_2=(-1+1)/2=0$. Put them in <b>columns</b>, keeping the longer stretch first.
+          $$V=\frac1{\sqrt2}\begin{bmatrix}1 & -1\\1 & 1\end{bmatrix}.$$`,
+        R`Transpose to get the factor that first acts on the input.
+          $$V^T=\frac1{\sqrt2}\begin{bmatrix}1 & 1\\-1 & 1\end{bmatrix}.$$
+          Each row now takes a dot product with the input.`]],
+      ['p', R`Why are these the extreme directions? Every unit input is $x=av_1+bv_2$ with $a^2+b^2=1$. Substituting into $x^TGx$ gives
+        $$\|Ax\|^2=40a^2+10b^2=10+30a^2.$$
+        The largest value is $40$ along $v_1$ and the smallest is $10$ along $v_2$. These are the two diagonals you tried in the picture.`],
+      ['h', '3. Find the output directions and assemble U'],
+      ['ex', 'Remove the stretch', R`Use $u_i=Av_i/\sigma_i$. First send the unit arrow through the original machine. Then divide by its new length.`, [
+        R`$$Av_1=\frac1{\sqrt2}\begin{bmatrix}4\\3+5\end{bmatrix}
+          =\frac1{\sqrt2}\begin{bmatrix}4\\8\end{bmatrix}.$$
+          Divide by $\sqrt{40}$ to obtain $u_1=(4,8)^T/\sqrt{80}=(1,2)^T/\sqrt5$.`,
+        R`$$Av_2=\frac1{\sqrt2}\begin{bmatrix}-4\\-3+5\end{bmatrix}
+          =\frac1{\sqrt2}\begin{bmatrix}-4\\2\end{bmatrix}.$$
+          Divide by $\sqrt{10}$ to obtain $u_2=(-4,2)^T/\sqrt{20}=(-2,1)^T/\sqrt5$.`,
+        R`Both have length one. Their dot product is $(-2+2)/5=0$. Put them in columns.
+          $$U=\frac1{\sqrt5}\begin{bmatrix}1 & -2\\2 & 1\end{bmatrix}.$$`]],
+      ['p', R`That perpendicularity is guaranteed. The output dot product is $(Av_1)^T(Av_2)=v_1^TGv_2=\lambda_2v_1^Tv_2=0$. Dividing by the lengths keeps it zero.`],
+      ['h', '4. Multiply the factors back together'],
+      ['p', R`Here is the entire decomposition. Keep the same column order throughout.
+        $$\underbrace{\frac1{\sqrt5}\begin{bmatrix}1 & -2\\2 & 1\end{bmatrix}}_{U}
+        \underbrace{\begin{bmatrix}2\sqrt{10} & 0\\0 & \sqrt{10}\end{bmatrix}}_{\Sigma}
+        \underbrace{\frac1{\sqrt2}\begin{bmatrix}1 & 1\\-1 & 1\end{bmatrix}}_{V^T}.$$`],
+      ['ex', 'Recover all four original entries', R`Factor $\sqrt{10}$ out of $\Sigma$. What happens to the three scalar factors?`, [
+        R`They cancel because $\sqrt{10}/(\sqrt5\sqrt2)=1$. The remaining diagonal entries are $2$ and $1$.`,
+        R`Scale the first column by two and leave the second alone.
+          $$\begin{bmatrix}1 & -2\\2 & 1\end{bmatrix}
+          \begin{bmatrix}2 & 0\\0 & 1\end{bmatrix}
+          =\begin{bmatrix}2 & -2\\4 & 1\end{bmatrix}.$$`,
+        R`Multiply by the last matrix.
+          $$\begin{aligned}
+ & \begin{bmatrix}2 & -2\\4 & 1\end{bmatrix}
+          \begin{bmatrix}1 & 1\\-1 & 1\end{bmatrix}\\
+ & =\begin{bmatrix}2+2 & 2-2\\4-1 & 4+1\end{bmatrix}
+          =\begin{bmatrix}4 & 0\\3 & 5\end{bmatrix}=A.
+          \end{aligned}$$`]],
+      ['ex', 'Follow one arrow through all three machines', R`Start with $x=(1,0)^T$. We already know the answer should be the first column of $A$.`, [
+        R`Measure the input along $v_1,v_2$. We get $V^Tx=(1,-1)^T/\sqrt2$. The second coordinate is negative because the arrow points partly against $v_2$.`,
+        R`Stretch each coordinate. $\Sigma V^Tx=(2\sqrt5,-\sqrt5)^T$.`,
+        R`Combine along the output directions. $2\sqrt5\,u_1-\sqrt5\,u_2=2(1,2)^T-(-2,1)^T=(4,3)^T$. Its length is indeed 5.`]],
+      ['h', '5. What survives if we keep only one direction?'],
+      ['p', R`Multiplying by columns splits the matrix into two rank-one pieces. Each one reads a single coordinate $v_i^Tx$, scales it by $\sigma_i$ and sends it along $u_i$.
+        $$\begin{aligned}
+        A_1 & =\sigma_1u_1v_1^T=\begin{bmatrix}2 & 2\\4 & 4\end{bmatrix},\\
+        A_2 & =\sigma_2u_2v_2^T=\begin{bmatrix}2 & -2\\-1 & 1\end{bmatrix}.
+        \end{aligned}$$
+        Add them entry by entry to recover $A$. Now try $A_1$ alone. Its columns are identical, so it sends $(-1,1)^T$ to zero. The discarded direction has become its null space, $\operatorname{span}(v_2)$.`],
+      ['ck', { k: 'num', q: R`Keeping only $A_1$, what percentage of the original squared Frobenius norm remains? Enter a number from 0 to 100.`, a: 80,
+        hint: R`The squared Frobenius norm is the sum of the squared entries. Equivalently, add the squared singular values.`,
+        sol: R`The first piece contributes $40$ out of $40+10=50$. The retained percentage is $100(40/50)=80$.`,
+        miss: [[20, R`That is the percentage discarded. Which piece did you keep?`], [50, R`One of two directions remains, but the two stretches have different sizes.`]] }],
+      ['p', R`$A_1$ is the best rank-one approximation in Frobenius norm. The next chapter explains why. In LoRA, the related idea is to restrict a weight <b>update</b> to a small number of directions. Training learns those factors from examples. Here we calculated factors of a matrix we already knew.`],
+      ['trap', R`If a singular value is zero, then $Av_i=0$. That input direction belongs to the null space of the original matrix. Never divide by zero to get $u_i$. Complete the output basis with a perpendicular unit vector instead.`],
+      ['rule', 'Your pencil-and-paper checklist', R`Form $A^TA$. Find its eigenvalues in descending order and take square roots for $\Sigma$. Normalize the matching eigenvectors to build an orthonormal $V$. For each positive stretch, calculate $u_i=Av_i/\sigma_i$. Complete any missing basis vectors. Finally check $U\Sigma V^T=A$.`],
+      ['p', R`On a computer, use a numerical SVD routine. Forming $A^TA$ squares the ratio of largest to smallest positive singular values, which can make small directions harder to resolve in floating-point arithmetic.`]
+    ]},
     { id: 'l8', lv: 3, title: 'Signs and order stay paired', goal: 'Flip and reorder singular vectors only in matched pairs.', b: [
       ['p', R`Singular vectors are not unique in sign: you may flip $\mathbf u_i$ and $\mathbf v_i$ <b>together</b>. You may not flip just one. And the $i$-th column of $U$ must belong with the $i$-th column of $V$ and the $i$-th diagonal entry of $\Sigma$.`],
       ['an', R`Shoes come in pairs. You can turn a pair of shoes around together and they still match. Turn only one shoe and you have a mismatched pair.`],

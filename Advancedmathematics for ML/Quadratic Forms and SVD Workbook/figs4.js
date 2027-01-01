@@ -149,6 +149,71 @@ VIZ.qform2d = (host, o = {}) => {
   draw();
 };
 
+// One input angle drives both plots in the worked example. Scale the
+// output plot by the maximum stretch so the two shapes fit side by side.
+VIZ.svdByHand = host => {
+  const A = [4, 0, 3, 5], { s1, v1, v2 } = svd2(A);
+  host.classList.add('one');
+  const pair = st(H('div', '', '', host), 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(222px,100%),1fr));gap:12px;text-align:center');
+  function plot(name, transform, symbol, scale) {
+    const panel = H('div', 'vzr', '', pair);
+    const heading = H('b', '', name, panel);
+    const svg = st(E('svg', { viewBox: '-125 -125 250 250', role: 'img', 'aria-label': name }, panel), 'display:block;width:100%;max-width:310px;margin:auto');
+    const screen = p => {
+      const [x, y] = transform(p);
+      return [x * scale, -y * scale];
+    };
+    E('path', { d: 'M-112 0H112 M0 -112V112', stroke: 'var(--axis)' }, svg);
+    E('path', { d: pathOf(circ(1, screen)), stroke: 'var(--muted)', fill: 'var(--bluebg)', 'fill-opacity': .45 }, svg);
+    [v1, v2].forEach((v, i) => {
+      const [x, y] = screen(v), k = 1 + 17 / Math.hypot(x, y);
+      const ink = i ? 'var(--pu)' : 'var(--or)';
+      E('line', { x1: -x, y1: -y, x2: x, y2: y, stroke: ink, 'stroke-width': 2, 'stroke-dasharray': i ? '3 4' : '8 4' }, svg);
+      E('text', { x: k*x, y: k*y+5, 'text-anchor': 'middle', fill: ink, 'font-size': 15 }, svg).textContent = symbol + (i ? '₂' : '₁');
+    });
+    const shaft = E('path', { stroke: 'var(--ink)', 'stroke-width': 2.4 }, svg);
+    const tip = E('path', { d: 'M0 0L-10 -5V5Z', fill: 'var(--ink)' }, svg);
+    E('circle', { r: 3, fill: 'var(--ink)' }, svg);
+    const readout = H('div', '', '', panel);
+    return vector => {
+      const [x, y] = screen(vector), p = transform(vector);
+      set(shaft, { d: `M0 0L${x} ${y}` });
+      set(tip, { transform: `translate(${x} ${y}) rotate(${Math.atan2(y,x)*180/Math.PI})` });
+      heading.textContent = name + ' · length ' + F(nrm(p));
+      readout.textContent = (symbol === 'v' ? 'x' : 'Ax') + ' = (' + p.map(F).join(', ') + ')';
+    };
+  }
+  const input = plot('Input', x => x, 'v', 96);
+  const output = plot('Output', x => mul(A, x), 'u', 96 / s1);
+  const controls = H('div', 'vzr', '', host);
+  const label = H('label', 'sl', 'Input angle', controls);
+  const slider = st(H('input', '', null, label), 'min-width:0');
+  set(slider, { type: 'range', min: 0, max: 180, value: 0 });
+  const angle = H('output', '', '', label);
+  const presets = H('div', 'pre', '', controls);
+  const buttons = [[0, 'First column · 0°'], [45, 'v₁ · 45°'], [135, 'v₂ · 135°']].map(([deg, text]) => {
+    const button = H('button', 'ghost', text, presets);
+    button.type = 'button';
+    button.onclick = () => { slider.value = deg; draw(); };
+    return { button, deg };
+  });
+  const trace = H('div', '', '', controls);
+  trace.setAttribute('aria-live', 'polite');
+  function draw() {
+    const deg = +slider.value, t = deg * Math.PI / 180, x = [Math.cos(t), Math.sin(t)];
+    input(x); output(x);
+    angle.value = deg + '°';
+    buttons.forEach(({ button, deg: a }) => {
+      button.setAttribute('aria-pressed', a === deg);
+      button.classList.toggle('ghost', a !== deg);
+    });
+    const dot = v => x[0]*v[0] + x[1]*v[1];
+    trace.textContent = `Coordinates along v₁ and v₂ are (${F(dot(v1))}, ${F(dot(v2))}). Output length is ${F(nrm(mul(A, x)))}.`;
+  }
+  slider.oninput = draw;
+  draw();
+};
+
 /* 2. SVD as rotate - stretch - rotate. Drag the columns of A; step through V^T, Sigma, U. */
 VIZ.svd2d = (host, o = {}) => {
   let m = (o.m || [2, 1, 0, 1.5]).slice(), stage = o.stage == null ? 3 : o.stage;
