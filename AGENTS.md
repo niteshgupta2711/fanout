@@ -80,10 +80,28 @@ Fails (exit 1, `_site/` left untouched) when a **published** chapter has:
 - a template title
 - a duplicate or malformed slug (topic or chapter)
 - any `.pdf` or `.skill` file
+- a change that would lose people's saved progress (see below)
 
 Warns (exit 0) on: chapter folders not in `site.json`; top-level folders with `*/index.html` that
 aren't topics in `site.json`; a `localStorage` key literal used by more than one chapter (all
 chapters share one origin on github.io).
+
+## Logins and saved progress
+
+- People log in with Google and wait for the owner to accept them. Firebase project `ai-whiz-notes` (free
+  plan) holds the list of people and each person's progress. Nothing about a person goes in this repo.
+- `"login"` in `site.json` turns it on. Those values are public by design; the protection is
+  `_pages/firestore.rules`, a copy of the rules pasted into the Firebase console. Change both together.
+- The build adds the login screen and progress saving to every page, before the chapter's scripts. New
+  topics and chapters need no setup: whatever a page saves to `localStorage` follows the person's account.
+  For a key that is only about the screen (theme, motion), add it to `DEVICE_ONLY` in `fanout-progress.js`.
+- The login screen covers the pages; it doesn't encrypt them. The repo and the page source are public.
+- `_pages/progress.json` records each chapter's storage key, lesson ids and question order. Local builds
+  update it; commit it with the chapter. The build fails when a published chapter changes one of them:
+  - New title: keep it and add the old `key` to `meta.js`, as the message says.
+  - Lesson ids never change. New checks and practice questions go at the end of their lesson, or give a new
+    check its own `id`. Changing the wording is fine.
+  - `--accept-progress-loss topic/chapter` overrides it. Only use it when the user has agreed.
 
 ## Test command
 

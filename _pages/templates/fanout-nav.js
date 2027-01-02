@@ -28,6 +28,7 @@
   // The last item of the trail opens a list of its neighbours.
   function wireTrail(trail) {
     const list = trail.querySelector('details');
+    if (!list) return;
     const close = () => { list.open = false; };
     document.addEventListener('click', event => { if (!list.contains(event.target)) close(); });
     list.addEventListener('keydown', event => {

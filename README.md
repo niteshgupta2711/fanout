@@ -157,6 +157,15 @@ It **warns** about chapter folders not in `site.json`, top-level folders that lo
 aren't in `site.json`, and two chapters sharing a `localStorage` key (every chapter shares one
 origin on github.io, so their saved progress would mix).
 
+## Logins and saved progress
+
+Readers log in with Google. New people see "Waiting for approval" until you accept them on the People
+page (`/requests/`, linked at the bottom of the home page once you're logged in). Their progress then follows
+them to any device. Adding notes needs nothing extra: new chapters are covered by the build.
+
+If a change would lose saved progress (a new chapter title, a changed lesson id, a question added in the
+middle), the build stops and says what to do instead. The details are in `AGENTS.md`.
+
 ## Leadership reader
 
 Use the built site to open the reader. Choose **Read the full PDF** on the Leadership

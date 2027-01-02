@@ -2,6 +2,12 @@
   "site_title": "Fanout study notes",
   "site_short_name": "N Notes",
   "site_lead": "Interactive workbooks I have worked through, one chapter at a time.",
+  "login": {
+    "apiKey": "AIzaSyDitdcNuesehAuKZIMGqogJmCzvN0_4aIU",
+    "authDomain": "ai-whiz-notes.firebaseapp.com",
+    "projectId": "ai-whiz-notes",
+    "appId": "1:324973835017:web:8f006cc3e18f52b05099d8"
+  },
   "topics": [
     {
       "folder": "Advancedmathematics for ML",

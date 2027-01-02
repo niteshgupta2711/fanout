@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>People · $site_title</title>
+</head>
+<body class="fanout-catalog">
+<main class="fanout-people">
+  <nav class="fanout-trail" aria-label="Where you are"><a href="../">Home</a></nav>
+  <h1>People</h1>
+  <p class="lead" id="people-note" role="status">Loading…</p>
+  <div id="people"></div>
+</main>
+<script>
+// Only an owner can read this list or change it. The database refuses everybody else.
+fanoutAccount.ready.then(async ({ fb, me }) => {
+  const note = document.getElementById('people-note'), list = document.getElementById('people');
+  if (!me.owner) { note.textContent = 'Only the owner of these notes can see this page.'; return; }
+  const people = fb.collection(fb.db, 'people');
+  // Names come from other people's accounts, so they are only ever added as plain text.
+  const make = (tag, props, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
+  const day = t => t ? t.toDate().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+  async function decide(id, name, status) {
+    for (const b of list.querySelectorAll('button')) b.disabled = true;
+    try {
+      await fb.updateDoc(fb.doc(people, id), { status, decidedAt: fb.serverTimestamp() });
+      await draw();
+      note.textContent = status === 'approved' ? name + ' can open the notes now.' : name + ' can’t open the notes.';
+    } catch (e) {
+      console.warn(e);
+      await draw().catch(() => {});
+      note.textContent = 'That didn’t save. Check your connection and try again.';
+    }
+  }
+  function group(title, rows, empty, detail, choices) {
+    if (!rows.length && !empty) return [];
+    const items = rows.map(({ id, name, email, askedAt, decidedAt }) => make('li', {},
+      make('span', {}, make('b', {}, name), make('small', {}, email + ' · ' + detail(askedAt, decidedAt))),
+      ...choices.map(([text, status, className]) =>
+        make('button', { type: 'button', className: className || '', ariaLabel: text + ' ' + name, onclick: () => decide(id, name, status) }, text))));
+    return [make('h2', {}, title), items.length ? make('ul', {}, ...items) : make('p', { className: 'fanout-empty' }, empty)];
+  }
+  async function draw() {
+    const all = (await fb.getDocs(people)).docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.id !== me.uid)
+      .sort((a, b) => (b.askedAt?.toMillis() || 0) - (a.askedAt?.toMillis() || 0));
+    const where = status => all.filter(p => p.status === status);
+    list.replaceChildren(
+      ...group('Waiting', where('pending'), 'Nobody is waiting.', asked => 'asked ' + day(asked),
+        [['Accept', 'approved', 'fanout-accept'], ['Decline', 'declined']]),
+      ...group('Can open the notes', where('approved'), 'Nobody yet, apart from you.', (asked, decided) => 'accepted ' + day(decided),
+        [['Remove', 'declined']]),
+      ...group('Declined or removed', where('declined'), '', (asked, decided) => day(decided),
+        [['Accept', 'approved']]));
+    note.textContent = 'People who logged in with Google and asked to read the notes.';
+  }
+  await draw().catch(e => { console.warn(e); note.textContent = 'Couldn’t load the list. Check your connection and reload.'; });
+});
+</script>
+</body>
+</html>

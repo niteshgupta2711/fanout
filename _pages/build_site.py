@@ -24,6 +24,9 @@ from pathlib import Path
 from string import Template
 from urllib.parse import unquote, urlsplit
 
+sys.dont_write_bytecode = True  # keep _pages free of __pycache__
+import progress_check  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
 
@@ -40,6 +43,9 @@ SCENE_THEME = ("<script>try { const t = localStorage.getItem('fanout-reading-the
 PHONE_MEDIA = "(max-width: 740px) or ((max-height: 500px) and (pointer: coarse))"
 HOME_ASSETS = ("fanout-home.css", "fanout-home.js", "fanout-scene-day.webp",
                "fanout-scene-night.webp", "fanout-scene-map.webp")
+# One copy at the site root, shared by every page.
+LOGIN_ASSETS = ("fanout-progress.js", "fanout-account.js", "fanout-account.css")
+LOGIN_PAGE = "requests"  # the owner's list of people, at /requests/
 APP_MANIFEST = "manifest.webmanifest"
 APP_ICONS = {192: "fanout-icon-192.png", 512: "fanout-icon-512.png"}
 
@@ -178,8 +184,26 @@ def write_app_manifest(out: Path, name: str, short_name: str, description: str) 
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def login_head(manifest: dict, site_root: str, page: str) -> str:
+    """The login screen and progress saving. It must come before every script that reads progress.
+
+    Without "login" in site.json the site has no accounts, and progress stays in the browser.
+    """
+    if not manifest.get("login"):
+        return ""
+    settings = json.dumps({"root": site_root, "page": page, "title": manifest.get("site_title", "Study notes"),
+                           "config": manifest["login"]}, ensure_ascii=False).replace("<", "\\u003c")
+    progress, account, style = LOGIN_ASSETS
+    return (f'<link rel="stylesheet" href="{site_root}{style}">\n'
+            # Hidden from the first moment, so the notes don't show if the login script fails to load.
+            f'<script>window.FANOUT_LOGIN = {settings};\n'
+            "try { if (!localStorage.getItem('fanout-account')) throw 0; } "
+            "catch { document.documentElement.classList.add('fanout-locked'); }</script>\n"
+            f'<script src="{site_root}{progress}"></script>\n<script src="{site_root}{account}"></script>\n')
+
+
 def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_page: bool = False,
-                       home: bool = False, book_reader: bool = False) -> None:
+                       home: bool = False, book_reader: bool = False, login: str = "") -> None:
     style, script, _ = READING_ASSETS
     if missing_page:
         # GitHub Pages can serve this document at any depth.
@@ -209,6 +233,7 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
         head += (f'<link rel="stylesheet" href="{laptop}" media="not ({PHONE_MEDIA})">\n'
                  f'<link rel="stylesheet" id="fanout-phone" href="{phone}" media="{PHONE_MEDIA}">\n'
                  + "".join(f'<script src="{script}"></script>\n' for script in scripts))
+    head = login + head
     idx = doc.lower().rfind("</head>")
     if idx == -1:
         doc = head + doc
@@ -217,12 +242,12 @@ def write_reading_page(page: Path, doc: str, *, site_root: str = "", missing_pag
     page.write_text(doc, encoding="utf-8")
 
 
-def write_standalone_page(page: Path, title: str, site_title: str) -> None:
+def write_standalone_page(page: Path, title: str, site_title: str, login: str = "") -> None:
     """A page that is an app of its own: no reading styles or chapter bar, only a way home."""
     doc = set_title(page.read_text(encoding="utf-8"), title)
     doc = inject_before_body_end(doc, load_template("scene_nav.html").substitute(
         start=NAV_START, end=NAV_END, site_title=esc(site_title)))
-    head = f'<link rel="manifest" href="../../{APP_MANIFEST}">\n' + SCENE_THEME
+    head = f'<link rel="manifest" href="../../{APP_MANIFEST}">\n' + SCENE_THEME + login
     idx = doc.lower().rfind("</head>")
     page.write_text(head + doc if idx == -1 else doc[:idx] + head + doc[idx:], encoding="utf-8")
 
@@ -238,14 +263,14 @@ def localstorage_keys(course_dir: Path) -> set[str]:
 
 # ---------------------------------------------------------------- build
 
-def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
+def build(repo: Path, out: Path, manifest_path: Path, accepted: set[str] = frozenset()) -> list[str]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     errors: list[str] = []
     warnings: list[str] = []
     nav_tpl = load_template("nav.html")
 
     subjects_out = []
-    seen_subject_slugs = set()
+    seen_subject_slugs = {LOGIN_PAGE} if manifest.get("login") else set()
     storage_owner: dict[str, str] = {}
 
     # ---- warn about topic folders (contain <chapter>/index.html) missing from site.json
@@ -328,8 +353,13 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             warnings.append(f"topic {subj['folder']!r} has no published chapters, so it is left off the hub page")
         plan.append((subj, courses))
 
+    lost, record = progress_check.check(
+        repo, {f'{s["slug"]}/{c["slug"]}': c["dir"] for s, cs in plan for c in cs}, accepted)
+    errors += lost
+
     if errors:
         raise BuildError("\n".join("  - " + e for e in errors))
+    progress_check.save(repo, record)
 
     # ---- write
     if out.exists():
@@ -348,7 +378,8 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
         for c in courses:
             dest = out / subj["slug"] / c["slug"]
             shutil.copytree(c["dir"], dest, ignore=ignore)
-            write_standalone_page(dest / "index.html", f'{c["title"]} · {subj["title"]}', site_title)
+            write_standalone_page(dest / "index.html", f'{c["title"]} · {subj["title"]}', site_title,
+                                  login_head(manifest, "../../", "scene"))
     scene_tab = load_template("scene_tab.html")
     tabs = "".join(scene_tab.substitute(href=f'{s["slug"]}/{c["slug"]}/', tab=esc(c["tab"] or c["title"]))
                    for s, cs in scenes for c in cs)
@@ -371,7 +402,8 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             doc = page.read_text(encoding="utf-8")
             doc = set_title(doc, f'{c["title"]} · {subj["title"]}')
             doc = inject_before_body_end(doc, nav)
-            write_reading_page(page, doc, site_root="../../", book_reader=subj.get("book_reader", False))
+            write_reading_page(page, doc, site_root="../../", book_reader=subj.get("book_reader", False),
+                               login=login_head(manifest, "../../", "chapter"))
 
         cards = "\n".join(course_card.substitute(
             href=f'{c["slug"]}/', title=esc(c["title"]),
@@ -382,7 +414,7 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
             site_title=esc(site_title), title=esc(subj["title"]),
             topics=sibling_links((s["slug"], s["title"], s is subj) for s, cs in plan if cs),
             lead=esc(subj.get("lead", "")), cards=cards), site_root="../",
-            book_reader=subj.get("book_reader", False))
+            book_reader=subj.get("book_reader", False), login=login_head(manifest, "../", "topic"))
         subjects_out.append((subj, courses))
 
     cards = "\n".join(subject_card.substitute(
@@ -391,7 +423,13 @@ def build(repo: Path, out: Path, manifest_path: Path) -> list[str]:
     ) for s, cs in subjects_out if cs)
     write_reading_page(out / "index.html", load_template("hub.html").substitute(
         site_title=esc(site_title), lead=esc(manifest.get("site_lead", "")), cards=cards,
-        tabs=tabs), home=True)
+        tabs=tabs), home=True, login=login_head(manifest, "./", "home"))
+    if manifest.get("login"):
+        for asset in LOGIN_ASSETS:
+            shutil.copyfile(TEMPLATES / asset, out / asset)
+        (out / LOGIN_PAGE).mkdir()
+        write_reading_page(out / LOGIN_PAGE / "index.html", load_template("requests.html").substitute(
+            site_title=esc(site_title)), site_root="../", login=login_head(manifest, "../", "people"))
     write_reading_page(out / "404.html", load_template("404.html").substitute(
         site_title=esc(site_title)), missing_page=True)
     write_app_manifest(out, site_title, manifest.get("site_short_name", site_title),
@@ -404,12 +442,14 @@ def main() -> int:
     ap.add_argument("--repo", type=Path, default=HERE.parent, help="repo root (default: parent of _pages)")
     ap.add_argument("--out", type=Path, default=None, help="output folder (default: <repo>/_site)")
     ap.add_argument("--manifest", type=Path, default=HERE / "site.json")
+    ap.add_argument("--accept-progress-loss", action="append", default=[], metavar="TOPIC/CHAPTER",
+                    help="publish this chapter even though people's saved progress in it will be lost")
     args = ap.parse_args()
     repo = args.repo.resolve()
     out = (args.out or repo / "_site").resolve()
 
     try:
-        warnings = build(repo, out, args.manifest)
+        warnings = build(repo, out, args.manifest, set(args.accept_progress_loss))
     except BuildError as e:
         print("Build failed:\n" + str(e), file=sys.stderr)
         return 1

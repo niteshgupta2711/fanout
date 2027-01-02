@@ -1,0 +1,66 @@
+rules_version = '2';
+
+// Who may do what in the notes site's database.
+// This file is the record; the live copy is in the Firebase console (Firestore > Rules).
+//
+// owners/{uid}                 added by hand in the console. Owners accept or decline people.
+// people/{uid}                 one request per person: pending, approved or declined.
+// people/{uid}/progress/{key}  that person's saved progress, one document per workbook.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+    }
+    function isApproved(uid) {
+      return isMe(uid) && (isOwner()
+        || get(/databases/$(database)/documents/people/$(uid)).data.status == 'approved');
+    }
+
+    match /owners/{uid} {
+      allow get: if isMe(uid);
+      allow list, write: if false;
+    }
+
+    match /people/{uid} {
+      allow get: if isMe(uid) || isOwner();
+      allow list: if isOwner();
+
+      // A person can only ask. They can't set or change their own status.
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'status', 'askedAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'status', 'askedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.askedAt == request.time;
+
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+        && request.resource.data.status in ['approved', 'declined']
+        && request.resource.data.decidedAt == request.time;
+
+      allow delete: if isOwner();
+
+      match /progress/{key} {
+        allow read, delete: if isApproved(uid);
+        allow create, update: if isApproved(uid)
+          && request.resource.data.keys().hasOnly(['value', 'at'])
+          && request.resource.data.keys().hasAll(['value', 'at'])
+          && (request.resource.data.value == null
+            || (request.resource.data.value is string
+              && request.resource.data.value.size() <= 400000))
+          && request.resource.data.at == request.time;
+      }
+    }
+  }
+}
