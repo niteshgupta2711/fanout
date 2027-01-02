@@ -1,0 +1,20 @@
+/* System design kit (the same file in every System Design workbook). */
+.sdstage{overflow-x:auto}
+.sdplot{min-width:560px;max-width:760px}
+.sdtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.sdtabs button{min-height:40px;padding:6px 14px;font-size:15px}.sdtabs button[aria-pressed=true]{background:var(--bluebg);border-color:var(--blue);color:var(--ink)}
+.sdsay{min-height:5.2em;font-size:16px;padding:10px 14px;border-left:4px solid var(--or);background:var(--paper);border-radius:0 8px 8px 0;margin:10px 0}
+.sdbar{align-items:center}.sdcnt{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sdtr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+.sdtr pre.code{margin:0}.sdtr pre.code span{display:block;padding:0 8px;border-left:3px solid transparent;white-space:pre}
+.sdtr pre.code span i{display:inline-block;width:2em;opacity:.55;font-style:normal;user-select:none}
+.sdtr pre.code span.on{background:var(--amberbg);color:var(--ink);border-left-color:var(--or)}
+.sdtr table.t{margin:0;width:100%;font-size:15px}.sdtr table.t td{overflow-wrap:anywhere}.sdtr table.t tr.on{background:var(--amberbg)}
+.sdpath{margin:0 0 12px;padding-left:24px;color:var(--muted);font-size:15px}.sdpath b{color:var(--ink)}
+.sdq,.sdans{padding:14px 16px;border-radius:10px;border:1.5px solid var(--blue);background:var(--bluebg);font-size:18px;margin-bottom:10px}
+.sdans{border-color:var(--green);background:var(--greenbg)}.sdans p{font-size:16px;margin:6px 0 0}
+.sdph{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}.sdph h3{font:700 19px/1.3 var(--serif);margin:10px 0 4px}.sdph h3 small{font:400 14px var(--sans);color:var(--muted)}
+.sdph p{margin:4px 0}.sdmod{margin-top:10px;padding:4px 16px 12px;border-radius:10px;background:var(--greenbg)}.sdmod fieldset{border-top:0}.sdmod .kch{background:var(--paper)}
+.sdmt{font-size:16px}.sdmt table.t,.sheet table.t{display:block;overflow-x:auto;max-width:100%}
+@media (max-width:700px){.sdtr{grid-template-columns:minmax(0,1fr)}.sdsay{min-height:7em}}
+.hero:has(.sd,.sdplot){grid-template-columns:minmax(0,1fr)}

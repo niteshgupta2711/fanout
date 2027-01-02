@@ -91,6 +91,17 @@
       ]
     },
     {
+      "folder": "Quantum Computing",
+      "slug": "quantum-computing",
+      "title": "Quantum Computing",
+      "lead": "From one photon at a filter to the proofs, the protocols and the machines: quantum computing worked out by hand, one idea at a time.",
+      "chapters": [
+        {"folder": "01 Qubits and Quantum States Workbook", "slug": "qubits-states", "title": "Qubits and Quantum States", "notes": "", "published": true},
+        {"folder": "02 Gates, Circuits and Entanglement Workbook", "slug": "gates-entanglement", "title": "Gates, Circuits and Entanglement", "notes": "", "published": true},
+        {"folder": "03 Quantum Cryptography and Information Workbook", "slug": "cryptography-information", "title": "Quantum Cryptography and Information", "notes": "", "published": true}
+      ]
+    },
+    {
       "folder": "3D scenes",
       "slug": "3d",
       "title": "3D scenes",
